@@ -19,6 +19,7 @@ let { item, columns = [], blocked, onItemChange, onItemOpen, itemContent, board 
 let showCompletion = $derived(!board && columns.length === 0);
 let locked = $derived(blocked || Boolean(item.disabled) || !onItemChange);
 let statusOpen = $state(false);
+const statusId = $props.id();
 let statusLabel = $derived(columns.find(column => column.id === item.status)?.label ?? (item.status || "未分類"));
 function requestStatus(status: string) {
   const change = statusChange(item, status, columns, locked);
@@ -59,10 +60,11 @@ function requestStatus(status: string) {
   </div>
   {#if columns.length}
     <div class="task-status min-w-0 max-w-full self-start">
+      <span id={`${statusId}-context`} hidden>{item.title}のステータス</span>
       <Select.Root type="single" bind:open={statusOpen} disabled={locked} bind:value={() => item.status, requestStatus}>
-        <Select.Trigger size="sm" aria-label={`${item.title}のステータス`}
+        <Select.Trigger size="sm" aria-labelledby={`${statusId}-value ${statusId}-context`}
           data-task-status={item.id} class="w-full min-w-0 gap-2 text-xs font-medium">
-          <span class="min-w-0 truncate">{statusLabel}</span>
+          <span id={`${statusId}-value`} class="min-w-0 truncate">{statusLabel}</span>
         </Select.Trigger>
         <Select.Content preventScroll={false}>
           {#if !columns.some(column => column.id === item.status)}

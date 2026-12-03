@@ -29,13 +29,13 @@ const items = [{ id: "a", title: "長いタスク名や説明も狭い画面で�
   await expect(canvas.queryByRole("checkbox")).not.toBeInTheDocument();
   await userEvent.click(canvas.getByRole("button", { name: "ボード" }));
   await expect(canvas.queryByRole("checkbox")).not.toBeInTheDocument();
-  const status = canvas.getByLabelText("画面の構成を検討するのステータス");
+  const status = canvas.getByLabelText(/画面の構成を検討するのステータス$/);
   status.focus();
   await userEvent.click(status);
   await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("option", { name: "進行中" }));
-  await expect(canvas.getByLabelText("画面の構成を検討するのステータス")).toHaveFocus();
+  await expect(canvas.getByLabelText(/画面の構成を検討するのステータス$/)).toHaveFocus();
   await userEvent.click(canvas.getByRole("button", { name: "一覧" }));
-  await expect(canvas.getByLabelText("画面の構成を検討するのステータス")).toHaveTextContent("進行中");
+  await expect(canvas.getByLabelText(/画面の構成を検討するのステータス$/)).toHaveTextContent("進行中");
 }}><TaskDemo /></Story>
 
 <Story name="Custom Content" asChild><TaskCustomContent /></Story>
@@ -46,9 +46,9 @@ const items = [{ id: "a", title: "長いタスク名や説明も狭い画面で�
   const board = within(canvas.getByRole("region", { name: "タスクボード" }));
   await expect(list.queryByRole("checkbox")).not.toBeInTheDocument();
   await expect(board.queryByRole("checkbox")).not.toBeInTheDocument();
-  await userEvent.click(board.getByLabelText("入力項目を整理するのステータス"));
+  await userEvent.click(board.getByLabelText(/入力項目を整理するのステータス$/));
   await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("option", { name: "進行中" }));
-  await expect(list.getByLabelText("入力項目を整理するのステータス")).toHaveTextContent("進行中");
+  await expect(list.getByLabelText(/入力項目を整理するのステータス$/)).toHaveTextContent("進行中");
   await userEvent.click(board.getByRole("button", { name: /^入力項目を整理する$/ }));
   await expect(canvas.getByRole("status")).toHaveTextContent("TASK-001を選択しました");
   await expect(list.getByText("デザイン", { exact: true })).toBeVisible();

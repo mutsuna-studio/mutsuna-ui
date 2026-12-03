@@ -239,8 +239,9 @@ test("ordering menu supports keyboard moves, boundary states, focus and announce
 test("shared Select retains rejected values, exposes disabled choices and supports keyboard selection", async () => {
   const changes: TaskChange[] = [];
   const view = render(TaskList, { items, columns, onItemChange: change => changes.push(change) });
-  const trigger = view.getByLabelText("タスクAのステータス");
+  const trigger = view.getByLabelText(/タスクAのステータス$/);
   expect(trigger).toHaveAttribute("data-slot", "select-trigger");
+  expect(trigger).toHaveAccessibleName("未着手 タスクAのステータス");
   trigger.focus();
   await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
   expect(changes[0]).toMatchObject({ kind: "status", status: "doing" });
