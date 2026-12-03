@@ -201,6 +201,7 @@ export {
   PopoverTitle,
   PopoverTrigger,
 } from "./popover/index.js";
+export { Progress, type ProgressProps } from "./progress/index.js";
 export {
   ScrollbarArea,
   type ScrollbarGutter,

@@ -388,7 +388,7 @@ export async function verifyEventCalendar(page) {
   assert.ok(await timeline.locator('.calendar-viewport').evaluate(element => Math.abs(element.querySelector(".timeline-sheet").getBoundingClientRect().width - element.clientWidth) <= 1), "the time axis fills the available width without a blank trailing area");
   await calendar.evaluate((element, style) => { if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style); }, originalStyle);
   if (originalViewport) await page.setViewportSize(originalViewport);
-  await calendar.getByRole("button", { name: "カレンダーの表示", exact: true }).click();
+  await calendar.getByLabel("カレンダーの表示", { exact: true }).click();
   await page.getByRole("option", { name: "日付タイムライン", exact: true }).click();
   await verifyTimelineAllDay();
   assert.equal(await timeline.locator('[data-timeline-date="2026-10-10"] .timeline-all-day').count(), 0, "the exclusive end date has no all-day card");
@@ -477,7 +477,7 @@ export async function verifyEventCalendar(page) {
   assert.ok(await firstDate() > beforeTouch, 'touch uses native continuous vertical scrolling');
   await calendar.getByRole('button', { name: '表示範囲を戻す', exact: true }).click();
   async function selectView(name) {
-    await calendar.getByRole("button", { name: "カレンダーの表示", exact: true }).click();
+    await calendar.getByLabel("カレンダーの表示", { exact: true }).click();
     await page.getByRole("option", { name, exact: true }).click();
     await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none");
   }
@@ -692,7 +692,7 @@ export async function verifyEventCalendar(page) {
   await calendar.getByRole('button', { name: '領域いっぱいに表示', exact: true }).click();
   const fillRoot = calendar.locator('[data-slot="event-calendar"]');
   const fillContainer = calendar.locator('[data-calendar-container]');
-  assert.equal(await calendar.getByRole('button', { name: 'カレンダーの表示', exact: true }).count(), 0, 'custom view switcher replaces the default control');
+  assert.equal(await calendar.getByLabel('カレンダーの表示', { exact: true }).count(), 0, 'custom view switcher replaces the default control');
   await calendar.getByRole('button', { name: '追加の更新', exact: true }).click();
   assert.equal(await calendar.locator('[data-toolbar-updates]').textContent(), '1');
   for (const mode of ['day', 'week', 'month', 'timeline', 'date-timeline']) {
@@ -828,7 +828,7 @@ export async function verifyEventCalendar(page) {
   await page.setViewportSize(savedViewport);
   await calendar.getByRole('button', { name: '内容の高さに戻す', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('#event-calendar-probe [data-slot="event-calendar-viewport"]').getBoundingClientRect().height <= 672);
-  assert.equal(await calendar.getByRole('button', { name: 'カレンダーの表示', exact: true }).count(), 1, 'intrinsic layout and built-in toolbar remain available');
+  assert.equal(await calendar.getByLabel('カレンダーの表示', { exact: true }).count(), 1, 'intrinsic layout and built-in toolbar remain available');
   // Mount and destroy a second instance without sharing controller state or listeners.
   const primaryDays = await calendar.locator('[data-day]').evaluateAll(elements => elements.map(element => element.dataset.day));
   await calendar.getByRole('button', { name: '別のカレンダーを切り替える', exact: true }).click();

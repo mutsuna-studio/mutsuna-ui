@@ -24,6 +24,7 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   import { FilterSelect } from "@mutsuna/ui/filter-select";
   import { Button } from "@mutsuna/ui/button";
   import { Input } from "@mutsuna/ui/input";
+  import { Progress } from "@mutsuna/ui/progress";
   import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@mutsuna/ui/dialog";
 
   import { CodeEditor, CodeDiff, type CodeDiffMode, type CodeEditorLanguage } from "@mutsuna/ui/code-editor";
@@ -54,6 +55,7 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
 
 <div class="grid max-w-sm gap-4">
   <Button id="counter" onclick={() => count += 1}>Count: {count}</Button>
+  <Progress aria-label="Astro upload progress" value={count === 0 ? null : count} max={4} />
   <Button disabled>Disabled</Button>
   <Input id="name" aria-label="Name" bind:value={name} />
   <output id="name-preview" aria-live="polite">Hello {name}</output>

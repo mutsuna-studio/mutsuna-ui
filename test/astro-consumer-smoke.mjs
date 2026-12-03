@@ -71,7 +71,13 @@ import ImportProbe from "../components/ImportProbe.svelte";
     const directory = join(consumer, mode, "dist");
     const html = await readFile(join(directory, "index.html"), "utf8");
     if (mode === "tokens") assert.doesNotMatch(html, /<script|astro-island/);
-    else assert.match(html, /Count: 0/); // The island is server rendered, not client-only.
+    else {
+      // The island is server rendered, not client-only.
+      assert.match(html, /Count: 0/);
+      const progress = html.match(/<progress\b[^>]*aria-label="Astro upload progress"[^>]*>/)?.[0];
+      assert.ok(progress, "Progress is server rendered");
+      assert.doesNotMatch(progress, /\bvalue=/, "Unknown progress has no value before hydration");
+    }
     const { server, url } = await serve(directory);
     const context = await browser.newContext();
     try {
@@ -239,7 +245,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.locator('#outlined-outside').click();
         await page.waitForFunction(() => getComputedStyle(document.querySelector('#outlined-fields .floating-input label')).top === '0px');
         assert.equal(await floating.evaluate(el => getComputedStyle(el.parentElement.querySelector('label')).top), '0px', 'Filled Input keeps its floating label');
-        const normalOutline = outlined.getByRole('button', { name: 'Outlined select', exact: true });
+        const normalOutline = outlined.getByLabel('Outlined select', { exact: true });
         await outlined.locator('label').filter({ hasText: /^Outlined select$/ }).click();
         assert.equal(await normalOutline.evaluate(el => document.activeElement === el), true, 'Select label focuses its trigger');
         await normalOutline.press('ArrowDown');
@@ -275,8 +281,11 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.setViewportSize({ width: 1280, height: 720 });
         assert.equal(await style("#counter", "height"), "32px");
         assert.equal(await style("#counter", "background-color"), "rgb(31, 136, 61)");
+        const progress = page.getByRole("progressbar", { name: "Astro upload progress", exact: true });
+        assert.equal(await progress.evaluate((element) => element.position), -1);
         await page.getByRole("button", { name: "Count: 0", exact: true }).click();
         assert.equal((await page.locator("#counter").textContent()).trim(), "Count: 1");
+        assert.equal(await progress.evaluate((element) => element.position), 0.25);
         await page.getByRole("textbox", { name: "Name", exact: true }).fill("Astro");
         assert.equal((await page.locator("#name-preview").textContent()).trim(), "Hello Astro");
         assert.equal(await page.getByRole("button", { name: "Disabled", exact: true }).isDisabled(), true);
@@ -677,8 +686,10 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await chatHistory.press('Home');
         await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]').scrollTop === 0);
         const latest = page.locator('[data-astro-scroller]').getByRole('button', { name: '最新のメッセージへ' });
-        await latest.focus();
-        await page.keyboard.press('Enter');
+        // The scroll event can enable the button after scrollTop reaches zero.
+        await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-button"]')?.inert === false);
+        await latest.evaluate(el => Promise.allSettled(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+        await latest.press('Enter');
         await page.waitForFunction(() => { const el = document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]'); return el.scrollHeight - el.clientHeight - el.scrollTop < 10; });
 
         const linkedOutline = page.getByRole('navigation', { name: 'Astro conversation outline' });
