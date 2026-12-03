@@ -39,15 +39,15 @@ pnpm add @mutsuna/ui
 npm install @mutsuna/ui
 ```
 
-利用プロジェクトのルートで、開発エージェント向けの Modern Web Guidance を設定する。
+利用プロジェクトのルートで、開発エージェント向けの Mutsuna UI Guidance と Modern Web Guidance を設定する。
 
 ```sh
 pnpm exec mutsuna-ui-init
 # or
-npm exec -- mutsuna-ui-init
+npm exec --no -- mutsuna-ui-init
 ```
 
-`AGENTS.md` に実装前のガイド参照、ブラウザ互換性の確認、公開コンポーネントの優先利用を登録する。既存の指示は保持し、再実行しても重複しない。生成した `AGENTS.md` をコミットすると、別端末でも同じ手順を参照できる。モノレポで依存をサブパッケージに入れた場合は、そこから `pnpm exec mutsuna-ui-init ../..` のように対象ルートを指定する。
+`AGENTS.md` に実装前のガイド参照、ブラウザ互換性の確認、公開コンポーネントの優先利用を登録する。既存の指示は保持し、以前の `init` で登録済みの Modern Web Guidance にも Mutsuna UI Guidance を追記できる。生成した `AGENTS.md` をコミットすると、別端末でも同じ手順を参照できる。検索コマンドやモノレポでの設定は[利用ガイド](./docs/guidance.md)を参照。
 
 利用側のglobal stylesheetでthemeを読み込む。
 

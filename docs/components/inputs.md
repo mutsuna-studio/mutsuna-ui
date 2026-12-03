@@ -3,6 +3,7 @@
 [ガイド一覧](../README.md)
 
 - [Searchable Select](#searchable-select)
+- [Checkbox](#checkbox)
 - [CycleSelect](#cycleselect)
 - [Floating Input labels](#floating-input-labels)
 - [枠線に重ねるラベル](#枠線に重ねるラベル)
@@ -16,6 +17,22 @@
 `Select searchable` は入力で候補を絞り込み、上下矢印で無効な候補を飛ばして移動し、Enterで確定します。確定後も入力欄のフォーカスを維持します。Escapeは候補を閉じ、未確定の入力を破棄します。Dialog内では最初のEscapeで候補だけを閉じます。
 
 `freeText` を併用すると、候補を矢印キーで選んでいない場合のEnter、またはコントロール外へのフォーカス移動で任意の文字列を確定します。IME変換中のEnterでは確定しません。候補選択時は通常モードで`option.value`、自由入力モードで`option.label`を保存します。
+
+## Checkbox
+
+`@mutsuna/ui/checkbox` の `Checkbox` は、表示ラベルと関連付けて使います。選択値は `bind:checked`、親のチェックボックスで一部の項目だけが選択された表示には `indeterminate` を使います。親子の選択値と一括更新は利用側で管理します。
+
+```svelte
+<script lang="ts">
+  import { Checkbox } from "@mutsuna/ui/checkbox";
+  let checked = $state(false);
+</script>
+
+<label>
+  <Checkbox bind:checked />
+  利用規約に同意する
+</label>
+```
 
 ## CycleSelect
 
