@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { userEvent } from "storybook/test";
 import { EditableText } from "@mutsuna/ui/editable-text";
 import { render } from "./render.js";
@@ -34,3 +34,42 @@ test("inputClass can explicitly override inherited typography and spacing", asyn
   expect(style.fontWeight).toBe("400");
   expect(style.fontStyle).toBe("italic");
 });
+
+test.each(["native", "unsupported", "explicit rows"] as const)(
+  "multiline editor grows and shrinks with %s sizing",
+  async (mode) => {
+    const supports: typeof CSS.supports = CSS.supports.bind(CSS);
+    const featureDetection = mode === "unsupported"
+      ? vi.spyOn(CSS, "supports").mockImplementation((property: string, value?: string) => {
+          if (property === "field-sizing" && value === "content") return false;
+          return value === undefined ? supports(property) : supports(property, value);
+        })
+      : undefined;
+    try {
+      const view = render(EditableText, {
+        value: "初期値",
+        multiline: true,
+        "aria-label": "本文",
+        textareaProps: mode === "explicit rows" ? { rows: 2 } : undefined,
+      });
+      await userEvent.click(view.getByRole("button", { name: "本文" }));
+      const input = view.getByRole("textbox", { name: "本文" });
+      await expect.element(input).toHaveFocus();
+      const height = () => input.getBoundingClientRect().height;
+      const initialHeight = height();
+      const width = input.getBoundingClientRect().width;
+      expect(getComputedStyle(input).getPropertyValue("field-sizing")).toBe(mode === "native" ? "content" : "fixed");
+      await userEvent.keyboard("{End}{Enter}二{Enter}三{Enter}");
+      await expect.poll(height).toBeGreaterThan(initialHeight);
+      expect(input.getBoundingClientRect().width).toBe(width);
+      await userEvent.clear(input);
+      await expect.poll(height).toBe(initialHeight);
+      await userEvent.keyboard("{Escape}");
+      const trigger = view.getByRole("button", { name: "本文" });
+      await expect.element(trigger).toHaveFocus();
+      expect(trigger.textContent?.trim()).toBe("初期値");
+    } finally {
+      featureDetection?.mockRestore();
+    }
+  },
+);

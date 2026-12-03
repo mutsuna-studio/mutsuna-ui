@@ -77,7 +77,8 @@
     "./chat-header",
     "./chat-memo",
     "./sticky-note",
-    "./floating-action-menu"
+    "./floating-action-menu",
+    "./motion"
   ],
   "styles": [
     "./theme.css",

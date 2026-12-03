@@ -39,6 +39,16 @@ pnpm add @mutsuna/ui
 npm install @mutsuna/ui
 ```
 
+利用プロジェクトのルートで、開発エージェント向けの Modern Web Guidance を設定する。
+
+```sh
+pnpm exec mutsuna-ui-init
+# or
+npm exec -- mutsuna-ui-init
+```
+
+`AGENTS.md` に実装前のガイド参照、ブラウザ互換性の確認、公開コンポーネントの優先利用を登録する。既存の指示は保持し、再実行しても重複しない。生成した `AGENTS.md` をコミットすると、別端末でも同じ手順を参照できる。モノレポで依存をサブパッケージに入れた場合は、そこから `pnpm exec mutsuna-ui-init ../..` のように対象ルートを指定する。
+
 利用側のglobal stylesheetでthemeを読み込む。
 
 ```css
@@ -157,3 +167,13 @@ CSS-only loading indicators are adapted from
 [Loading UI](https://loading-ui.com/), licensed under the MIT License.
 
 This project is not affiliated with or endorsed by Loading UI.
+
+Long-press activation includes code adapted from
+[interact.js](https://github.com/taye/interact.js), licensed under the MIT License.
+
+Pinch geometry and wheel input normalization include code adapted from
+[use-gesture](https://github.com/pmndrs/use-gesture), licensed under the MIT License.
+
+The sortable touch activation and input handling include adaptations from
+[dnd kit](https://github.com/clauderic/dnd-kit), licensed under the MIT License.
+The original copyright notice and license text are included in `LICENSE`.

@@ -1,4 +1,6 @@
 <script lang="ts">
+import MotionProbe from "./MotionProbe.svelte";
+import SortableListTouchProbe from "./SortableListTouchProbe.svelte";
   import RoundedScrollbarProbe from "./RoundedScrollbarProbe.svelte";
   import TopBarProbe from "./TopBarProbe.svelte";
 import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
@@ -11,7 +13,8 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   import { getCalendarDayColorClass } from "@mutsuna/ui/calendar/calendar-day-color.js";
   import MarkdownLifecycle from "./MarkdownLifecycle.svelte";
   import { SortableList } from "@mutsuna/ui/sortable-list";
-  let sortableItems = $state([{ id: "a" }, { id: "fixed", locked: true }, { id: "b" }]);
+  import SortableListInputProbe from "./SortableListInputProbe.svelte";
+  let sortableItems = $state([{ id: "a" }, { id: "fixed", locked: true }, { id: "b" }, { id: "c" }]);
   import { Select } from "@mutsuna/ui/select";
   import { Calendar } from "@mutsuna/ui/calendar";
   import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
@@ -95,11 +98,16 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
 <MarkdownTextEditor id="astro-markdown" label="Astro Markdown" value="Hello" />
 
 <MarkdownLifecycle />
-<SortableList bind:items={sortableItems} getKey={item => item.id} isLocked={item => Boolean(item.locked)}>
+<SortableList animationDuration={0} bind:items={sortableItems} getKey={item => item.id} isLocked={item => Boolean(item.locked)}>
   {#snippet children(item, _index, controls)}
+    <button type="button" {...controls.dragHandleProps} disabled={controls.locked}>drag {item.id}</button>
     <button type="button" disabled={!controls.canMoveDown} onclick={controls.moveDown}>{item.id} down</button>
   {/snippet}
 </SortableList>
+
+<SortableListInputProbe />
+<SortableListTouchProbe />
+<MotionProbe />
 
 <Button id="open-dynamic-dialog" onclick={() => { dynamicDialogMounted = true; dynamicDialogOpen = true; }}>動的ダイアログを開く</Button>
 {#if dynamicDialogMounted}

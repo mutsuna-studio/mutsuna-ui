@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "from": null,
+  "to": {
+    "commit": "01bc678e93477e56a78aa2244c69b08a96cb0da6",
+    "fingerprint": "594d97d79146a01261b05948deb8e13dc65732b9b5f7641e9da9cb2a31d44145"
+  },
+  "changedFiles": [
+    "LICENSE",
+    "package.json",
+    "packages/abstract/src/core/sensors/activation.ts",
+    "packages/dom/package.json",
+    "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+    "packages/dom/src/core/sensors/pointer/PointerActivationConstraints.ts",
+    "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+    "packages/dom/src/utilities/coordinates/getEventCoordinates.ts",
+    "packages/dom/tests/pointer-sensor.test.ts",
+    "packages/geometry/src/distance/distance.ts",
+    "packages/geometry/src/distance/types.ts"
+  ],
+  "entries": [
+    {
+      "name": "sortable-touch",
+      "sources": [
+        "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+        "packages/dom/src/core/sensors/pointer/PointerSensor.ts"
+      ],
+      "localFiles": [
+        "src/lib/internal/interaction/dnd-kit/delay.ts",
+        "src/lib/internal/interaction/sortable-touch.ts",
+        "src/lib/internal/interaction/sortable.ts",
+        "src/lib/sortable-list/sortable-list.svelte",
+        "src/lib/sortable-list/types.ts"
+      ],
+      "tests": [
+        "test/dnd-kit-input.test.mjs",
+        "test/sortable-list-browser.mjs",
+        "test/browser/sortable-list.test.ts"
+      ],
+      "reason": "DelayConstraintの遅延・移動許容量による開始と中断、PointerSensorの早期non-passive touchmove登録と開始後のscroll抑制・競合操作の抑制を移植。長押し350ms・許容量8pxで通常スクロールを優先する。TouchEventへ接続し、PCのnative DnDと既存controls・swapThreshold・固定位置を維持する。",
+      "dependencies": "ActivationConstraint、PointerActivationConstraints、座標取得、exceedsDistance、上流pointer sensorテストとpackage metadataを監視する。抽象manager・renderer・state・Pointer capture・複数window patchの全体は移植しない。移動先と並べ替え・端スクロール・rollbackはMutsuna側で管理し、上流テストの依存も実行・再配布しない。",
+      "decision": "applied",
+      "note": "DelayConstraintの長押し・距離中断とPointerSensorの早期non-passive touchmove・開始後のscroll抑制をTouchEventへ適合。350ms・8px、PC native DnD・入力除外・固定位置を維持。Node単体2件、component2件、Storybook3件、Storybook build、tarball consumer、Astro check/build/hydrationと実タッチの長押し・通常scroll・入力/click・固定位置・cancel/複数指・端scroll・unmountを検証。live Storybookでもページ端の自動scrollと編集内容保持を確認。iOS/Android実機は別途確認。",
+      "evidence": {
+        "src/lib/internal/interaction/dnd-kit/delay.ts": "a0ad0e10e009ee90cccb2feda0e03d28d9ffaa2623bcf6df4ee30d8516f69eab",
+        "src/lib/internal/interaction/sortable-touch.ts": "dbfa48bfcbb9ddd85b8bc3503be4dc675d9858a723622cddaf6aaca741d9005a",
+        "src/lib/internal/interaction/sortable.ts": "d0a68887cadcaa3f9ded94e002e2bd284a1feec6e5f6addc74626632973f7876",
+        "src/lib/sortable-list/sortable-list.svelte": "bc3bb78bd60cbff1db32e6e3abc1f19ff668abba56ef3ff0ef43610beb079552",
+        "src/lib/sortable-list/types.ts": "f602fb7b2173b48da1d09d0b41270c0af2200575db7b697cbdfeba9b86fec9a2",
+        "test/dnd-kit-input.test.mjs": "0cb1253dfde2b951578dd2b18c20ffd7e48be6c74942e581212845adc566ae6b",
+        "test/sortable-list-browser.mjs": "aeb94b66d311996d94aa79ba5c64ceb45038748e47504cabc62086517e3bad40",
+        "test/browser/sortable-list.test.ts": "584ab0d9201acbc9b107742c3e1532d2eabe5cc1cd19d3aef1f7382fda569f2d"
+      }
+    }
+  ]
+}

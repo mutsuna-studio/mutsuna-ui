@@ -61,7 +61,7 @@
       ["月表示", "月", ".month-dates", "Y"], ["タイムライン", "日", ".timeline-track", "X"],
       ["日付タイムライン", "7日", ".timeline-rows", "Y"]
     ]) {
-      await userEvent.click(canvas.getByRole("button", { name: "カレンダーの表示" }));
+      await userEvent.click(canvas.getByLabelText("カレンダーの表示"));
       await userEvent.click(body.getByRole("option", { name: label }));
       await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
       canvas.getByRole("button", { name: label === "日付タイムライン" ? /^次の\d+日$/ : `次の${unit}` }).click();
@@ -176,7 +176,7 @@
     await expect(canvas.getByTestId("calendar-action")).toHaveTextContent("resize-end: 2026-10-06T09:15 ～ 2026-10-06T09:45");
     await userEvent.click(canvas.getByRole("button", { name: "次の週" }));
     await expect(getComputedStyle(canvas.getByText("12日(月)", { exact: true })).color).toBe(sundayColor);
-    await userEvent.click(canvas.getByRole("button", { name: "カレンダーの表示" }));
+    await userEvent.click(canvas.getByLabelText("カレンダーの表示"));
     await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("option", { name: "月表示" }));
     await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
     await expect(canvasElement.querySelector('[data-slot="event-calendar-month"]')).not.toBeNull();
@@ -202,7 +202,7 @@
     await expect(canvasElement.querySelector(".all-day-preview")).toHaveTextContent("月表示の予定");
     await userEvent.click(body.getByRole("button", { name: "キャンセル" }));
     await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
-    await userEvent.click(canvas.getByRole("button", { name: "カレンダーの表示" }));
+    await userEvent.click(canvas.getByLabelText("カレンダーの表示"));
     await userEvent.click(body.getByRole("option", { name: "日表示" }));
     await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
     await expect(canvasElement.querySelectorAll("[data-day]").length).toBe(1);
@@ -219,7 +219,7 @@
     dailyEvent.focus();
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     await expect(canvas.getByTestId("calendar-action")).toHaveTextContent("move: 2026-10-01T09:15");
-    await userEvent.click(canvas.getByRole("button", { name: "カレンダーの表示" }));
+    await userEvent.click(canvas.getByLabelText("カレンダーの表示"));
     await userEvent.click(body.getByRole("option", { name: "タイムライン" }));
     await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
     await expect(canvasElement.querySelector('[data-slot="event-calendar-timeline"]')).not.toBeNull();
@@ -235,7 +235,7 @@
     await expect(canvas.getByTestId("calendar-action")).toHaveTextContent("move: 2026-10-01T09:15");
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     await expect(canvas.getByRole("button", { name: /^タイムラインの予定 / }).closest("[data-timeline-row]")?.getAttribute("data-timeline-row")).toBe("1");
-    await userEvent.click(canvas.getByRole("button", { name: "カレンダーの表示" }));
+    await userEvent.click(canvas.getByLabelText("カレンダーの表示"));
     await userEvent.click(body.getByRole("option", { name: "日付タイムライン" }));
     await waitFor(() => expect(getComputedStyle(canvasElement.ownerDocument.body).pointerEvents).not.toBe("none"));
     await expect(canvasElement.querySelectorAll(".timeline-row")).toHaveLength(35);

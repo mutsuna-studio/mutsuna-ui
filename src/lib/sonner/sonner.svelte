@@ -122,7 +122,7 @@ let progressDuration = $derived(toastOptions?.duration ?? duration);
 		background: transparent;
 		font-size: 0;
 		justify-content: center;
-		transition: opacity 150ms ease;
+		transition: opacity var(--motion-duration-control, 150ms) ease;
 	}
 
 	:global(.mutsuna-toaster [data-sonner-toast][data-styled="true"] [data-button]::before) {
@@ -155,7 +155,7 @@ let progressDuration = $derived(toastOptions?.duration ?? duration);
 		transform: none;
 		color: inherit;
 		background: transparent !important;
-		transition: opacity 150ms ease;
+		transition: opacity var(--motion-duration-control, 150ms) ease;
 	}
 
 	:global(.mutsuna-toaster [data-sonner-toast][data-styled="true"] [data-close-button] svg) {

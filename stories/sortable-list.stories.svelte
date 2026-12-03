@@ -14,7 +14,9 @@ const { Story } = defineMeta({
 import { Button } from "@mutsuna/ui/button";
 import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
-import GripVerticalIcon from "@lucide/svelte/icons/grip-vertical";
+import GripHorizontalIcon from "@lucide/svelte/icons/grip-horizontal";
+import LockKeyholeIcon from "@lucide/svelte/icons/lock-keyhole";
+import SortableListEditingExample from "./sortable-list-editing-example.svelte";
 
 type DemoItem = { id: string; label: string; locked?: boolean };
 
@@ -30,36 +32,37 @@ let items = $state<DemoItem[]>([
 
 <Story name="Default" asChild>
   <div class="max-w-xl rounded-xl border p-4">
+    <p class="mb-3 text-xs text-muted-foreground">ドラッグ・長押し・上下ボタンで移動</p>
     <SortableList
       bind:items
+      dragArea="item"
       getKey={(item) => item.id}
       getLabel={(item) => item.label}
       isLocked={(item) => item.locked === true}
       class="grid gap-3"
-      itemClass="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
+      itemClass="grid min-h-20 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-2 rounded-lg border px-3 py-2"
     >
       {#snippet children(item, _index, controls)}
-        {#if controls.locked}
-          <div class="flex h-8 w-16 items-center text-muted-foreground"><GripVerticalIcon class="size-4" /></div>
-        {:else}
-          <div class="flex items-center gap-1">
-            <button
-              class="cursor-grab rounded-md p-2 text-muted-foreground hover:bg-muted active:cursor-grabbing"
-              type="button"
-              aria-label={`${item.label}をドラッグして並べ替え`}
-              {...controls.dragHandleProps}
-            ><GripVerticalIcon class="size-4" /></button>
-            <div class="flex flex-col">
-              <Button variant="ghost" size="icon-sm" aria-label="上へ移動" onclick={controls.moveUp} disabled={!controls.canMoveUp}><ChevronUpIcon /></Button>
-              <Button variant="ghost" size="icon-sm" aria-label="下へ移動" onclick={controls.moveDown} disabled={!controls.canMoveDown}><ChevronDownIcon /></Button>
-            </div>
-          </div>
-        {/if}
-        <span class="truncate font-medium">{item.label}</span>
-        <span class="text-sm text-muted-foreground">{controls.locked ? "固定" : "移動可"}</span>
+        <div class="flex w-7 flex-col items-center text-muted-foreground">
+          {#if controls.locked}
+            <LockKeyholeIcon aria-hidden="true" class="size-3.5" />
+          {:else}
+            <Button variant="ghost" size="icon-sm" class="size-6" icon={ChevronUpIcon} aria-label={`${item.label}を上へ移動`} title="上へ移動" onclick={controls.moveUp} disabled={!controls.canMoveUp} />
+            <span aria-hidden="true" class="flex h-3 items-center"><GripHorizontalIcon class="size-3" /></span>
+            <Button variant="ghost" size="icon-sm" class="size-6" icon={ChevronDownIcon} aria-label={`${item.label}を下へ移動`} title="下へ移動" onclick={controls.moveDown} disabled={!controls.canMoveDown} />
+          {/if}
+        </div>
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="truncate font-medium">{item.label}</span>
+          {#if controls.locked}<span class="ml-auto shrink-0 text-xs text-muted-foreground">固定</span>{/if}
+        </div>
       {/snippet}
     </SortableList>
   </div>
+</Story>
+
+<Story name="Editing" asChild>
+  <SortableListEditingExample />
 </Story>
 
 <Story name="Locked Item Keyboard Test" tags={["!dev", "!autodocs"]} asChild play={async ({ canvasElement }) => {
@@ -80,6 +83,15 @@ let items = $state<DemoItem[]>([
   await waitFor(() => expect(order()).toEqual(["b", "fixed", "c", "a"]));
   await fireEvent.drop(target, { dataTransfer: transfer });
   await waitFor(() => expect(document.querySelector('[data-slot="sortable-list-drag-preview"]')).toBeNull());
+  await expect(document.querySelector('[data-slot="sortable-list-drag-image-placeholder"]')).toBeNull();
+  // A cancelled native drag cleans up its queued preview frame as well.
+  await fireEvent.dragStart(source, { dataTransfer: transfer, clientY: source.getBoundingClientRect().top });
+  await fireEvent.dragOver(window, { dataTransfer: transfer, clientY: source.getBoundingClientRect().top + 20 });
+  await fireEvent.dragEnd(source, { dataTransfer: transfer });
+  await new Promise(requestAnimationFrame);
+  await expect(document.querySelector('[data-slot="sortable-list-drag-preview"]')).toBeNull();
+  await expect(document.querySelector('[data-slot="sortable-list-drag-image-placeholder"]')).toBeNull();
+  await expect(order()).toEqual(["b", "fixed", "c", "a"]);
 }}>
   <SortableList animationDuration={0} bind:items={testItems} getKey={item => item.id} isLocked={item => Boolean(item.locked)}>
     {#snippet children(item, _index, controls)}

@@ -1,17 +1,22 @@
+import { createMotionController } from "./motion/controller.js";
+
 /** 内容更新時だけ高さを補間し、終了後は元のauto/max-heightへ戻す。 */
 export function animateContentHeight(element: HTMLElement): () => void {
   if (typeof ResizeObserver === "undefined" || typeof element.animate !== "function") return () => {};
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = createMotionController();
   let animation: Animation | null = null;
   let targetHeight = readHeight();
   let width = element.clientWidth;
   let disposed = false;
+  let frame: number | null = null;
   const observed = new Set<HTMLElement>();
 
   function readHeight(): number {
     return Number.parseFloat(getComputedStyle(element).height) || element.offsetHeight;
   }
   function settle(): void {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
     animation?.cancel();
     animation = null;
     targetHeight = readHeight();
@@ -28,7 +33,7 @@ export function animateContentHeight(element: HTMLElement): () => void {
     const nextWidth = element.clientWidth;
     const closing = element.hasAttribute("data-closed") || element.dataset.state === "closed";
     const opening = element.getAnimations().some((item) => "animationName" in item && item.playState === "running");
-    if (!element.isConnected || closing || opening || reducedMotion.matches || nextWidth !== width || nextHeight <= 0) {
+    if (!element.isConnected || closing || opening || motion.reduced || nextWidth !== width || nextHeight <= 0) {
       animation = null;
       targetHeight = nextHeight;
       width = nextWidth;
@@ -44,10 +49,8 @@ export function animateContentHeight(element: HTMLElement): () => void {
     const fromHeight = current ? currentHeight : targetHeight;
     targetHeight = nextHeight;
     if (Math.abs(nextHeight - fromHeight) < 0.5) return;
-    const next = element.animate([{ height: `${fromHeight}px` }, { height: `${nextHeight}px` }], {
-      duration: 200,
-      easing: "cubic-bezier(0.2, 0, 0, 1)",
-    });
+    const next = motion.animate(element, [{ height: `${fromHeight}px` }, { height: `${nextHeight}px` }], "content");
+    if (!next) return;
     animation = next;
     next.onfinish = () => {
       if (animation !== next || disposed) return;
@@ -56,9 +59,13 @@ export function animateContentHeight(element: HTMLElement): () => void {
     };
   }
 
+  function scheduleResize(): void {
+    if (disposed || frame !== null) return;
+    frame = requestAnimationFrame(() => { frame = null; resize(); });
+  }
   const observer = new ResizeObserver((entries) => {
     if (animation && entries.every((entry) => entry.target === element)) return;
-    resize();
+    scheduleResize();
   });
   function observeContent(): void {
     const bodies = element.querySelectorAll<HTMLElement>('[data-slot="dialog-body"], [data-slot="responsive-dialog-body"], [data-slot="drawer-body"]');
@@ -78,19 +85,20 @@ export function animateContentHeight(element: HTMLElement): () => void {
       if (!observed.has(part)) { observer.observe(part); observed.add(part); }
     }
   }
-  const mutations = new MutationObserver(() => { observeContent(); resize(); });
+  const mutations = new MutationObserver(() => { observeContent(); scheduleResize(); });
   mutations.observe(element, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-state", "data-open", "data-closed"] });
   observeContent();
   window.addEventListener("resize", settle);
   window.visualViewport?.addEventListener("resize", settle);
-  reducedMotion.addEventListener("change", settle);
+  motion.mount(settle);
   return () => {
     disposed = true;
+    if (frame !== null) cancelAnimationFrame(frame);
     observer.disconnect();
     mutations.disconnect();
     animation?.cancel();
     window.removeEventListener("resize", settle);
     window.visualViewport?.removeEventListener("resize", settle);
-    reducedMotion.removeEventListener("change", settle);
+    motion.destroy();
   };
 }

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chromium } from "playwright";
 import { themeTemplates } from "../dist/theme/theme.js";
+import { motionPresets, motionTokens } from "../dist/motion/index.js";
 
 test("theme appearances render identically before and after token migration", async () => {
   const before = JSON.parse(await readFile(new URL("./fixtures/theme-before-tokens.json", import.meta.url), "utf8"));
@@ -48,4 +49,24 @@ test("theme appearances render identically before and after token migration", as
   } finally {
     await browser.close();
   }
+});
+
+test("standalone token CSS resolves motion without Tailwind and respects the OS motion preference", async () => {
+  const css = await readFile(new URL("../src/lib/tokens.css", import.meta.url), "utf8");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setContent(`<style>${css}</style><div id="sample" style="transition: transform var(--motion-duration-reorder) var(--motion-easing-reorder)"></div>`);
+    const timing = () => page.locator("#sample").evaluate(element => ({ duration: getComputedStyle(element).transitionDuration, easing: getComputedStyle(element).transitionTimingFunction }));
+    const actual = await timing();
+    assert.equal(actual.duration, `${motionPresets.reorder.duration / 1000}s`);
+    // Computed CSS serializes cubic-bezier coordinates to six significant digits.
+    const coordinates = actual.easing.match(/-?\d*\.?\d+/g).map(Number);
+    assert.equal(coordinates.length, 4);
+    coordinates.forEach((value, i) => assert.ok(Math.abs(value - motionTokens.easing.reorder[i]) < 1e-6));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal((await timing()).duration, "0s");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--motion-distance-navigation").trim()), "0px");
+  } finally { await browser.close(); }
 });

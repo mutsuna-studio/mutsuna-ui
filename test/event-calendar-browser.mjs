@@ -477,6 +477,7 @@ export async function verifyEventCalendar(page) {
   assert.ok(await firstDate() > beforeTouch, 'touch uses native continuous vertical scrolling');
   await calendar.getByRole('button', { name: '表示範囲を戻す', exact: true }).click();
   async function selectView(name) {
+    // Supported Bits UI versions expose this trigger as a button or combobox; its label is stable.
     await calendar.getByLabel("カレンダーの表示", { exact: true }).click();
     await page.getByRole("option", { name, exact: true }).click();
     await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none");

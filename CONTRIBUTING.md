@@ -170,10 +170,12 @@ EventCalendarを拡張するときは、変更する責務に対応したファ�
 | `src/lib/event-calendar/event-calendar.svelte` | 公開props、表示範囲・表示モデルの組み立て、描画、スコープ付きCSS、予定一覧ダイアログ |
 | `src/lib/event-calendar/types.ts`・`index.ts` | 公開型と公開入口 |
 | `src/lib/event-calendar/layout.ts` | 日付・時間と予定配置の計算 |
-| `src/lib/internal/event-calendar/interaction.svelte.ts` | ポインター・タッチ・キーボード操作、選択・変更通知、ドラッグのプレビュー状態 |
+| `src/lib/internal/interaction/calendar.svelte.ts` | ポインター・タッチ・キーボード操作、選択・変更通知、ドラッグのプレビュー状態 |
 | `src/lib/internal/event-calendar/viewport.svelte.ts` | サイズ計測、スクロール同期、日付タイムラインのバッファ、移動アニメーション |
 
 内部コントローラーはインスタンスごとに生成し、getterを通して最新のprops・表示モデルを読む。DOMへのアクセスはマウント後のactionやイベントから開始する。内部ファイルは公開exportへ追加しない。描画とCSSは同じSvelteファイルで管理し、DOM構造やCSSの適用範囲を維持する。
+
+開始判定・ポインター追跡・端スクロールなどは[共通の操作基盤](./docs/interaction.md)で管理する。画像プレビュー・並べ替えの操作を変更する場合も、この責務分担と回帰テストを確認する。
 
 操作や計測の変更は、通常テストに加え、EventCalendarのStorybook操作テストと`pnpm test:consumer:astro`で確認する。Astro fixtureは`test/fixtures/astro/svelte/src/components/EventCalendarProbe.svelte`、ブラウザ検証は`test/event-calendar-browser.mjs`にある。
 
@@ -199,3 +201,5 @@ pnpm changeset
 - maintainerが内容と検証結果を確認できる大きさへ変更を分割する。
 
 Releaseとnpm publishはmaintainerがprotected workflowから実行する。
+
+アニメーションの時間・加減速・動きを減らす対応は[Motion基盤](./docs/motion.md)へ接続する。入力の待機時間と表示アニメーションの時間は別に管理する。

@@ -15,6 +15,7 @@
 | コード入力と差分表示 | [CodeEditorとCodeDiff](./components/code-editor.md) |
 | 予定表示、操作通知、背景、取得状態、先読み | [EventCalendar](./components/event-calendar.md) |
 | テーマ、フォント、スクロールバー | [テーマとスクロールバー](./theming.md) |
+| アニメーションのトークン、設定、動きを減らす対応 | [Motion](./motion.md) |
 | 静的テーマとSvelte部品のhydration | [Astroで使う](./astro.md) |
 | SvelteKit専用の通知・redirect・pending管理 | [SvelteKit form action](./sveltekit-form.md) |
 
@@ -26,6 +27,7 @@
 | catalogの分類、story、a11y検証 | [Storybook](./storybook.md) |
 | デザイン値の編集と生成 | [Design Tokens](../tokens/README.md) |
 | 上流同期とGit hooks | [同期とローカルGit hooks](./maintenance.md) |
+| 入力認識、ドラッグ、ピンチ、並べ替えの内部構造 | [操作基盤](./interaction.md) |
 | version更新とnpm公開 | [RELEASING.md](../RELEASING.md) |
 | サポートと非推奨化 | [SUPPORT.md](../SUPPORT.md) |
 

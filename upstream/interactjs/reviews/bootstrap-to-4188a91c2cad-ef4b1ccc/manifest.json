@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "repository": "taye/interact.js",
+  "version": "1.10.28",
+  "tag": "v1.10.28",
+  "commit": "4188a91c2cad621bb04da23eed1e7a7f2537342a",
+  "tracking": {
+    "schemaVersion": 1,
+    "repository": "taye/interact.js",
+    "packageName": "interactjs",
+    "files": [
+      "LICENSE",
+      "package.json",
+      "packages/@interactjs/auto-start/hold.ts",
+      "packages/@interactjs/auto-start/hold.spec.ts",
+      "packages/@interactjs/auto-start/base.ts",
+      "packages/@interactjs/auto-start/package.json",
+      "packages/@interactjs/core/Interaction.ts",
+      "packages/@interactjs/core/Interaction.spec.ts",
+      "packages/@interactjs/core/package.json",
+      "packages/@interactjs/utils/hypot.ts",
+      "packages/@interactjs/utils/package.json"
+    ],
+    "adaptations": [
+      {
+        "name": "drag-activation",
+        "sources": [
+          "packages/@interactjs/auto-start/hold.ts",
+          "packages/@interactjs/core/Interaction.ts"
+        ],
+        "localFiles": [
+          "src/lib/internal/interaction/interact/hold.ts",
+          "src/lib/internal/interaction/drag-activation.ts",
+          "src/lib/internal/interaction/calendar.svelte.ts"
+        ],
+        "tests": [
+          "test/interaction.test.mjs",
+          "test/event-calendar-browser.mjs",
+          "stories/event-calendar.stories.svelte"
+        ],
+        "reason": "holdの予約・移動時解除・通常開始との排他を移植。Scope・Interactable・plugin bus・DOMは接続しない。移動距離はInteraction.pointerMoveを参照し、Mutsunaの>=境界、4px/8px/450ms、終了時解除、インスタンス分離を維持する。",
+        "dependencies": "base.tsとInteraction.ts全体、および各package.jsonを文脈として追跡。推移依存の全体移植はしない。新しいimportや依存変更は原本差分で確認し、必要な監視ファイルを追加する。"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "e805e2367aed149858263a4ae0a62168146af837a9ba3095aa01d02c8559e7fe"
+    },
+    {
+      "path": "package.json",
+      "sha256": "e68b66468de1f78fb7dcc2f101d58053811adb132c96dcf9d82b6058df2b2194"
+    },
+    {
+      "path": "packages/@interactjs/auto-start/hold.ts",
+      "sha256": "771a496ec87c247287aed1ba77d78a1fc473c4e9f3c81f8965974250e9b8a074"
+    },
+    {
+      "path": "packages/@interactjs/auto-start/hold.spec.ts",
+      "sha256": "33f8da9103179bb37009d33a5bf8405e23e464caeaa2e2d55c369336c830420f"
+    },
+    {
+      "path": "packages/@interactjs/auto-start/base.ts",
+      "sha256": "a20433770db9767181f58c4b668c2d4f88760ee3df610177371e1d27bf617934"
+    },
+    {
+      "path": "packages/@interactjs/auto-start/package.json",
+      "sha256": "c4ca7001ee88028d435e11470e3c8c4e731763b748c597a0c6dfbfc5ecb8424d"
+    },
+    {
+      "path": "packages/@interactjs/core/Interaction.ts",
+      "sha256": "2461ff68c28a57764aaf2be8b75115ed3239b0c049563965765e152d56d3af8f"
+    },
+    {
+      "path": "packages/@interactjs/core/Interaction.spec.ts",
+      "sha256": "0e366918eaaf332846c19a8674e0e12e9ae4d94139d62ccff3f7f978d8d797b3"
+    },
+    {
+      "path": "packages/@interactjs/core/package.json",
+      "sha256": "4615a4fd8c30c63194c2e6a94e7e1d3ddc6e21f259f0daf45ca121090aa55fd6"
+    },
+    {
+      "path": "packages/@interactjs/utils/hypot.ts",
+      "sha256": "a69356c2cd9cd7e75436560a8346b6b14fc8a819b173034342eb4618d65576e9"
+    },
+    {
+      "path": "packages/@interactjs/utils/package.json",
+      "sha256": "d781b544dfeb27a598252e31cf31bc6b5508db7072eda4a4c16b20f2a5d188c8"
+    }
+  ]
+}
