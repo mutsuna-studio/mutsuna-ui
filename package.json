@@ -317,6 +317,11 @@
       "svelte": "./dist/popover/*",
       "default": "./dist/popover/*"
     },
+    "./progress": {
+      "types": "./dist/progress/index.d.ts",
+      "svelte": "./dist/progress/index.js",
+      "default": "./dist/progress/index.js"
+    },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",
       "svelte": "./dist/tooltip/index.js",

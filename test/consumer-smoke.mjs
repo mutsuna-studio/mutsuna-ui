@@ -102,6 +102,7 @@ import { ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogTitle, Respo
 import { FormTemplateEditor, type EditorField } from "@mutsuna/ui/form-template-editor";
 import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
 import { Loading, LoadingMorphingInfinity } from "@mutsuna/ui/loading";
+import { Progress, type ProgressProps } from "@mutsuna/ui/progress";
 import { ScrollbarArea } from "@mutsuna/ui/scrollbar";
 import { Sidebar, SidebarContent } from "@mutsuna/ui/sidebar";
 import { SidebarUserMenu, SidebarWorkspaceSwitcher } from "@mutsuna/ui/sidebar-identity";
@@ -113,6 +114,7 @@ import { ThemeProvider, findThemeTemplate, type ThemeTemplateKey } from "@mutsun
 import { cn } from "@mutsuna/ui/utils";
 
 const editableProps: EditableTextProps = { editOn: "doubleClick", onCommit: (_detail: EditableTextCommit) => undefined };
+const progressProps = { value: 13, max: 20, "aria-label": "External upload" } satisfies ProgressProps;
 let fields = $state<EditorField[]>([
   { kind: "fixed", key: "name", label: "Name", type: "text", required: true, enabled: true, options: [] },
 ]);
@@ -165,6 +167,7 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
       <CustomerAvatar id="external-customer" name="External customer" />
       <Loading variant="dots" label="External consumer loading" />
       <LoadingMorphingInfinity label="External consumer morphing loading" />
+      <Progress {...progressProps} />
       <Slider
         type="single"
         bind:value={sliderValue}
