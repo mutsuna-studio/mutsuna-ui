@@ -245,7 +245,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.locator('#outlined-outside').click();
         await page.waitForFunction(() => getComputedStyle(document.querySelector('#outlined-fields .floating-input label')).top === '0px');
         assert.equal(await floating.evaluate(el => getComputedStyle(el.parentElement.querySelector('label')).top), '0px', 'Filled Input keeps its floating label');
-        const normalOutline = outlined.getByRole('button', { name: 'Outlined select', exact: true });
+        const normalOutline = outlined.getByLabel('Outlined select', { exact: true });
         await outlined.locator('label').filter({ hasText: /^Outlined select$/ }).click();
         assert.equal(await normalOutline.evaluate(el => document.activeElement === el), true, 'Select label focuses its trigger');
         await normalOutline.press('ArrowDown');
@@ -686,8 +686,10 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await chatHistory.press('Home');
         await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]').scrollTop === 0);
         const latest = page.locator('[data-astro-scroller]').getByRole('button', { name: '最新のメッセージへ' });
-        await latest.focus();
-        await page.keyboard.press('Enter');
+        // The scroll event can enable the button after scrollTop reaches zero.
+        await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-button"]')?.inert === false);
+        await latest.evaluate(el => Promise.allSettled(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+        await latest.press('Enter');
         await page.waitForFunction(() => { const el = document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]'); return el.scrollHeight - el.clientHeight - el.scrollTop < 10; });
 
         const linkedOutline = page.getByRole('navigation', { name: 'Astro conversation outline' });
