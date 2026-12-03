@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -102,6 +103,7 @@ import { ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogTitle, Respo
 import { FormTemplateEditor, type EditorField } from "@mutsuna/ui/form-template-editor";
 import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
 import { Loading, LoadingMorphingInfinity } from "@mutsuna/ui/loading";
+import { Progress, type ProgressProps } from "@mutsuna/ui/progress";
 import { ScrollbarArea } from "@mutsuna/ui/scrollbar";
 import { Sidebar, SidebarContent } from "@mutsuna/ui/sidebar";
 import { SidebarUserMenu, SidebarWorkspaceSwitcher } from "@mutsuna/ui/sidebar-identity";
@@ -113,6 +115,7 @@ import { ThemeProvider, findThemeTemplate, type ThemeTemplateKey } from "@mutsun
 import { cn } from "@mutsuna/ui/utils";
 
 const editableProps: EditableTextProps = { editOn: "doubleClick", onCommit: (_detail: EditableTextCommit) => undefined };
+const progressProps = { value: 13, max: 20, "aria-label": "External upload" } satisfies ProgressProps;
 let fields = $state<EditorField[]>([
   { kind: "fixed", key: "name", label: "Name", type: "text", required: true, enabled: true, options: [] },
 ]);
@@ -165,6 +168,7 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
       <CustomerAvatar id="external-customer" name="External customer" />
       <Loading variant="dots" label="External consumer loading" />
       <LoadingMorphingInfinity label="External consumer morphing loading" />
+      <Progress {...progressProps} />
       <Slider
         type="single"
         bind:value={sliderValue}
@@ -225,6 +229,23 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   );
 
   run("npm", ["install", "--no-audit", "--no-fund"], consumerDirectory);
+  const instructionsPath = join(consumerDirectory, "AGENTS.md");
+  const originalInstructions = "# Project rules\r\n\r\nKeep existing instructions.";
+  await writeFile(instructionsPath, originalInstructions);
+  const initArgs = ["exec", "--", "mutsuna-ui-init"];
+  run("npm", initArgs, consumerDirectory);
+  const initializedInstructions = await readFile(instructionsPath, "utf8");
+  assert.ok(initializedInstructions.startsWith(`${originalInstructions}\r\n\r\n## Modern Web Guidance\r\n`));
+  assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest search/);
+  assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve/);
+  run("npm", initArgs, consumerDirectory);
+  assert.equal(await readFile(instructionsPath, "utf8"), initializedInstructions);
+
+  const newProjectDirectory = join(consumerDirectory, "new-project");
+  await mkdir(newProjectDirectory);
+  run("npm", [...initArgs, "new-project"], consumerDirectory);
+  assert.match(await readFile(join(newProjectDirectory, "AGENTS.md"), "utf8"), /^# Agent Instructions\n\n## Modern Web Guidance\n/);
+
   run("node", ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     import { normalizeNumericInput } from "@mutsuna/ui/rolling-text/numeric-input.js";

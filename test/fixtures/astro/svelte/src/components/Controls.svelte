@@ -1,4 +1,6 @@
 <script lang="ts">
+import MotionProbe from "./MotionProbe.svelte";
+import SortableListTouchProbe from "./SortableListTouchProbe.svelte";
   import RoundedScrollbarProbe from "./RoundedScrollbarProbe.svelte";
   import TopBarProbe from "./TopBarProbe.svelte";
 import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
@@ -11,7 +13,8 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   import { getCalendarDayColorClass } from "@mutsuna/ui/calendar/calendar-day-color.js";
   import MarkdownLifecycle from "./MarkdownLifecycle.svelte";
   import { SortableList } from "@mutsuna/ui/sortable-list";
-  let sortableItems = $state([{ id: "a" }, { id: "fixed", locked: true }, { id: "b" }]);
+  import SortableListInputProbe from "./SortableListInputProbe.svelte";
+  let sortableItems = $state([{ id: "a" }, { id: "fixed", locked: true }, { id: "b" }, { id: "c" }]);
   import { Select } from "@mutsuna/ui/select";
   import { Calendar } from "@mutsuna/ui/calendar";
   import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
@@ -24,6 +27,7 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   import { FilterSelect } from "@mutsuna/ui/filter-select";
   import { Button } from "@mutsuna/ui/button";
   import { Input } from "@mutsuna/ui/input";
+  import { Progress } from "@mutsuna/ui/progress";
   import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@mutsuna/ui/dialog";
 
   import { CodeEditor, CodeDiff, type CodeDiffMode, type CodeEditorLanguage } from "@mutsuna/ui/code-editor";
@@ -54,6 +58,7 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
 
 <div class="grid max-w-sm gap-4">
   <Button id="counter" onclick={() => count += 1}>Count: {count}</Button>
+  <Progress aria-label="Astro upload progress" value={count === 0 ? null : count} max={4} />
   <Button disabled>Disabled</Button>
   <Input id="name" aria-label="Name" bind:value={name} />
   <output id="name-preview" aria-live="polite">Hello {name}</output>
@@ -93,11 +98,16 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
 <MarkdownTextEditor id="astro-markdown" label="Astro Markdown" value="Hello" />
 
 <MarkdownLifecycle />
-<SortableList bind:items={sortableItems} getKey={item => item.id} isLocked={item => Boolean(item.locked)}>
+<SortableList animationDuration={0} bind:items={sortableItems} getKey={item => item.id} isLocked={item => Boolean(item.locked)}>
   {#snippet children(item, _index, controls)}
+    <button type="button" {...controls.dragHandleProps} disabled={controls.locked}>drag {item.id}</button>
     <button type="button" disabled={!controls.canMoveDown} onclick={controls.moveDown}>{item.id} down</button>
   {/snippet}
 </SortableList>
+
+<SortableListInputProbe />
+<SortableListTouchProbe />
+<MotionProbe />
 
 <Button id="open-dynamic-dialog" onclick={() => { dynamicDialogMounted = true; dynamicDialogOpen = true; }}>動的ダイアログを開く</Button>
 {#if dynamicDialogMounted}

@@ -22,13 +22,14 @@ export type RollingTextProps = Omit<HTMLAttributes<HTMLSpanElement>, "children">
 import { onDestroy, untrack } from "svelte";
 import { cn } from "../utils.js";
 import { wheelNavigation } from "./wheel-navigation.js";
+import { motionTokens } from "../motion/index.js";
 
 let {
   value,
   widthValues,
   align = "start",
   direction = "up",
-  duration = 280,
+  duration = motionTokens.duration.rolling,
   onPrevious,
   onNext,
   wheelThreshold = 4,
@@ -122,8 +123,8 @@ onDestroy(() => {
   .rolling-text-size > span { grid-area: 1 / 1; }
   .rolling-text-visual { display: grid; grid-area: 1 / 1; min-width: 0; overflow: hidden; }
   .rolling-text-item { grid-area: 1 / 1; display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
-  .rolling-text-item-in { animation: rolling-text-in var(--rolling-text-duration) cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .rolling-text-item-out { animation: rolling-text-out var(--rolling-text-duration) cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .rolling-text-item-in { animation: rolling-text-in var(--rolling-text-duration) var(--motion-easing-rolling, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+  .rolling-text-item-out { animation: rolling-text-out var(--rolling-text-duration) var(--motion-easing-rolling, cubic-bezier(0.22, 1, 0.36, 1)) both; }
   [data-direction="down"] .rolling-text-item-in { animation-name: rolling-text-in-down; }
   [data-direction="down"] .rolling-text-item-out { animation-name: rolling-text-out-down; }
 

@@ -1,0 +1,1139 @@
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..4a86c7f 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2021, Claudéric Demers
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+\ No newline at end of file
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..16d34c8 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,33 @@
++{
++  "private": true,
++  "scripts": {
++    "build": "turbo run build",
++    "dev": "turbo run dev --concurrency 20",
++    "test": "turbo run test",
++    "test:e2e": "turbo run test:e2e",
++    "lint": "turbo run lint",
++    "clean": "turbo run clean && rm -rf node_modules",
++    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
++    "changeset": "changeset",
++    "version-packages": "changeset version",
++    "release": "changeset publish",
++    "version-packages:beta": "changeset version --snapshot beta",
++    "release:beta": "changeset publish --snapshot --tag beta"
++  },
++  "devDependencies": {
++    "@changesets/changelog-github": "^0.5.1",
++    "@changesets/cli": "^2.29.2",
++    "prettier": "^3.1.1",
++    "turbo": "^2.9.0"
++  },
++  "packageManager": "bun@1.3.11",
++  "workspaces": [
++    "packages/*",
++    "apps/*"
++  ],
++  "name": "dnd-kit-experimental",
++  "overrides": {
++    "acorn": "8.14.0",
++    "ajv": "8.17.1"
++  }
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..8755cf3 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,75 @@
++export class ActivationController<E extends Event> extends AbortController {
++  public activated = false;
++
++  constructor(
++    private constraints: ActivationConstraints<E> | undefined,
++    private onActivate: (event: E) => void
++  ) {
++    super();
++
++    for (const constraint of constraints ?? []) {
++      constraint.controller = this;
++    }
++  }
++
++  onEvent(event: E) {
++    if (this.activated) return;
++
++    if (this.constraints?.length) {
++      for (const constraint of this.constraints) {
++        constraint.onEvent(event);
++      }
++    } else {
++      this.activate(event);
++    }
++  }
++
++  activate(event: E) {
++    if (this.activated) return;
++    this.activated = true;
++    this.onActivate(event);
++  }
++
++  abort(event?: E) {
++    this.activated = false;
++
++    super.abort(event);
++  }
++}
++
++export interface ActivationConstraintOptions {}
++
++export abstract class ActivationConstraint<
++  E extends Event = Event,
++  O extends ActivationConstraintOptions = ActivationConstraintOptions,
++> {
++  #controller: ActivationController<E> | undefined;
++
++  set controller(controller: ActivationController<E>) {
++    this.#controller = controller;
++
++    controller.signal.addEventListener('abort', () => this.abort());
++  }
++
++  constructor(protected options: O) {}
++
++  /**
++   * Called when the activation is triggered.
++   */
++  public activate(event: E): void {
++    this.#controller?.activate(event);
++  }
++
++  /**
++   * Called when the activation is aborted.
++   */
++  public abstract abort(event?: E): void;
++
++  /**
++   * Called when an input event is received by the sensor.
++   * Returns `true` if this event triggers activation immediately.
++   */
++  public abstract onEvent(event: E): void;
++}
++
++export type ActivationConstraints<E extends Event> = ActivationConstraint<E>[];
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..130c3fe 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,98 @@
++{
++  "name": "@dnd-kit/dom",
++  "version": "0.5.1",
++  "type": "module",
++  "main": "./index.cjs",
++  "module": "./index.js",
++  "types": "./index.d.ts",
++  "sideEffects": false,
++  "license": "MIT",
++  "files": [
++    "LICENSE",
++    "README.md",
++    "index.js",
++    "index.js.map",
++    "index.d.ts",
++    "index.d.cts",
++    "index.cjs",
++    "index.cjs.map",
++    "plugins/*",
++    "modifiers.js",
++    "modifiers.js.map",
++    "modifiers.d.ts",
++    "modifiers.d.cts",
++    "modifiers.cjs",
++    "sortable.js",
++    "sortable.js.map",
++    "sortable.d.ts",
++    "sortable.d.cts",
++    "sortable.cjs",
++    "sortable.cjs.map",
++    "utilities.js",
++    "utilities.js.map",
++    "utilities.d.ts",
++    "utilities.d.cts",
++    "utilities.cjs",
++    "utilities.cjs.map"
++  ],
++  "exports": {
++    ".": {
++      "types": "./index.d.ts",
++      "import": "./index.js",
++      "require": "./index.cjs"
++    },
++    "./modifiers": {
++      "types": "./modifiers.d.ts",
++      "import": "./modifiers.js",
++      "require": "./modifiers.cjs"
++    },
++    "./plugins/*": {
++      "types": "./plugins/*.d.ts",
++      "import": "./plugins/*.js",
++      "require": "./plugins/*.cjs"
++    },
++    "./sortable": {
++      "types": "./sortable.d.ts",
++      "import": "./sortable.js",
++      "require": "./sortable.cjs"
++    },
++    "./utilities": {
++      "types": "./utilities.d.ts",
++      "import": "./utilities.js",
++      "require": "./utilities.cjs"
++    }
++  },
++  "scripts": {
++    "build": "bun build:utilities && bun build:core && bun build:sortable && bun build:modifiers && bun build:plugins",
++    "build:core": "tsup src/core/index.ts",
++    "build:modifiers": "tsup --entry.modifiers src/modifiers/index.ts",
++    "build:plugins": "tsup --entry.debug src/plugins/debug/index.ts --outDir ./plugins",
++    "build:sortable": "tsup --entry.sortable src/sortable/index.ts",
++    "build:utilities": "tsup --entry.utilities src/utilities/index.ts",
++    "dev": "bun build:utilities --watch & bun build:core --watch & bun build:sortable --watch & bun build:modifiers --watch & bun build:plugins --watch",
++    "test": "bun test",
++    "lint": "TIMING=1 eslint src/**/*.ts* --fix",
++    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist"
++  },
++  "dependencies": {
++    "@dnd-kit/abstract": "^0.5.1",
++    "@dnd-kit/collision": "^0.5.1",
++    "@dnd-kit/geometry": "^0.5.1",
++    "@dnd-kit/state": "^0.5.1",
++    "tslib": "^2.6.2"
++  },
++  "devDependencies": {
++    "@dnd-kit/eslint-config": "*",
++    "bun-types": "^1.2.15",
++    "eslint": "^8.38.0",
++    "tsup": "8.3.0",
++    "typescript": "^5.5.2"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "repository": {
++    "type": "git",
++    "url": "https://github.com/clauderic/dnd-kit"
++  }
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..e9fc5d8 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,56 @@
++import {ActivationConstraint} from '@dnd-kit/abstract';
++import {
++  exceedsDistance,
++  type Distance,
++  type Coordinates,
++} from '@dnd-kit/geometry';
++import {getEventCoordinates} from '@dnd-kit/dom/utilities';
++
++export interface DelayConstraintOptions {
++  value: number;
++  tolerance: Distance;
++}
++
++export class DelayConstraint extends ActivationConstraint<
++  PointerEvent,
++  DelayConstraintOptions
++> {
++  #timeout?: ReturnType<typeof setTimeout>;
++  #coordinates?: Coordinates;
++
++  onEvent(event: PointerEvent) {
++    switch (event.type) {
++      case 'pointerdown':
++        this.#coordinates = getEventCoordinates(event);
++        this.#timeout = setTimeout(
++          () => this.activate(event),
++          this.options.value
++        );
++        break;
++      case 'pointermove':
++        if (!this.#coordinates) return;
++
++        const {x, y} = getEventCoordinates(event);
++        const delta = {
++          x: x - this.#coordinates.x,
++          y: y - this.#coordinates.y,
++        };
++
++        if (exceedsDistance(delta, this.options.tolerance)) {
++          this.abort();
++        }
++        break;
++      case 'pointerup':
++        this.abort();
++        break;
++    }
++  }
++
++  abort() {
++    if (this.#timeout) {
++      clearTimeout(this.#timeout);
++      this.#coordinates = undefined;
++      this.#timeout = undefined;
++    }
++  }
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..49cf9fe 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,7 @@
++import {DistanceConstraint} from './DistanceConstraint.ts';
++import {DelayConstraint} from './DelayConstraint.ts';
++
++export class PointerActivationConstraints {
++  static Delay = DelayConstraint;
++  static Distance = DistanceConstraint;
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..7488f13 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,469 @@
++import {effect} from '@dnd-kit/state';
++import type {CleanupFunction} from '@dnd-kit/state';
++import {
++  Sensor,
++  configurator,
++  ActivationController,
++  type ActivationConstraints,
++} from '@dnd-kit/abstract';
++import type {Coordinates} from '@dnd-kit/geometry';
++import {
++  getDocument,
++  getDocuments,
++  getEventCoordinates,
++  getFrameTransform,
++  getInteractiveElement,
++  isElement,
++  isHTMLElement,
++  isPointerEvent,
++  isTextInput,
++  Listeners,
++  scheduler,
++} from '@dnd-kit/dom/utilities';
++
++import type {DragDropManager} from '../../manager/index.ts';
++import type {Draggable} from '../../entities/index.ts';
++
++import {PointerActivationConstraints} from './PointerActivationConstraints.ts';
++
++type Maybe<T> = T | undefined;
++
++export interface PointerSensorOptions {
++  activationConstraints?:
++    | ActivationConstraints<PointerEvent>
++    | ((
++        event: PointerEvent,
++        source: Draggable
++      ) => ActivationConstraints<PointerEvent> | undefined);
++  activatorElements?:
++    | Maybe<Element>[]
++    | ((source: Draggable) => Maybe<Element>[]);
++  preventActivation?: (event: PointerEvent, source: Draggable) => boolean;
++}
++
++const defaults = Object.freeze<PointerSensorOptions>({
++  activationConstraints(event, source) {
++    const {pointerType, target} = event;
++
++    if (
++      pointerType === 'mouse' &&
++      isElement(target) &&
++      (source.handle === target || source.handle?.contains(target))
++    ) {
++      return undefined;
++    }
++
++    if (pointerType === 'touch') {
++      return [
++        new PointerActivationConstraints.Delay({value: 250, tolerance: 5}),
++      ];
++    }
++
++    if (isTextInput(target) && !event.defaultPrevented) {
++      return [
++        new PointerActivationConstraints.Delay({value: 200, tolerance: 0}),
++      ];
++    }
++
++    return [
++      new PointerActivationConstraints.Delay({value: 200, tolerance: 10}),
++      new PointerActivationConstraints.Distance({value: 5}),
++    ];
++  },
++  preventActivation(event, source) {
++    const {target} = event;
++
++    if (target === source.element) return false;
++    if (target === source.handle) return false;
++    if (!isElement(target)) return false;
++    if (source.handle?.contains(target)) return false;
++
++    const interactiveElement = getInteractiveElement(target);
++
++    if (interactiveElement === source.element) return false;
++
++    return Boolean(interactiveElement);
++  },
++});
++
++type LatestState = {
++  event: PointerEvent | undefined;
++  coordinates: Coordinates | undefined;
++};
++
++/**
++ * The PointerSensor class is an input sensor that handles Pointer events,
++ * such as mouse, touch and pen interactions.
++ */
++export class PointerSensor extends Sensor<
++  DragDropManager,
++  PointerSensorOptions
++> {
++  #cleanup: Set<CleanupFunction> = new Set();
++
++  protected listeners = new Listeners();
++
++  protected initialCoordinates: Coordinates | undefined;
++
++  protected controller: ActivationController<PointerEvent> | undefined;
++
++  constructor(
++    public manager: DragDropManager,
++    public options?: PointerSensorOptions
++  ) {
++    super(manager);
++
++    this.handleCancel = this.handleCancel.bind(this);
++    this.handlePointerUp = this.handlePointerUp.bind(this);
++    this.handleKeyDown = this.handleKeyDown.bind(this);
++  }
++
++  protected activationConstraints(
++    event: PointerEvent,
++    source: Draggable,
++    options = this.options
++  ) {
++    const {activationConstraints = defaults.activationConstraints} =
++      options ?? {};
++
++    const constraints =
++      typeof activationConstraints === 'function'
++        ? activationConstraints(event, source)
++        : activationConstraints;
++
++    return constraints;
++  }
++
++  public bind(source: Draggable, options = this.options): CleanupFunction {
++    const unbind = effect(() => {
++      const controller = new AbortController();
++      const {signal} = controller;
++      const listener: EventListener = (event: Event) => {
++        if (isPointerEvent(event)) {
++          this.handlePointerDown(event, source, options);
++        }
++      };
++      let targets = [source.handle ?? source.element];
++
++      if (options?.activatorElements) {
++        if (Array.isArray(options.activatorElements)) {
++          targets = options.activatorElements;
++        } else {
++          targets = options.activatorElements(source);
++        }
++      }
++
++      for (const target of targets) {
++        if (!target) continue;
++
++        patchWindow(target.ownerDocument.defaultView);
++        target.addEventListener('pointerdown', listener, {signal});
++      }
++
++      return () => controller.abort();
++    });
++
++    return unbind;
++  }
++
++  protected handlePointerDown(
++    event: PointerEvent,
++    source: Draggable,
++    options: PointerSensorOptions | undefined
++  ) {
++    if (
++      this.disabled ||
++      !event.isPrimary ||
++      event.button !== 0 ||
++      !isElement(event.target) ||
++      source.disabled ||
++      isCapturedBySensor(event) ||
++      !this.manager.dragOperation.status.idle
++    ) {
++      return;
++    }
++
++    const {preventActivation = defaults.preventActivation} = options ?? {};
++
++    if (preventActivation?.(event, source)) {
++      return;
++    }
++
++    const {target} = event;
++    const isNativeDraggable =
++      isHTMLElement(target) &&
++      target.draggable &&
++      target.getAttribute('draggable') === 'true';
++
++    const offset = getFrameTransform(source.element);
++    const {x, y} = getEventCoordinates(event);
++
++    this.initialCoordinates = {
++      x: x * offset.scaleX + offset.x,
++      y: y * offset.scaleY + offset.y,
++    };
++
++    const constraints = this.activationConstraints(event, source, options);
++    (event as any).sensor = this;
++
++    const controller = new ActivationController<PointerEvent>(
++      constraints,
++      (event) => this.handleStart(source, event)
++    );
++
++    controller.signal.onabort = () => this.handleCancel(event);
++    controller.onEvent(event);
++
++    this.controller = controller;
++
++    const documents = getDocuments();
++    const unbindListeners = this.listeners.bind(documents, [
++      {
++        type: 'pointermove',
++        listener: (event: PointerEvent) =>
++          this.handlePointerMove(event, source),
++      },
++      {
++        type: 'pointerup',
++        listener: this.handlePointerUp,
++        options: {
++          capture: true,
++        },
++      },
++      {
++        type: 'pointercancel',
++        listener: this.handleCancel,
++      },
++      {
++        // Cancel activation if there is a competing Drag and Drop interaction
++        type: 'dragstart',
++        listener: isNativeDraggable ? this.handleCancel : preventDefault,
++        options: {
++          capture: true,
++        },
++      },
++    ]);
++
++    const cleanup = () => {
++      unbindListeners();
++      this.initialCoordinates = undefined;
++    };
++
++    this.#cleanup.add(cleanup);
++  }
++
++  private latest: LatestState = {
++    event: undefined,
++    coordinates: undefined,
++  };
++
++  protected handleMove = () => {
++    const {event, coordinates: to} = this.latest;
++
++    if (!event || !to) {
++      return;
++    }
++
++    this.manager.actions.move({event, to});
++  };
++
++  protected handlePointerMove(event: PointerEvent, source: Draggable) {
++    if (this.controller?.activated === false) {
++      this.controller?.onEvent(event);
++    }
++
++    const {status} = this.manager.dragOperation;
++
++    if (status.initializing || status.dragging) {
++      const coordinates = getEventCoordinates(event);
++      const offset = getFrameTransform(source.element);
++
++      coordinates.x = coordinates.x * offset.scaleX + offset.x;
++      coordinates.y = coordinates.y * offset.scaleY + offset.y;
++
++      event.preventDefault();
++      event.stopPropagation();
++
++      this.latest.event = event;
++      this.latest.coordinates = coordinates;
++
++      if (status.dragging) {
++        scheduler.schedule(this.handleMove);
++      }
++    }
++  }
++
++  private handlePointerUp(event: PointerEvent) {
++    // End the drag and drop operation
++    const {status} = this.manager.dragOperation;
++
++    if (!status.idle) {
++      // Prevent the default behaviour of the event
++      event.preventDefault();
++      event.stopPropagation();
++
++      const canceled = !status.initialized;
++      const ownerDocument = getDocument(event.target);
++      const ownerWindow = ownerDocument.defaultView;
++
++      if (!canceled && ownerWindow) {
++        const suppressClick = (clickEvent: MouseEvent) => {
++          if (
++            clickEvent.target === ownerDocument.body &&
++            clickEvent.detail > 0
++          ) {
++            clickEvent.preventDefault();
++            clickEvent.stopImmediatePropagation();
++          }
++        };
++
++        ownerWindow.addEventListener('click', suppressClick, true);
++
++        // Suppress the body-targeted click following a drop before it
++        // reaches document-level outside-click handlers.
++        ownerWindow.setTimeout(() => {
++          ownerWindow.removeEventListener('click', suppressClick, true);
++        }, 0);
++      }
++
++      this.manager.actions.stop({event, canceled});
++    }
++
++    this.cleanup();
++  }
++  protected handleKeyDown(event: KeyboardEvent) {
++    if (event.key === 'Escape') {
++      event.preventDefault();
++      this.handleCancel(event);
++    }
++  }
++
++  protected handleStart(source: Draggable, event: PointerEvent) {
++    const {manager, initialCoordinates} = this;
++
++    if (!initialCoordinates || !manager.dragOperation.status.idle) {
++      return;
++    }
++
++    if (event.defaultPrevented) {
++      return;
++    }
++
++    const controller = manager.actions.start({
++      coordinates: initialCoordinates,
++      event,
++      source,
++    });
++
++    if (controller.signal.aborted) return this.cleanup();
++
++    event.preventDefault();
++
++    const ownerDocument = getDocument(event.target);
++    const pointerCaptureTarget = ownerDocument.body;
++
++    try {
++      pointerCaptureTarget.setPointerCapture(event.pointerId);
++    } catch {
++      this.handleCancel(event);
++      return;
++    }
++
++    const listenerTargets = isElement(event.target)
++      ? [event.target, pointerCaptureTarget]
++      : pointerCaptureTarget;
++
++    const unbind = this.listeners.bind(listenerTargets, [
++      {
++        // Prevent scrolling on touch devices
++        type: 'touchmove',
++        listener: preventDefault,
++        options: {
++          passive: false,
++        },
++      },
++      {
++        // Prevent click events
++        type: 'click',
++        listener: preventDefault,
++      },
++      {
++        type: 'contextmenu',
++        listener: preventDefault,
++      },
++      {
++        type: 'keydown',
++        listener: this.handleKeyDown,
++      },
++    ]);
++
++    this.#cleanup.add(unbind);
++
++    // Flush the latest coordinates once the drag operation starts,
++    // in case pointer moves were recorded while it was initializing.
++    manager.renderer.rendering.then(() => {
++      if (!controller.signal.aborted && manager.dragOperation.status.dragging) {
++        scheduler.schedule(this.handleMove);
++      }
++    });
++  }
++
++  protected handleCancel(event: Event) {
++    const {dragOperation} = this.manager;
++
++    if (dragOperation.status.initialized) {
++      this.manager.actions.stop({event, canceled: true});
++    }
++
++    this.cleanup();
++  }
++
++  protected cleanup() {
++    const {controller} = this;
++    this.controller = undefined;
++
++    if (controller && !controller.signal.aborted) {
++      controller.abort();
++    }
++
++    this.latest = {
++      event: undefined,
++      coordinates: undefined,
++    };
++    this.#cleanup.forEach((cleanup) => cleanup());
++    this.#cleanup.clear();
++  }
++
++  public destroy() {
++    this.cleanup();
++    this.listeners.clear();
++  }
++
++  static configure = configurator(PointerSensor);
++
++  static defaults = defaults;
++}
++
++function isCapturedBySensor(event: Event) {
++  return 'sensor' in event;
++}
++
++function preventDefault(event: Event) {
++  event.preventDefault();
++}
++
++function noop() {}
++
++const windows = new WeakSet<Window>();
++
++function patchWindow(window: Window | null) {
++  if (!window || windows.has(window)) {
++    return;
++  }
++
++  window.addEventListener('touchmove', noop, {
++    capture: false,
++    passive: false,
++  });
++  windows.add(window);
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..36e1b26 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,8 @@
++import {type Coordinates} from '@dnd-kit/geometry';
++
++export function getEventCoordinates(event: PointerEvent): Coordinates {
++  return {
++    x: event.clientX,
++    y: event.clientY,
++  };
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..bba87c3 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,267 @@
++import {describe, expect, it, jest, afterEach} from 'bun:test';
++import {ActivationController, DragDropManager} from '@dnd-kit/abstract';
++
++import {DelayConstraint} from '../src/core/sensors/pointer/DelayConstraint.ts';
++import {PointerActivationConstraints} from '../src/core/sensors/pointer/PointerActivationConstraints.ts';
++import {
++  PointerSensor,
++  type PointerSensorOptions,
++} from '../src/core/sensors/pointer/PointerSensor.ts';
++import type {DragDropManager as DomDragDropManager} from '../src/core/manager/index.ts';
++import {Draggable} from '../src/core/entities/index.ts';
++
++function createPointerEvent(
++  type: string,
++  options: Partial<PointerEvent> = {}
++): PointerEvent {
++  return {
++    type,
++    pointerId: 1,
++    clientX: 0,
++    clientY: 0,
++    ...options,
++  } as unknown as PointerEvent;
++}
++
++describe('ActivationController with DelayConstraint', () => {
++  it('should activate after the delay elapses', async () => {
++    const onActivate = jest.fn();
++    const constraint = new DelayConstraint({value: 50, tolerance: 5});
++    const controller = new ActivationController([constraint], onActivate);
++
++    controller.onEvent(createPointerEvent('pointerdown'));
++
++    expect(onActivate).not.toHaveBeenCalled();
++
++    await new Promise((resolve) => setTimeout(resolve, 80));
++
++    expect(onActivate).toHaveBeenCalledTimes(1);
++  });
++
++  it('should cancel pending activation when the controller is aborted', async () => {
++    const onActivate = jest.fn();
++    const constraint = new DelayConstraint({value: 50, tolerance: 5});
++    const controller = new ActivationController([constraint], onActivate);
++
++    controller.onEvent(createPointerEvent('pointerdown'));
++
++    expect(onActivate).not.toHaveBeenCalled();
++
++    controller.abort();
++
++    await new Promise((resolve) => setTimeout(resolve, 80));
++
++    expect(onActivate).not.toHaveBeenCalled();
++    expect(controller.signal.aborted).toBe(true);
++  });
++
++  it('should not activate if aborted just before the delay elapses', async () => {
++    const onActivate = jest.fn();
++    const constraint = new DelayConstraint({value: 50, tolerance: 5});
++    const controller = new ActivationController([constraint], onActivate);
++
++    controller.onEvent(createPointerEvent('pointerdown'));
++
++    await new Promise((resolve) => setTimeout(resolve, 40));
++
++    expect(onActivate).not.toHaveBeenCalled();
++
++    controller.abort();
++
++    await new Promise((resolve) => setTimeout(resolve, 30));
++
++    expect(onActivate).not.toHaveBeenCalled();
++  });
++
++  it('should cancel activation when pointerup arrives before the delay', async () => {
++    const onActivate = jest.fn();
++    const constraint = new DelayConstraint({value: 100, tolerance: 5});
++    const controller = new ActivationController([constraint], onActivate);
++
++    controller.onEvent(createPointerEvent('pointerdown'));
++    controller.onEvent(createPointerEvent('pointerup'));
++
++    await new Promise((resolve) => setTimeout(resolve, 150));
++
++    expect(onActivate).not.toHaveBeenCalled();
++  });
++});
++
++class TestPointerEvent extends Event {
++  pointerId = 1;
++  pointerType = 'mouse';
++  isPrimary = true;
++  button = 0;
++  clientX: number;
++  clientY: number;
++
++  constructor(type: string, init: {clientX?: number; clientY?: number} = {}) {
++    super(type, {cancelable: true});
++    this.clientX = init.clientX ?? 0;
++    this.clientY = init.clientY ?? 0;
++  }
++}
++
++class TestKeyboardEvent extends Event {}
++
++class TestElement extends EventTarget {
++  tagName = 'DIV';
++  ownerDocument: Document;
++
++  constructor(ownerDocument: Document) {
++    super();
++    this.ownerDocument = ownerDocument;
++  }
++}
++
++// The sensor code only needs the handful of DOM APIs stubbed below, so
++// duck-typed EventTarget fakes are enough to drive real event dispatch.
++function createTestDocument() {
++  const testWindow = Object.assign(new EventTarget(), {
++    Element: TestElement,
++    HTMLElement: TestElement,
++    KeyboardEvent: TestKeyboardEvent,
++    PointerEvent: TestPointerEvent,
++    frameElement: null,
++  }) as unknown as Window & typeof globalThis;
++
++  testWindow.self = testWindow;
++  testWindow.parent = testWindow;
++  testWindow.top = testWindow;
++
++  const testDocument = Object.assign(new EventTarget(), {
++    defaultView: testWindow,
++    body: Object.assign(new EventTarget(), {
++      setPointerCapture: jest.fn(),
++      releasePointerCapture: jest.fn(),
++    }),
++    querySelectorAll: () => [] as unknown as NodeListOf<Element>,
++  }) as unknown as Document;
++
++  return testDocument;
++}
++
++/** Flush pending promises and scheduled tasks */
++function flush() {
++  return new Promise((resolve) => setTimeout(resolve, 10));
++}
++
++describe('PointerSensor', () => {
++  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
++  const originalDocument = Object.getOwnPropertyDescriptor(
++    globalThis,
++    'document'
++  );
++
++  afterEach(() => {
++    for (const [key, descriptor] of [
++      ['window', originalWindow],
++      ['document', originalDocument],
++    ] as const) {
++      if (descriptor) {
++        Object.defineProperty(globalThis, key, descriptor);
++      } else {
++        Reflect.deleteProperty(globalThis, key);
++      }
++    }
++  });
++
++  function setup(
++    activationConstraints: PointerSensorOptions['activationConstraints']
++  ) {
++    const testDocument = createTestDocument();
++
++    Object.defineProperty(globalThis, 'window', {
++      configurable: true,
++      value: testDocument.defaultView,
++    });
++    Object.defineProperty(globalThis, 'document', {
++      configurable: true,
++      value: testDocument,
++    });
++
++    const rendering = Promise.withResolvers<void>();
++    // The abstract manager carries no DOM plugins, which keeps the test
++    // environment minimal; the PointerSensor code under test is unchanged.
++    const manager = new DragDropManager({
++      renderer: {
++        get rendering() {
++          return rendering.promise;
++        },
++      },
++    }) as unknown as DomDragDropManager;
++
++    const element = new TestElement(testDocument) as unknown as Element;
++    const draggable = new Draggable(
++      {id: 'draggable', element, register: false},
++      manager
++    );
++    draggable.register();
++
++    const sensor = new PointerSensor(manager, {activationConstraints});
++    const unbind = sensor.bind(draggable);
++
++    return {manager, element, rendering, unbind};
++  }
++
++  it('records pointer moves received while the drag operation is initializing', async () => {
++    const {manager, element, rendering, unbind} = setup(() => []);
++    const dragmove = jest.fn();
++    manager.monitor.addEventListener('dragmove', dragmove);
++
++    element.dispatchEvent(
++      new TestPointerEvent('pointerdown', {clientX: 10, clientY: 10})
++    );
++
++    expect(manager.dragOperation.status.initializing).toBe(true);
++
++    // Move while the operation is still initializing, then hold still
++    document.dispatchEvent(
++      new TestPointerEvent('pointermove', {clientX: 30, clientY: 40})
++    );
++
++    rendering.resolve();
++    await flush();
++
++    expect(manager.dragOperation.status.dragging).toBe(true);
++    expect(dragmove).toHaveBeenCalled();
++    expect(manager.dragOperation.position.current).toMatchObject({
++      x: 30,
++      y: 40,
++    });
++
++    unbind();
++    manager.destroy();
++  });
++
++  it('records the pointer move that activates the drag operation', async () => {
++    const {manager, element, rendering, unbind} = setup(() => [
++      new PointerActivationConstraints.Distance({value: 5}),
++    ]);
++    const dragmove = jest.fn();
++    manager.monitor.addEventListener('dragmove', dragmove);
++
++    element.dispatchEvent(
++      new TestPointerEvent('pointerdown', {clientX: 10, clientY: 10})
++    );
++
++    // This move activates the drag operation
++    document.dispatchEvent(
++      new TestPointerEvent('pointermove', {clientX: 30, clientY: 40})
++    );
++
++    expect(manager.dragOperation.status.initializing).toBe(true);
++
++    rendering.resolve();
++    await flush();
++
++    expect(dragmove).toHaveBeenCalled();
++    expect(manager.dragOperation.position.current).toMatchObject({
++      x: 30,
++      y: 40,
++    });
++
++    unbind();
++    manager.destroy();
++  });
++});
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..22659f4 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,32 @@
++import type {Coordinates} from '../types';
++
++import type {Distance} from './types';
++
++/**
++ * Returns true if a set of relative coordinates exceeds a given distance.
++ */
++export function exceedsDistance(
++  {x, y}: Coordinates,
++  distance: Distance
++): boolean {
++  const dx = Math.abs(x);
++  const dy = Math.abs(y);
++
++  if (typeof distance === 'number') {
++    return Math.sqrt(dx ** 2 + dy ** 2) > distance;
++  }
++
++  if ('x' in distance && 'y' in distance) {
++    return dx > distance.x && dy > distance.y;
++  }
++
++  if ('x' in distance) {
++    return dx > distance.x;
++  }
++
++  if ('y' in distance) {
++    return dy > distance.y;
++  }
++
++  return false;
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+index e69de29..29964d0 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/dnd-kit/.candidate-84910/.diff-after
+@@ -0,0 +1,7 @@
++import type {Axis, Coordinates} from '../types';
++
++export type Distance =
++  | number
++  | Coordinates
++  | Pick<Coordinates, Axis.Horizontal>
++  | Pick<Coordinates, Axis.Vertical>;

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "repository": "taye/interact.js",
+  "packageName": "interactjs",
+  "files": [
+    "LICENSE",
+    "package.json",
+    "packages/@interactjs/auto-start/hold.ts",
+    "packages/@interactjs/auto-start/hold.spec.ts",
+    "packages/@interactjs/auto-start/base.ts",
+    "packages/@interactjs/auto-start/package.json",
+    "packages/@interactjs/core/Interaction.ts",
+    "packages/@interactjs/core/Interaction.spec.ts",
+    "packages/@interactjs/core/package.json",
+    "packages/@interactjs/utils/hypot.ts",
+    "packages/@interactjs/utils/package.json"
+  ],
+  "adaptations": [
+    {
+      "name": "drag-activation",
+      "sources": [
+        "packages/@interactjs/auto-start/hold.ts",
+        "packages/@interactjs/core/Interaction.ts"
+      ],
+      "localFiles": [
+        "src/lib/internal/interaction/interact/hold.ts",
+        "src/lib/internal/interaction/drag-activation.ts",
+        "src/lib/internal/interaction/calendar.svelte.ts"
+      ],
+      "tests": ["test/interaction.test.mjs", "test/event-calendar-browser.mjs", "stories/event-calendar.stories.svelte"],
+      "reason": "holdの予約・移動時解除・通常開始との排他を移植。Scope・Interactable・plugin bus・DOMは接続しない。移動距離はInteraction.pointerMoveを参照し、Mutsunaの>=境界、4px/8px/450ms、終了時解除、インスタンス分離を維持する。",
+      "dependencies": "base.tsとInteraction.ts全体、および各package.jsonを文脈として追跡。推移依存の全体移植はしない。新しいimportや依存変更は原本差分で確認し、必要な監視ファイルを追加する。"
+    }
+  ]
+}

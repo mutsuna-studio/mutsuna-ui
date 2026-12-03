@@ -56,3 +56,17 @@ import { Loading } from "@mutsuna/ui/loading";
 ```ts
 import { loadingVariants } from "@mutsuna/ui/loading";
 ```
+
+## Progress
+
+完了までの割合や件数を表示するには `Progress` を使う。初期の待ち時間など、進捗がまだ分からない状態は `value` を省略するか `null` にする。 `max` の既定値は 100。ラベルは `<label for="...">`、`aria-labelledby`、`aria-label` のいずれかで関連付ける。
+
+```svelte
+<script lang="ts">
+import { Progress } from "@mutsuna/ui/progress";
+</script>
+
+<label for="upload-progress">アップロード</label>
+<Progress id="upload-progress" value={13} max={20} />
+<Progress aria-label="書き出しを準備中" />
+```

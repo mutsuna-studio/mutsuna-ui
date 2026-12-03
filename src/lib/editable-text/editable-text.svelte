@@ -81,6 +81,10 @@ let clickTimer: ReturnType<typeof setTimeout> | undefined;
 
 let isEmpty = $derived(value.trim().length === 0);
 let displayValue = $derived(isEmpty ? placeholder : value);
+// field-sizing ignores rows, so explicit rows keep the existing sizing behavior.
+let useNativeSizing = $derived(textareaProps?.rows == null
+  && typeof CSS !== "undefined"
+  && CSS.supports("field-sizing", "content"));
 
 const editorProps = $derived({
   "data-slot": `${dataSlot}-${multiline ? "textarea" : "input"}`,
@@ -90,7 +94,8 @@ const editorProps = $derived({
     "[text-align:var(--editable-text-align)] [overflow-wrap:var(--editable-overflow-wrap)] [word-break:var(--editable-word-break)]",
     "pt-[var(--editable-padding-top)] pr-[var(--editable-padding-right)] pb-[var(--editable-padding-bottom)] pl-[var(--editable-padding-left)]",
     "mt-[var(--editable-margin-top)] mr-[var(--editable-margin-right)] mb-[var(--editable-margin-bottom)] ml-[var(--editable-margin-left)]",
-    multiline ? "min-h-6 resize-none overflow-hidden" : "h-6",
+    multiline && "min-h-6 resize-none",
+    multiline ? (useNativeSizing ? "overflow-y-auto" : "overflow-hidden") : "h-6",
     inputClass
   ),
   style: Object.entries(editingStyles).map(([name, value]) => `${name}:${value}`).join(";"),
@@ -137,7 +142,7 @@ async function startEditing(event: MouseEvent | KeyboardEvent) {
 
   await tick();
   if (!editing || disabled) return;
-  resizeTextarea();
+  if (!useNativeSizing) resizeTextarea();
   inputRef?.focus();
 
   if (selectOnEdit) {
@@ -238,10 +243,11 @@ onDestroy(() => clearTimeout(clickTimer));
 			{...editorProps}
 			style={`${editorProps.style};${textareaProps?.style ?? ""}`}
 			style:width={editingRect && `${editingRect.width}px`}
-			style:height={editingRect && `${editingRect.height}px`}
+			style:height={useNativeSizing ? "auto" : editingRect && `${editingRect.height}px`}
+			style:field-sizing={useNativeSizing ? "content" : undefined}
 			rows={textareaProps?.rows ?? 1}
 			bind:value={draftValue}
-			oninput={resizeTextarea}
+			oninput={useNativeSizing ? undefined : resizeTextarea}
 		></textarea>
 	{:else}
 		<input

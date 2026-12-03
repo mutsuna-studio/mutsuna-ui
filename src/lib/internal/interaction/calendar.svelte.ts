@@ -1,3 +1,6 @@
+import { clientPoint } from "./geometry.js";
+import { createDragActivation } from "./drag-activation.js";
+import { scrollAtEdges } from "./auto-scroll.js";
 import { addDays, civilString, civilTime } from "../../event-calendar/layout.js";
 import type { EventCalendarEvent, EventCalendarChange, EventCalendarProps, EventCalendarRange, EventCalendarView } from "../../event-calendar/types.js";
 
@@ -35,16 +38,26 @@ export function createCalendarInteraction(context: InteractionContext) {
   type Drag = { pointer: number; pointerType: string; kind: "create" | EventCalendarChange["kind"]; event?: EventCalendarEvent;
     anchor: number; originalStart: number; originalEnd: number; start: number; end: number;
     visualAnchor: number; visualStart: number; visualEnd: number;
-    x: number; y: number; moved: boolean; armed: boolean; origin: HTMLElement; rowId?: string; originalRowId?: string };
+    moved: boolean; origin: HTMLElement; rowId?: string; originalRowId?: string };
   let drag = $state<Drag | null>(null);
   let suppressClick = false;
-  let touchHoldTimer: ReturnType<typeof setTimeout> | undefined;
+  const activation = createDragActivation({
+    distance: 4,
+    holdDelay: 450,
+    holdTolerance: 8,
+    onHold() {
+      if (!drag || !context.canEdit) { cancel(); return; }
+      drag.moved = true;
+      context.grid.setPointerCapture(drag.pointer);
+      announcement = "範囲を選択できます。指を動かして終了時刻を選んでください。";
+    },
+  });
 
   function touchSelection(element: HTMLElement) {
     // Native scrolling wins until a stationary long press arms selection.
     const move = (event: TouchEvent) => {
       if (event.touches.length !== 1) { cancel(); return; }
-      if (drag?.pointerType === "touch" && drag.armed) event.preventDefault();
+      if (drag?.pointerType === "touch" && activation.phase === "active") event.preventDefault();
     };
     element.addEventListener("touchmove", move, { passive: false });
     return { destroy() { element.removeEventListener("touchmove", move); cancel(); } };
@@ -83,38 +96,25 @@ export function createCalendarInteraction(context: InteractionContext) {
     const kind = item ? (edge === "start" ? "resize-start" : edge === "end" ? "resize-end" : "move") : "create";
     drag = { pointer: event.pointerId, pointerType: event.pointerType, kind, event: item, anchor, originalStart: start, originalEnd: end,
       visualAnchor: point(event.clientX, event.clientY, false, true), visualStart: start, visualEnd: end,
-      start, end, x: event.clientX, y: event.clientY, moved: false, armed: event.pointerType !== "touch", origin: target.closest<HTMLElement>("button") ?? context.viewport,
+      start, end, moved: false, origin: target.closest<HTMLElement>("button") ?? context.viewport,
       rowId: context.view === "timeline" ? rowAt(event.clientY)?.id : item?.rowId, originalRowId: item?.rowId };
-    if (event.pointerType === "touch") {
-      touchHoldTimer = setTimeout(() => {
-        touchHoldTimer = undefined;
-        if (!drag || drag.pointer !== event.pointerId || !context.canEdit) { cancel(); return; }
-        drag.armed = true;
-        drag.moved = true;
-        context.grid.setPointerCapture(event.pointerId);
-        announcement = "範囲を選択できます。指を動かして終了時刻を選んでください。";
-      }, 450);
-    }
+    activation.begin(clientPoint(event), event.pointerType === "touch");
   }
 
   function move(event: PointerEvent) {
     if (!context.viewport) return;
     if (!drag || drag.pointer !== event.pointerId) return;
     if (!context.canEdit) { cancel(); return; }
-    if (!drag.armed) {
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8) { cancel(); suppressClick = true; }
-      return;
-    }
-    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4 && !drag.moved) return;
+    const phase = activation.move(clientPoint(event));
+    if (phase === "cancelled") { cancel(); suppressClick = true; return; }
+    if (phase !== "active") return;
     if (!drag.moved) context.grid.setPointerCapture(event.pointerId);
     drag.moved = true;
-    const rect = context.viewport.getBoundingClientRect();
-    if (event.clientY < rect.top + 40) context.viewport.scrollTop -= 16;
-    if (event.clientY > rect.bottom - 40) context.viewport.scrollTop += 16;
-    if (context.isTimeline) {
-      if (event.clientX < rect.left + 180) context.viewport.scrollLeft -= 16;
-      if (event.clientX > rect.right - 40) context.viewport.scrollLeft += 16;
-    }
+    scrollAtEdges(context.viewport, clientPoint(event), {
+      vertical: { start: 40, end: 40 },
+      horizontal: context.isTimeline ? { start: 180, end: 40 } : undefined,
+      step: 16,
+    });
     updateDragRange(event.clientX, event.clientY);
     event.preventDefault();
   }
@@ -168,8 +168,7 @@ export function createCalendarInteraction(context: InteractionContext) {
   }
 
   function cancel() {
-    clearTimeout(touchHoldTimer);
-    touchHoldTimer = undefined;
+    activation.cancel();
     const previous = drag;
     suppressClick = Boolean(previous?.moved); drag = null;
     if (previous && context.grid.hasPointerCapture(previous.pointer)) context.grid.releasePointerCapture(previous.pointer);
@@ -177,8 +176,8 @@ export function createCalendarInteraction(context: InteractionContext) {
 
   function finish(event: PointerEvent) {
     if (!drag || drag.pointer !== event.pointerId) return;
-    const armed = drag.armed;
-    if (armed && (drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 4)) {
+    const armed = activation.phase === "armed" || activation.phase === "active";
+    if (armed && activation.move(clientPoint(event)) === "active") {
       drag.moved = true;
       updateDragRange(event.clientX, event.clientY);
     }

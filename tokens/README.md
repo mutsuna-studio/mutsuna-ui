@@ -9,6 +9,7 @@
 | `core/color.json` | 色空間・成分・alphaを持つ実値 |
 | `core/dimension.json` | テーマの基準角丸（数値と単位） |
 | `core/font.json` | フォントファミリーの配列 |
+| `core/motion.json`・`semantic/motion.json` | アニメーションの実値と用途別alias |
 | `semantic/light.json`・`dark.json` | 標準CSSの役割名からcoreへの参照 |
 | `semantic/contrast.json` | 動的テーマの文字色候補への参照 |
 | `themes/*.json` | 18テーマのprimary、light/dark、previewへの参照 |
@@ -23,7 +24,7 @@ pnpm exec playwright install chromium
 pnpm test:tokens:browser
 ```
 
-生成物は `src/lib/theme/tokens.generated.ts` と `src/lib/tokens.css` です。生成物もGitへ含めますが、直接編集しません。check/buildは生成漏れを検出して失敗します。テーマのアルゴリズムは `theme.ts`、CSSへの対応付け・`light-dark()`・フォントの引用符は `scripts/design-tokens.mjs` が担当します。
+生成物は `src/lib/theme/tokens.generated.ts`、`src/lib/motion/tokens.generated.ts` と `src/lib/tokens.css` です。生成物もGitへ含めますが、直接編集しません。check/buildは生成漏れを検出して失敗します。テーマのアルゴリズムは `theme.ts`、CSSへの対応付け・`light-dark()`・フォントの引用符は `scripts/design-tokens.mjs` が担当します。
 
 Webでは `@mutsuna/ui/tokens.css` からフレームワーク・ビルドツールに依存しない標準CSS変数を利用できます。既存の `@mutsuna/ui/theme.css` もこれを読み込み、Tailwind・部品用スタイル・フォントをまとめて提供します。フォントだけが必要なら `@mutsuna/ui/fonts.css` を使います。JSON自体の配布APIは追加していません。
 
@@ -49,12 +50,12 @@ Webでは `@mutsuna/ui/tokens.css` からフレームワーク・ビルドツー
 
 ## 適用範囲と互換性
 
-今回の移行範囲はテーマ色・light/dark・テーマの角丸とフォントです。標準CSSの既定色とThemeProviderのorange presetは従来どおり異なり、それぞれのsemantic参照で明示しています。公開subpath、Themeの型、CSS変数名、カスタムテーマの計算、コントラスト判定を維持します。
+移行済みの範囲はテーマ色・light/dark・テーマの角丸とフォント、および[Motion](../docs/motion.md)です。標準CSSの既定色とThemeProviderのorange presetは従来どおり異なり、それぞれのsemantic参照で明示しています。公開subpath、Themeの型、CSS変数名、カスタムテーマの計算、コントラスト判定を維持します。
 
 coreの名前は既存値の移行元を表します。未設計の500/600/700階調を推測して追加しません。フォント名は移植可能なデータですが、`system-ui`などのWeb固有fallbackはネイティブ出力時にプラットフォーム用の対応付けが必要です。フォントファイルの追加・ライセンス変更はありません。外部テーマの出典・非公式の位置付けは[テーマガイド](../docs/theming.md)を参照してください。
 
-Control Size、Spacing、Icon Size、Border Width、Opacity、Shadow、Typographyのサイズ・行高、Motionは次の移行対象です。既存コンポーネントごとの意味と差を確認してから昇格させます。操作、ARIA、focus、wheel、floating labelの状態遷移はTypeScript/Svelteに残します。SwiftUI/Composeの生成とJSONのnpm公開APIは将来の別工程です。
+Control Size、Spacing、Icon Size、Border Width、Opacity、Shadow、Typographyのサイズ・行高は次の移行対象です。既存コンポーネントごとの意味と差を確認してから昇格させます。操作、ARIA、focus、wheel、floating labelの状態遷移はTypeScript/Svelteに残します。SwiftUI/Composeの生成とJSONのnpm公開APIは将来の別工程です。
 
-ジェネレーターはこのリポジトリ向けの保守的なサブセットです。color（数値3成分のOKLCH/sRGB/Display P3）、dimension（px/rem）、fontFamily、トークン全体のaliasに対応します。DTCG全仕様への対応を宣言するものではありません。未知の型・色空間、範囲外、参照切れ、循環参照、型違いをエラーにします。`none`、複合token、`$extends`、Resolverのmode定義は未対応です。light/darkはDTCG文書を分け、独自のWeb adapterで組み合わせています。
+ジェネレーターはこのリポジトリ向けの保守的なサブセットです。color（数値3成分のOKLCH/sRGB/Display P3）、dimension（px/rem）、fontFamily、duration（ms/s）、cubicBezier、トークン全体のaliasに対応します。DTCG全仕様への対応を宣言するものではありません。未知の型・色空間、範囲外、参照切れ、循環参照、型違いをエラーにします。`none`、複合token、`$extends`、Resolverのmode定義は未対応です。light/darkはDTCG文書を分け、独自のWeb adapterで組み合わせています。
 
 仕様: [DTCG Color 2025.10](https://www.designtokens.org/tr/2025.10/color/)・[DTCG Format 2025.10](https://www.designtokens.org/tr/2025.10/format/)。DTCG Community Group Reportであり、W3C勧告とは区別します。

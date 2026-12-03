@@ -1,0 +1,1936 @@
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..e4854f7 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,23 @@
++Copyright (c) 2012-present Taye Adeyemi <dev@taye.me>
++
++Permission is hereby granted, free of charge, to any person 
++obtaining a copy of this software and associated 
++documentation files (the "Software"), to deal in the Software 
++without restriction, including without limitation the rights 
++to use, copy, modify, merge, publish, distribute, sublicense, 
++and/or sell copies of the Software, and to permit persons to 
++whom the Software is furnished to do so, subject to the 
++following conditions:
++
++The above copyright notice and this permission notice shall 
++be included in all copies or substantial portions of the 
++Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY 
++KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE 
++WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR 
++PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR 
++COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR 
++OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
++SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..a3104f8 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,118 @@
++{
++  "name": "@interactjs/_dev",
++  "version": "1.10.28",
++  "private": true,
++  "directories": {
++    "bin": "./bin"
++  },
++  "scripts": {
++    "bootstrap": "yarn install --pure-lockfile --prefer-offline --silent && sh bin/_link",
++    "start": "_add_plugin_indexes && vite serve",
++    "build": "yarn build:docs && yarn build:bundle && _add_plugin_indexes && yarn build:types && yarn build:esnext",
++    "build:docs": "yarn typedoc",
++    "build:bundle": "rollup -c bundle.rollup.config.cjs",
++    "build:types": "_types",
++    "build:esnext": "_add_plugin_indexes && rollup -c esnext.rollup.config.cjs",
++    "test": "jest",
++    "test:debug": "node --inspect node_modules/.bin/jest --no-cache --runInBand ",
++    "tsc_lint_test": "_add_plugin_indexes && tsc -b -f && _lint && yarn test",
++    "prepare": "bin/_link; husky install"
++  },
++  "homepage": "https://interactjs.io/pro",
++  "description": "",
++  "devDependencies": {
++    "@babel/core": "^7.18.2",
++    "@babel/plugin-proposal-export-default-from": "^7.17.12",
++    "@babel/plugin-proposal-optional-catch-binding": "^7.16.7",
++    "@babel/plugin-proposal-optional-chaining": "^7.17.12",
++    "@babel/plugin-transform-class-properties": "^7.23.3",
++    "@babel/plugin-transform-runtime": "^7.18.2",
++    "@babel/preset-env": "^7.18.2",
++    "@babel/preset-typescript": "^7.17.12",
++    "@babel/runtime": "^7.18.3",
++    "@rollup/plugin-babel": "^6.0.4",
++    "@rollup/plugin-commonjs": "^25.0.7",
++    "@rollup/plugin-node-resolve": "^15.2.3",
++    "@rollup/plugin-replace": "^5.0.5",
++    "@rollup/plugin-terser": "^0.4.4",
++    "@testing-library/dom": "^9.3.3",
++    "@testing-library/user-event": "^14.5.1",
++    "@types/jest": "27",
++    "@types/node": "^17.0.42",
++    "@types/react": "^18.2.43",
++    "@types/shelljs": "^0.8.11",
++    "@typescript-eslint/eslint-plugin": "^6.13.2",
++    "@typescript-eslint/parser": "^6.13.2",
++    "@vitejs/plugin-vue": "^4.5.2",
++    "@vue/babel-plugin-jsx": "^1.1.5",
++    "@vue/compiler-sfc": "^3.3.11",
++    "@vue/reactivity": "^3.3.11",
++    "@vue/runtime-dom": "^3.3.11",
++    "@vue/test-utils": "^2.4.2",
++    "babel-helper-vue-jsx-merge-props": "^2.0.3",
++    "babel-plugin-syntax-jsx": "^6.18.0",
++    "bulma": "^0.9.4",
++    "del": "^7.1.0",
++    "eslint": "^8.17.0",
++    "eslint-config-prettier": "^9.0.0",
++    "eslint-config-standard": "^17.0.0",
++    "eslint-import-resolver-typescript": "^3.6.1",
++    "eslint-plugin-import": "^2.26.0",
++    "eslint-plugin-jest": "^27.6.0",
++    "eslint-plugin-markdown": "^3.0.1",
++    "eslint-plugin-n": "^16.3.1",
++    "eslint-plugin-promise": "^6.0.0",
++    "eslint-plugin-react": "^7.30.0",
++    "eslint-plugin-require-path-exists": "^1.1.9",
++    "eslint-plugin-tsdoc": "^0.2.17",
++    "eslint-plugin-vue": "^9.1.1",
++    "fs-extra": "^11.2.0",
++    "glob": "^10.3.10",
++    "hash-sum": "^2.0.0",
++    "husky": "8.0.3",
++    "jest": "27",
++    "lint-staged": "^15.2.0",
++    "mkdirp": "^3.0.1",
++    "path-browserify": "^1.0.1",
++    "prettier": "^3.1.1",
++    "promise-polyfill": "^8.2.3",
++    "react": "^18.1.0",
++    "react-dom": "^18.1.0",
++    "rebound": "^0.1.0",
++    "resolve": "^1.22.0",
++    "rollup": "4.7.0",
++    "semver": "^7.3.7",
++    "serve-index": "^1.9.1",
++    "shelljs": "^0.8.5",
++    "stylelint": "^16.0.1",
++    "stylelint-config-css-modules": "^4.2.0",
++    "stylelint-config-html": "^1.1.0",
++    "stylelint-config-recess-order": "^4.2.0",
++    "stylelint-config-standard": "^35.0.0",
++    "temp": "^0.9.4",
++    "ts-node": "^10.9.2",
++    "typedoc": "^0.25.4",
++    "typedoc-plugin-markdown": "^3.17.1",
++    "typescript": "^5.3.3",
++    "vijest": "^0.0.2",
++    "vite": "^5.0.7",
++    "vue": "^3.3.11",
++    "yargs": "^17.5.1"
++  },
++  "resolutions": {
++    "jackspeak": "2.1.1",
++    "query-string": "7.1.3"
++  },
++  "sideEffects": false,
++  "lint-staged": {
++    "**/*.((ts|js|cjs)?(x)|vue|md)": "bin/_lint --fix",
++    "**/*.(yaml|yml|json|css)": "prettier --check --write",
++    "**/*.css": [
++      "stylelint --fix"
++    ]
++  },
++  "license": "MIT",
++  "publishConfig": {
++    "access": "public"
++  }
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..4422254 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,418 @@
++import type { Interactable } from '@interactjs/core/Interactable'
++import type { Interaction } from '@interactjs/core/Interaction'
++import type { Scope, SignalArgs, Plugin } from '@interactjs/core/scope'
++import type {
++  CursorChecker,
++  PointerType,
++  PointerEventType,
++  Element,
++  ActionName,
++  ActionProps,
++} from '@interactjs/core/types'
++import * as domUtils from '@interactjs/utils/domUtils'
++import extend from '@interactjs/utils/extend'
++import is from '@interactjs/utils/is'
++import { copyAction } from '@interactjs/utils/misc'
++
++/* eslint-disable import/no-duplicates -- for typescript module augmentations */
++import './InteractableMethods'
++import InteractableMethods from './InteractableMethods'
++/* eslint-enable import/no-duplicates */
++
++declare module '@interactjs/core/InteractStatic' {
++  export interface InteractStatic {
++    /**
++     * Returns or sets the maximum number of concurrent interactions allowed.  By
++     * default only 1 interaction is allowed at a time (for backwards
++     * compatibility). To allow multiple interactions on the same Interactables and
++     * elements, you need to enable it in the draggable, resizable and gesturable
++     * `'max'` and `'maxPerElement'` options.
++     *
++     * @param {number} [newValue] Any number. newValue <= 0 means no interactions.
++     */
++    maxInteractions: (newValue: any) => any
++  }
++}
++
++declare module '@interactjs/core/scope' {
++  interface Scope {
++    autoStart: AutoStart
++  }
++
++  interface SignalArgs {
++    'autoStart:before-start': Omit<SignalArgs['interactions:move'], 'interaction'> & {
++      interaction: Interaction<ActionName>
++    }
++    'autoStart:prepared': { interaction: Interaction }
++    'auto-start:check': CheckSignalArg
++  }
++}
++
++declare module '@interactjs/core/options' {
++  interface BaseDefaults {
++    actionChecker?: any
++    cursorChecker?: any
++    styleCursor?: any
++  }
++
++  interface PerActionDefaults {
++    manualStart?: boolean
++    max?: number
++    maxPerElement?: number
++    allowFrom?: string | Element
++    ignoreFrom?: string | Element
++    cursorChecker?: CursorChecker
++
++    // only allow left button by default
++    // see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/buttons#Return_value
++    // TODO: docst
++    mouseButtons?: 0 | 1 | 2 | 4 | 8 | 16
++  }
++}
++
++interface CheckSignalArg {
++  interactable: Interactable
++  interaction: Interaction
++  element: Element
++  action: ActionProps<ActionName>
++  buttons: number
++}
++
++export interface AutoStart {
++  // Allow this many interactions to happen simultaneously
++  maxInteractions: number
++  withinInteractionLimit: typeof withinInteractionLimit
++  cursorElement: Element
++}
++
++function install(scope: Scope) {
++  const { interactStatic: interact, defaults } = scope
++
++  scope.usePlugin(InteractableMethods)
++
++  defaults.base.actionChecker = null
++  defaults.base.styleCursor = true
++
++  extend(defaults.perAction, {
++    manualStart: false,
++    max: Infinity,
++    maxPerElement: 1,
++    allowFrom: null,
++    ignoreFrom: null,
++
++    // only allow left button by default
++    // see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/buttons#Return_value
++    mouseButtons: 1,
++  })
++
++  interact.maxInteractions = (newValue: number) => maxInteractions(newValue, scope)
++
++  scope.autoStart = {
++    // Allow this many interactions to happen simultaneously
++    maxInteractions: Infinity,
++    withinInteractionLimit,
++    cursorElement: null,
++  }
++}
++
++function prepareOnDown(
++  { interaction, pointer, event, eventTarget }: SignalArgs['interactions:down'],
++  scope: Scope,
++) {
++  if (interaction.interacting()) return
++
++  const actionInfo = getActionInfo(interaction, pointer, event, eventTarget, scope)
++  prepare(interaction, actionInfo, scope)
++}
++
++function prepareOnMove(
++  { interaction, pointer, event, eventTarget }: SignalArgs['interactions:move'],
++  scope: Scope,
++) {
++  if (interaction.pointerType !== 'mouse' || interaction.pointerIsDown || interaction.interacting()) return
++
++  const actionInfo = getActionInfo(interaction, pointer, event, eventTarget as Element, scope)
++  prepare(interaction, actionInfo, scope)
++}
++
++function startOnMove(arg: SignalArgs['interactions:move'], scope: Scope) {
++  const { interaction } = arg
++
++  if (
++    !interaction.pointerIsDown ||
++    interaction.interacting() ||
++    !interaction.pointerWasMoved ||
++    !interaction.prepared.name
++  ) {
++    return
++  }
++
++  scope.fire('autoStart:before-start', arg)
++
++  const { interactable } = interaction
++  const actionName = (interaction as Interaction<ActionName>).prepared.name
++
++  if (actionName && interactable) {
++    // check manualStart and interaction limit
++    if (
++      interactable.options[actionName].manualStart ||
++      !withinInteractionLimit(interactable, interaction.element, interaction.prepared, scope)
++    ) {
++      interaction.stop()
++    } else {
++      interaction.start(interaction.prepared, interactable, interaction.element)
++      setInteractionCursor(interaction, scope)
++    }
++  }
++}
++
++function clearCursorOnStop({ interaction }: { interaction: Interaction }, scope: Scope) {
++  const { interactable } = interaction
++
++  if (interactable && interactable.options.styleCursor) {
++    setCursor(interaction.element, '', scope)
++  }
++}
++
++// Check if the current interactable supports the action.
++// If so, return the validated action. Otherwise, return null
++function validateAction<T extends ActionName>(
++  action: ActionProps<T>,
++  interactable: Interactable,
++  element: Element,
++  eventTarget: Node,
++  scope: Scope,
++) {
++  if (
++    interactable.testIgnoreAllow(interactable.options[action.name], element, eventTarget) &&
++    interactable.options[action.name].enabled &&
++    withinInteractionLimit(interactable, element, action, scope)
++  ) {
++    return action
++  }
++
++  return null
++}
++
++function validateMatches(
++  interaction: Interaction,
++  pointer: PointerType,
++  event: PointerEventType,
++  matches: Interactable[],
++  matchElements: Element[],
++  eventTarget: Node,
++  scope: Scope,
++) {
++  for (let i = 0, len = matches.length; i < len; i++) {
++    const match = matches[i]
++    const matchElement = matchElements[i]
++    const matchAction = match.getAction(pointer, event, interaction, matchElement)
++
++    if (!matchAction) {
++      continue
++    }
++
++    const action = validateAction<ActionName>(matchAction, match, matchElement, eventTarget, scope)
++
++    if (action) {
++      return {
++        action,
++        interactable: match,
++        element: matchElement,
++      }
++    }
++  }
++
++  return { action: null, interactable: null, element: null }
++}
++
++function getActionInfo(
++  interaction: Interaction,
++  pointer: PointerType,
++  event: PointerEventType,
++  eventTarget: Node,
++  scope: Scope,
++) {
++  let matches: Interactable[] = []
++  let matchElements: Element[] = []
++
++  let element = eventTarget as Element
++
++  function pushMatches(interactable: Interactable) {
++    matches.push(interactable)
++    matchElements.push(element)
++  }
++
++  while (is.element(element)) {
++    matches = []
++    matchElements = []
++
++    scope.interactables.forEachMatch(element, pushMatches)
++
++    const actionInfo = validateMatches(
++      interaction,
++      pointer,
++      event,
++      matches,
++      matchElements,
++      eventTarget,
++      scope,
++    )
++
++    if (actionInfo.action && !actionInfo.interactable.options[actionInfo.action.name].manualStart) {
++      return actionInfo
++    }
++
++    element = domUtils.parentNode(element) as Element
++  }
++
++  return { action: null, interactable: null, element: null }
++}
++
++function prepare(
++  interaction: Interaction,
++  {
++    action,
++    interactable,
++    element,
++  }: {
++    action: ActionProps<any>
++    interactable: Interactable
++    element: Element
++  },
++  scope: Scope,
++) {
++  action = action || { name: null }
++
++  interaction.interactable = interactable
++  interaction.element = element
++  copyAction(interaction.prepared, action)
++
++  interaction.rect = interactable && action.name ? interactable.getRect(element) : null
++
++  setInteractionCursor(interaction, scope)
++
++  scope.fire('autoStart:prepared', { interaction })
++}
++
++function withinInteractionLimit<T extends ActionName>(
++  interactable: Interactable,
++  element: Element,
++  action: ActionProps<T>,
++  scope: Scope,
++) {
++  const options = interactable.options
++  const maxActions = options[action.name].max
++  const maxPerElement = options[action.name].maxPerElement
++  const autoStartMax = scope.autoStart.maxInteractions
++  let activeInteractions = 0
++  let interactableCount = 0
++  let elementCount = 0
++
++  // no actions if any of these values == 0
++  if (!(maxActions && maxPerElement && autoStartMax)) {
++    return false
++  }
++
++  for (const interaction of scope.interactions.list) {
++    const otherAction = interaction.prepared.name
++
++    if (!interaction.interacting()) {
++      continue
++    }
++
++    activeInteractions++
++
++    if (activeInteractions >= autoStartMax) {
++      return false
++    }
++
++    if (interaction.interactable !== interactable) {
++      continue
++    }
++
++    interactableCount += otherAction === action.name ? 1 : 0
++
++    if (interactableCount >= maxActions) {
++      return false
++    }
++
++    if (interaction.element === element) {
++      elementCount++
++
++      if (otherAction === action.name && elementCount >= maxPerElement) {
++        return false
++      }
++    }
++  }
++
++  return autoStartMax > 0
++}
++
++function maxInteractions(newValue: any, scope: Scope) {
++  if (is.number(newValue)) {
++    scope.autoStart.maxInteractions = newValue
++
++    return this
++  }
++
++  return scope.autoStart.maxInteractions
++}
++
++function setCursor(element: Element, cursor: string, scope: Scope) {
++  const { cursorElement: prevCursorElement } = scope.autoStart
++
++  if (prevCursorElement && prevCursorElement !== element) {
++    prevCursorElement.style.cursor = ''
++  }
++
++  element.ownerDocument.documentElement.style.cursor = cursor
++  element.style.cursor = cursor
++  scope.autoStart.cursorElement = cursor ? element : null
++}
++
++function setInteractionCursor<T extends ActionName>(interaction: Interaction<T>, scope: Scope) {
++  const { interactable, element, prepared } = interaction
++
++  if (!(interaction.pointerType === 'mouse' && interactable && interactable.options.styleCursor)) {
++    // clear previous target element cursor
++    if (scope.autoStart.cursorElement) {
++      setCursor(scope.autoStart.cursorElement, '', scope)
++    }
++
++    return
++  }
++
++  let cursor = ''
++
++  if (prepared.name) {
++    const cursorChecker = interactable.options[prepared.name].cursorChecker
++
++    if (is.func(cursorChecker)) {
++      cursor = cursorChecker(prepared, interactable, element, interaction._interacting)
++    } else {
++      cursor = scope.actions.map[prepared.name].getCursor(prepared)
++    }
++  }
++
++  setCursor(interaction.element, cursor || '', scope)
++}
++
++const autoStart: Plugin = {
++  id: 'auto-start/base',
++  before: ['actions'],
++  install,
++  listeners: {
++    'interactions:down': prepareOnDown,
++    'interactions:move': (arg, scope) => {
++      prepareOnMove(arg, scope)
++      startOnMove(arg, scope)
++    },
++    'interactions:stop': clearCursorOnStop,
++  },
++  maxInteractions,
++  withinInteractionLimit,
++  validateAction,
++}
++
++export default autoStart
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..8485c54 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,30 @@
++import * as helpers from '@interactjs/core/tests/_helpers'
++
++import hold from './hold'
++
++test('autoStart/hold', () => {
++  const { scope } = helpers.testEnv({ plugins: [hold] })
++
++  // sets scope.defaults.perAction.hold
++  expect(scope.defaults.perAction.hold).toBe(0)
++  // backwards compatible "delay" alias.
++  expect(scope.defaults.perAction.delay).toBe(0)
++
++  const holdDuration = 1000
++  const actionName = 'TEST_ACTION'
++  const interaction: any = {
++    interactable: { options: { [actionName]: { hold: holdDuration } } },
++    prepared: { name: actionName },
++  }
++
++  // gets holdDuration
++  expect(hold.getHoldDuration(interaction)).toBe(holdDuration)
++
++  const delayDuration = 500
++
++  interaction.interactable.options[actionName].delay = delayDuration
++  delete interaction.interactable.options[actionName].hold
++
++  // gets holdDuration from "delay" value
++  expect(hold.getHoldDuration(interaction)).toBe(delayDuration)
++})
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..33a0b09 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,79 @@
++import type Interaction from '@interactjs/core/Interaction'
++import type { Scope, Plugin } from '@interactjs/core/scope'
++
++/* eslint-disable import/no-duplicates -- for typescript module augmentations */
++import './base'
++import basePlugin from './base'
++/* eslint-enable */
++
++declare module '@interactjs/core/options' {
++  interface PerActionDefaults {
++    hold?: number
++    delay?: number
++  }
++}
++
++declare module '@interactjs/core/Interaction' {
++  interface Interaction {
++    autoStartHoldTimer?: any
++  }
++}
++
++function install(scope: Scope) {
++  const { defaults } = scope
++
++  scope.usePlugin(basePlugin)
++
++  defaults.perAction.hold = 0
++  defaults.perAction.delay = 0
++}
++
++function getHoldDuration(interaction: Interaction) {
++  const actionName = interaction.prepared && interaction.prepared.name
++
++  if (!actionName) {
++    return null
++  }
++
++  const options = interaction.interactable.options
++
++  return options[actionName].hold || options[actionName].delay
++}
++
++const hold: Plugin = {
++  id: 'auto-start/hold',
++  install,
++  listeners: {
++    'interactions:new': ({ interaction }) => {
++      interaction.autoStartHoldTimer = null
++    },
++
++    'autoStart:prepared': ({ interaction }) => {
++      const hold = getHoldDuration(interaction)
++
++      if (hold > 0) {
++        interaction.autoStartHoldTimer = setTimeout(() => {
++          interaction.start(interaction.prepared, interaction.interactable, interaction.element)
++        }, hold)
++      }
++    },
++
++    'interactions:move': ({ interaction, duplicate }) => {
++      if (interaction.autoStartHoldTimer && interaction.pointerWasMoved && !duplicate) {
++        clearTimeout(interaction.autoStartHoldTimer)
++        interaction.autoStartHoldTimer = null
++      }
++    },
++
++    // prevent regular down->move autoStart
++    'autoStart:before-start': ({ interaction }) => {
++      const holdDuration = getHoldDuration(interaction)
++
++      if (holdDuration > 0) {
++        interaction.prepared.name = null
++      }
++    },
++  },
++  getHoldDuration,
++}
++export default hold
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..ab2d571 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,27 @@
++{
++  "name": "@interactjs/auto-start",
++  "version": "1.10.28",
++  "main": "index",
++  "module": "index",
++  "type": "module",
++  "repository": {
++    "type": "git",
++    "url": "https://github.com/taye/interact.js.git",
++    "directory": "packages/@interactjs/auto-start"
++  },
++  "peerDependencies": {
++    "@interactjs/core": "1.10.28",
++    "@interactjs/utils": "1.10.28"
++  },
++  "optionalDependencies": {
++    "@interactjs/interact": "1.10.28"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "sideEffects": [
++    "**/index.js",
++    "**/index.prod.js"
++  ],
++  "license": "MIT"
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..7dcb806 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,493 @@
++import drag from '@interactjs/actions/drag/plugin'
++import drop from '@interactjs/actions/drop/plugin'
++import autoStart from '@interactjs/auto-start/base'
++import extend from '@interactjs/utils/extend'
++import * as pointerUtils from '@interactjs/utils/pointerUtils'
++
++import type { PointerType } from '@interactjs/core/types'
++
++import type { EventPhase } from './InteractEvent'
++import { InteractEvent } from './InteractEvent'
++import { Interaction } from './Interaction'
++import * as helpers from './tests/_helpers'
++
++describe('core/Interaction', () => {
++  test('constructor', () => {
++    const testType = 'test'
++    const dummyScopeFire = () => {}
++    const interaction = new Interaction({
++      pointerType: testType,
++      scopeFire: dummyScopeFire,
++    })
++    const zeroCoords = {
++      page: { x: 0, y: 0 },
++      client: { x: 0, y: 0 },
++      timeStamp: 0,
++    }
++
++    // scopeFire option is set assigned to interaction._scopeFire
++    expect(interaction._scopeFire).toBe(dummyScopeFire)
++
++    expect(interaction.prepared).toEqual(expect.any(Object))
++    expect(interaction.downPointer).toEqual(expect.any(Object))
++
++    // `interaction.coords.${coordField} set to zero`
++    expect(interaction.coords).toEqual({
++      start: zeroCoords,
++      cur: zeroCoords,
++      prev: zeroCoords,
++      delta: zeroCoords,
++      velocity: zeroCoords,
++    })
++
++    // interaction.pointerType is set
++    expect(interaction.pointerType).toBe(testType)
++    // interaction.pointers is initially an empty array
++    expect(interaction.pointers).toEqual([])
++    // false properties
++    expect(interaction).toMatchObject({ pointerIsDown: false, pointerWasMoved: false, _interacting: false })
++    expect(interaction.pointerType).not.toBe('mouse')
++  })
++
++  test('Interaction destroy', () => {
++    const { interaction } = helpers.testEnv()
++    const pointer = { pointerId: 10 } as any
++    const event = {} as any
++
++    interaction.updatePointer(pointer, event, null)
++
++    interaction.destroy()
++
++    // interaction._latestPointer.pointer is null
++    expect(interaction._latestPointer.pointer).toBeNull()
++
++    // interaction._latestPointer.event is null
++    expect(interaction._latestPointer.event).toBeNull()
++
++    // interaction._latestPointer.eventTarget is null
++    expect(interaction._latestPointer.eventTarget).toBeNull()
++  })
++
++  test('Interaction.getPointerIndex', () => {
++    const { interaction } = helpers.testEnv()
++
++    interaction.pointers = [2, 4, 5, 0, -1].map((id) => ({ id })) as any
++
++    interaction.pointers.forEach(({ id }, index) => {
++      expect(interaction.getPointerIndex({ pointerId: id } as any)).toBe(index)
++    })
++  })
++
++  describe('Interaction.updatePointer', () => {
++    test('no existing pointers', () => {
++      const { interaction } = helpers.testEnv()
++      const pointer = { pointerId: 10 } as any
++      const event = {} as any
++
++      const ret = interaction.updatePointer(pointer, event, null)
++
++      // interaction.pointers == [{ pointer, ... }]
++      expect(interaction.pointers).toEqual([
++        {
++          id: pointer.pointerId,
++          pointer,
++          event,
++          downTime: null,
++          downTarget: null,
++        },
++      ])
++      // new pointer index is returned
++      expect(ret).toBe(0)
++    })
++
++    test('new pointer with exisiting pointer', () => {
++      const { interaction } = helpers.testEnv()
++      const existing: any = { pointerId: 0 }
++      const event: any = {}
++
++      interaction.updatePointer(existing, event, null)
++
++      const newPointer: any = { pointerId: 10 }
++      const ret = interaction.updatePointer(newPointer, event, null)
++
++      // interaction.pointers == [{ pointer: existing, ... }, { pointer: newPointer, ... }]
++      expect(interaction.pointers).toEqual([
++        {
++          id: existing.pointerId,
++          pointer: existing,
++          event,
++          downTime: null,
++          downTarget: null,
++        },
++        {
++          id: newPointer.pointerId,
++          pointer: newPointer,
++          event,
++          downTime: null,
++          downTarget: null,
++        },
++      ])
++
++      // second pointer index is 1
++      expect(ret).toBe(1)
++    })
++
++    test('update existing pointers', () => {
++      const { interaction } = helpers.testEnv()
++
++      const oldPointers = [-3, 10, 2].map((pointerId) => ({ pointerId }))
++      const newPointers = oldPointers.map((pointer) => ({ ...pointer, new: true }))
++
++      oldPointers.forEach((pointer: any) => interaction.updatePointer(pointer, pointer, null))
++      newPointers.forEach((pointer: any) => interaction.updatePointer(pointer, pointer, null))
++
++      // number of pointers is unchanged
++      expect(interaction.pointers).toHaveLength(oldPointers.length)
++
++      interaction.pointers.forEach((pointerInfo, i) => {
++        // `pointer[${i}].id is the same`
++        expect(pointerInfo.id).toBe(oldPointers[i].pointerId)
++        // `new pointer ${i} !== old pointer object`
++        expect(pointerInfo.pointer).not.toBe(oldPointers[i])
++      })
++    })
++  })
++
++  test('Interaction.removePointer', () => {
++    const { interaction } = helpers.testEnv()
++    const ids = [0, 1, 2, 3]
++    const removals = [
++      { id: 0, remain: [1, 2, 3], message: 'first of 4' },
++      { id: 2, remain: [1, 3], message: 'middle of 3' },
++      { id: 3, remain: [1], message: 'last of 2' },
++      { id: 1, remain: [], message: 'final' },
++    ]
++
++    ids.forEach((pointerId) => interaction.updatePointer({ pointerId } as any, {} as any, null))
++
++    for (const removal of removals) {
++      interaction.removePointer({ pointerId: removal.id } as PointerType, null)
++
++      // `${removal.message} - remaining interaction.pointers is correct`
++      expect(interaction.pointers.map((p) => p.id)).toEqual(removal.remain)
++    }
++  })
++
++  test('Interaction.pointer{Down,Move,Up} updatePointer', () => {
++    const { scope, interaction } = helpers.testEnv()
++    const eventTarget: any = {}
++    const pointer: any = {
++      target: eventTarget,
++      pointerId: 0,
++    }
++    let info: any = {}
++
++    scope.addListeners({
++      'interactions:update-pointer': (arg) => {
++        info.updated = arg.pointerInfo
++      },
++      'interactions:remove-pointer': (arg) => {
++        info.removed = arg.pointerInfo
++      },
++    })
++
++    interaction.coords.cur.timeStamp = 0
++    const commonPointerInfo: any = {
++      id: 0,
++      pointer,
++      event: pointer,
++      downTime: null,
++      downTarget: null,
++    }
++
++    interaction.pointerDown(pointer, pointer, eventTarget)
++    // interaction.pointerDown updates pointer
++    expect(info.updated).toEqual({
++      ...commonPointerInfo,
++      downTime: interaction.coords.cur.timeStamp,
++      downTarget: eventTarget,
++    })
++    // interaction.pointerDown doesn't remove pointer
++    expect(info.removed).toBeUndefined()
++    interaction.removePointer(pointer, null)
++    info = {}
++
++    interaction.pointerMove(pointer, pointer, eventTarget)
++    // interaction.pointerMove updates pointer
++    expect(info.updated).toEqual(commonPointerInfo)
++    // interaction.pointerMove doesn't remove pointer
++    expect(info.removed).toBeUndefined()
++    info = {}
++
++    interaction.pointerUp(pointer, pointer, eventTarget, null)
++    // interaction.pointerUp doesn't update existing pointer
++    expect(info.updated).toBeUndefined()
++    info = {}
++
++    interaction.pointerUp(pointer, pointer, eventTarget, null)
++    // interaction.pointerUp updates non existing pointer
++    expect(info.updated).toEqual(commonPointerInfo)
++    // interaction.pointerUp also removes pointer
++    expect(info.removed).toEqual(commonPointerInfo)
++    info = {}
++  })
++
++  test('Interaction.pointerDown', () => {
++    const { interaction, scope, coords, event, target } = helpers.testEnv()
++    let signalArg: any
++
++    const coordsSet = helpers.newCoordsSet()
++    scope.now = () => coords.timeStamp
++
++    extend(coords, {
++      target,
++      type: 'down',
++    })
++
++    const signalListener = (arg: any) => {
++      signalArg = arg
++    }
++
++    scope.addListeners({
++      'interactions:down': signalListener,
++    })
++
++    const pointerCoords: any = { page: {}, client: {} }
++    pointerUtils.setCoords(pointerCoords, [event], event.timeStamp)
++
++    for (const prop in coordsSet) {
++      pointerUtils.copyCoords(
++        interaction.coords[prop as keyof typeof coordsSet],
++        coordsSet[prop as keyof typeof coordsSet],
++      )
++    }
++
++    // downPointer is initially empty
++    expect(interaction.downPointer).toEqual({} as any)
++
++    // test while interacting
++    interaction._interacting = true
++    interaction.pointerDown(event, event, target)
++
++    // downEvent is not updated
++    expect(interaction.downEvent).toBeNull()
++    // pointer is added
++    expect(interaction.pointers).toEqual([
++      {
++        id: event.pointerId,
++        event,
++        pointer: event,
++        downTime: 0,
++        downTarget: target,
++      },
++    ])
++
++    // downPointer is updated
++    expect(interaction.downPointer).not.toEqual({} as any)
++
++    // coords.start are not modified
++    expect(interaction.coords.start).toEqual(coordsSet.start)
++    // coords.prev  are not modified
++    expect(interaction.coords.prev).toEqual(coordsSet.prev)
++
++    // coords.cur   *are* modified
++    expect(interaction.coords.cur).toEqual(helpers.getProps(event, ['page', 'client', 'timeStamp']))
++
++    // pointerIsDown
++    expect(interaction.pointerIsDown).toBe(true)
++    // !pointerWasMoved
++    expect(interaction.pointerWasMoved).toBe(false)
++
++    // pointer      in down signal arg
++    expect(signalArg.pointer).toBe(event)
++    // event        in down signal arg
++    expect(signalArg.event).toBe(event)
++    // eventTarget  in down signal arg
++    expect(signalArg.eventTarget).toBe(target)
++    // pointerIndex in down signal arg
++    expect(signalArg.pointerIndex).toBe(0)
++
++    // test while not interacting
++    interaction._interacting = false
++    // reset pointerIsDown
++    interaction.pointerIsDown = false
++    // pretend pointer was moved
++    interaction.pointerWasMoved = true
++    // reset signalArg object
++    signalArg = undefined
++
++    interaction.removePointer(event, null)
++    interaction.pointerDown(event, event, target)
++
++    // timeStamp is assigned with new Date.getTime()
++    // don't let it cause deepEaual to fail
++    pointerCoords.timeStamp = interaction.coords.start.timeStamp
++
++    // downEvent is updated
++    expect(interaction.downEvent).toBe(event)
++
++    // interaction.pointers is updated
++    expect(interaction.pointers).toEqual([
++      {
++        id: event.pointerId,
++        event,
++        pointer: event,
++        downTime: pointerCoords.timeStamp,
++        downTarget: target,
++      },
++    ])
++
++    // coords.start are set to pointer
++    expect(interaction.coords.start).toEqual(pointerCoords)
++    // coords.cur   are set to pointer
++    expect(interaction.coords.cur).toEqual(pointerCoords)
++    // coords.prev  are set to pointer
++    expect(interaction.coords.prev).toEqual(pointerCoords)
++
++    // down signal was fired again
++    expect(signalArg).toBeInstanceOf(Object)
++    // pointerIsDown
++    expect(interaction.pointerIsDown).toBe(true)
++    // pointerWasMoved should always change to false
++    expect(interaction.pointerWasMoved).toBe(false)
++  })
++
++  test('Interaction.start', () => {
++    const {
++      interaction,
++      interactable,
++      scope,
++      event,
++      target: element,
++      down,
++      stop,
++    } = helpers.testEnv({
++      plugins: [drag],
++    })
++    const action = { name: 'drag' } as const
++
++    interaction.start(action, interactable, element)
++    // do nothing if !pointerIsDown
++    expect(interaction.prepared.name).toBeNull()
++
++    // pointers is still empty
++    interaction.pointerIsDown = true
++    interaction.start(action, interactable, element)
++    // do nothing if too few pointers are down
++    expect(interaction.prepared.name).toBeNull()
++
++    down()
++
++    interaction._interacting = true
++    interaction.start(action, interactable, element)
++    // do nothing if already interacting
++    expect(interaction.prepared.name).toBeNull()
++
++    interaction._interacting = false
++
++    interactable.options[action.name] = { enabled: false }
++    interaction.start(action, interactable, element)
++    // do nothing if action is not enabled
++    expect(interaction.prepared.name).toBeNull()
++    interactable.options[action.name] = { enabled: true }
++
++    let signalArg: any
++
++    // let interactingInStartListener
++    const signalListener = (arg: any) => {
++      signalArg = arg
++      // interactingInStartListener = arg.interaction.interacting()
++    }
++
++    scope.addListeners({
++      'interactions:action-start': signalListener,
++    })
++    interaction.start(action, interactable, element)
++
++    // action is prepared
++    expect(interaction.prepared.name).toBe(action.name)
++    // interaction.interactable is updated
++    expect(interaction.interactable).toBe(interactable)
++    // interaction.element is updated
++    expect(interaction.element).toBe(element)
++
++    // t.assert(interactingInStartListener, 'interaction is interacting during action-start signal')
++    // interaction is interacting after start method
++    expect(interaction.interacting()).toBe(true)
++    // interaction in signal arg
++    expect(signalArg.interaction).toBe(interaction)
++    // event (interaction.downEvent) in signal arg
++    expect(signalArg.event).toBe(event)
++
++    stop()
++  })
++
++  test('interaction move() and stop() from start event', () => {
++    const { interaction, interactable, target, down } = helpers.testEnv({ plugins: [drag, drop, autoStart] })
++
++    let stoppedBeforeStartFired: boolean
++
++    interactable.draggable({
++      listeners: {
++        start(event) {
++          stoppedBeforeStartFired = interaction._stopped
++
++          // interaction.move() doesn't throw from start event
++          expect(() => event.interaction.move()).not.toThrow()
++
++          // interaction.stop() doesn't throw from start event
++          expect(() => event.interaction.stop()).not.toThrow()
++        },
++      },
++    })
++
++    down()
++    interaction.start({ name: 'drag' }, interactable, target as HTMLElement)
++
++    // !interaction._stopped in start listener
++    expect(stoppedBeforeStartFired).toBe(false)
++    // interaction can be stopped from start event listener
++    expect(interaction.interacting()).toBe(false)
++    // interaction._stopped after stop() in start listener
++    expect(interaction._stopped).toBe(true)
++  })
++
++  test('Interaction createPreparedEvent', () => {
++    const { interaction, interactable, target } = helpers.testEnv()
++
++    const action = { name: 'resize' } as const
++    const phase = 'TEST_PHASE' as EventPhase
++
++    interaction.prepared = action
++    interaction.interactable = interactable
++    interaction.element = target
++    interaction.prevEvent = { page: {}, client: {}, velocity: {} } as any
++
++    const iEvent = interaction._createPreparedEvent({} as any, phase)
++
++    expect(iEvent).toBeInstanceOf(InteractEvent)
++
++    expect(iEvent.type).toBe(action.name + phase)
++
++    expect(iEvent.interactable).toBe(interactable)
++
++    expect(iEvent.target).toBe(interactable.target)
++  })
++
++  test('Interaction fireEvent', () => {
++    const { interaction, interactable } = helpers.testEnv()
++    const iEvent = {} as InteractEvent
++
++    // this method should be called from actions.firePrepared
++    interactable.fire = jest.fn()
++
++    interaction.interactable = interactable
++    interaction._fireEvent(iEvent)
++
++    // target interactable's fire method is called
++    expect(interactable.fire).toHaveBeenCalledWith(iEvent)
++
++    // interaction.prevEvent is updated
++    expect(interaction.prevEvent).toBe(iEvent)
++  })
++})
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..94fd816 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,643 @@
++import * as arr from '@interactjs/utils/arr'
++import extend from '@interactjs/utils/extend'
++import hypot from '@interactjs/utils/hypot'
++import { warnOnce, copyAction } from '@interactjs/utils/misc'
++import * as pointerUtils from '@interactjs/utils/pointerUtils'
++import * as rectUtils from '@interactjs/utils/rect'
++
++import type {
++  Element,
++  EdgeOptions,
++  PointerEventType,
++  PointerType,
++  FullRect,
++  CoordsSet,
++  ActionName,
++  ActionProps,
++} from '@interactjs/core/types'
++
++import type { Interactable } from './Interactable'
++import type { EventPhase } from './InteractEvent'
++import { InteractEvent } from './InteractEvent'
++import type { ActionDefaults } from './options'
++import { PointerInfo } from './PointerInfo'
++import type { Scope } from './scope'
++
++export enum _ProxyValues {
++  interactable = '',
++  element = '',
++  prepared = '',
++  pointerIsDown = '',
++  pointerWasMoved = '',
++  _proxy = '',
++}
++
++export enum _ProxyMethods {
++  start = '',
++  move = '',
++  end = '',
++  stop = '',
++  interacting = '',
++}
++
++export type PointerArgProps<T extends {} = {}> = {
++  pointer: PointerType
++  event: PointerEventType
++  eventTarget: Node
++  pointerIndex: number
++  pointerInfo: PointerInfo
++  interaction: Interaction<never>
++} & T
++
++export interface DoPhaseArg<T extends ActionName, P extends EventPhase> {
++  event: PointerEventType
++  phase: EventPhase
++  interaction: Interaction<T>
++  iEvent: InteractEvent<T, P>
++  preEnd?: boolean
++  type?: string
++}
++
++export type DoAnyPhaseArg = DoPhaseArg<ActionName, EventPhase>
++
++declare module '@interactjs/core/scope' {
++  interface SignalArgs {
++    'interactions:new': { interaction: Interaction<ActionName> }
++    'interactions:down': PointerArgProps<{
++      type: 'down'
++    }>
++    'interactions:move': PointerArgProps<{
++      type: 'move'
++      dx: number
++      dy: number
++      duplicate: boolean
++    }>
++    'interactions:up': PointerArgProps<{
++      type: 'up'
++      curEventTarget: EventTarget
++    }>
++    'interactions:cancel': SignalArgs['interactions:up'] & {
++      type: 'cancel'
++      curEventTarget: EventTarget
++    }
++    'interactions:update-pointer': PointerArgProps<{
++      down: boolean
++    }>
++    'interactions:remove-pointer': PointerArgProps
++    'interactions:blur': { interaction: Interaction<never>; event: Event; type: 'blur' }
++    'interactions:before-action-start': Omit<DoAnyPhaseArg, 'iEvent'>
++    'interactions:action-start': DoAnyPhaseArg
++    'interactions:after-action-start': DoAnyPhaseArg
++    'interactions:before-action-move': Omit<DoAnyPhaseArg, 'iEvent'>
++    'interactions:action-move': DoAnyPhaseArg
++    'interactions:after-action-move': DoAnyPhaseArg
++    'interactions:before-action-end': Omit<DoAnyPhaseArg, 'iEvent'>
++    'interactions:action-end': DoAnyPhaseArg
++    'interactions:after-action-end': DoAnyPhaseArg
++    'interactions:stop': { interaction: Interaction }
++  }
++}
++
++export type InteractionProxy<T extends ActionName | null = never> = Pick<
++  Interaction<T>,
++  Exclude<keyof typeof _ProxyValues | keyof typeof _ProxyMethods, '_proxy'>
++>
++
++let idCounter = 0
++
++export class Interaction<T extends ActionName | null = ActionName> {
++  /** current interactable being interacted with */
++  interactable: Interactable | null = null
++
++  /** the target element of the interactable */
++  element: Element | null = null
++  rect: FullRect | null = null
++  /** @internal */
++  _rects?: {
++    start: FullRect
++    corrected: FullRect
++    previous: FullRect
++    delta: FullRect
++  }
++  /** @internal */
++  edges: EdgeOptions | null = null
++
++  /** @internal */
++  _scopeFire: Scope['fire']
++
++  // action that's ready to be fired on next move event
++  prepared: ActionProps<T> = {
++    name: null,
++    axis: null,
++    edges: null,
++  }
++
++  pointerType: string
++
++  /** @internal keep track of added pointers */
++  pointers: PointerInfo[] = []
++
++  /** @internal pointerdown/mousedown/touchstart event */
++  downEvent: PointerEventType | null = null
++
++  /** @internal */ downPointer: PointerType = {} as PointerType
++
++  /** @internal */
++  _latestPointer: {
++    pointer: PointerType
++    event: PointerEventType
++    eventTarget: Node
++  } = {
++    pointer: null,
++    event: null,
++    eventTarget: null,
++  }
++
++  /** @internal */ prevEvent: InteractEvent<T, EventPhase> = null
++
++  pointerIsDown = false
++  pointerWasMoved = false
++  /** @internal */ _interacting = false
++  /** @internal */ _ending = false
++  /** @internal */ _stopped = true
++  /** @internal */ _proxy: InteractionProxy<T>
++
++  /** @internal */ simulation = null
++
++  /** @internal */ get pointerMoveTolerance() {
++    return 1
++  }
++
++  doMove = warnOnce(function (this: Interaction, signalArg: any) {
++    this.move(signalArg)
++  }, 'The interaction.doMove() method has been renamed to interaction.move()')
++
++  coords: CoordsSet = {
++    // Starting InteractEvent pointer coordinates
++    start: pointerUtils.newCoords(),
++    // Previous native pointer move event coordinates
++    prev: pointerUtils.newCoords(),
++    // current native pointer move event coordinates
++    cur: pointerUtils.newCoords(),
++    // Change in coordinates and time of the pointer
++    delta: pointerUtils.newCoords(),
++    // pointer velocity
++    velocity: pointerUtils.newCoords(),
++  }
++
++  /** @internal */ readonly _id: number = idCounter++
++
++  constructor({ pointerType, scopeFire }: { pointerType?: string; scopeFire: Scope['fire'] }) {
++    this._scopeFire = scopeFire
++    this.pointerType = pointerType
++
++    const that = this
++
++    this._proxy = {} as InteractionProxy<T>
++
++    for (const key in _ProxyValues) {
++      Object.defineProperty(this._proxy, key, {
++        get() {
++          return that[key]
++        },
++      })
++    }
++
++    for (const key in _ProxyMethods) {
++      Object.defineProperty(this._proxy, key, {
++        value: (...args: any[]) => that[key](...args),
++      })
++    }
++
++    this._scopeFire('interactions:new', { interaction: this })
++  }
++
++  pointerDown(pointer: PointerType, event: PointerEventType, eventTarget: Node) {
++    const pointerIndex = this.updatePointer(pointer, event, eventTarget, true)
++    const pointerInfo = this.pointers[pointerIndex]
++
++    this._scopeFire('interactions:down', {
++      pointer,
++      event,
++      eventTarget,
++      pointerIndex,
++      pointerInfo,
++      type: 'down',
++      interaction: this as unknown as Interaction<never>,
++    })
++  }
++
++  /**
++   * ```js
++   * interact(target)
++   *   .draggable({
++   *     // disable the default drag start by down->move
++   *     manualStart: true
++   *   })
++   *   // start dragging after the user holds the pointer down
++   *   .on('hold', function (event) {
++   *     var interaction = event.interaction
++   *
++   *     if (!interaction.interacting()) {
++   *       interaction.start({ name: 'drag' },
++   *                         event.interactable,
++   *                         event.currentTarget)
++   *     }
++   * })
++   * ```
++   *
++   * Start an action with the given Interactable and Element as tartgets. The
++   * action must be enabled for the target Interactable and an appropriate
++   * number of pointers must be held down - 1 for drag/resize, 2 for gesture.
++   *
++   * Use it with `interactable.<action>able({ manualStart: false })` to always
++   * [start actions manually](https://github.com/taye/interact.js/issues/114)
++   *
++   * @param action - The action to be performed - drag, resize, etc.
++   * @param target - The Interactable to target
++   * @param element - The DOM Element to target
++   * @returns Whether the interaction was successfully started
++   */
++  start<A extends ActionName>(action: ActionProps<A>, interactable: Interactable, element: Element): boolean {
++    if (
++      this.interacting() ||
++      !this.pointerIsDown ||
++      this.pointers.length < (action.name === 'gesture' ? 2 : 1) ||
++      !interactable.options[action.name as keyof ActionDefaults].enabled
++    ) {
++      return false
++    }
++
++    copyAction(this.prepared, action)
++
++    this.interactable = interactable
++    this.element = element
++    this.rect = interactable.getRect(element)
++    this.edges = this.prepared.edges
++      ? extend({}, this.prepared.edges)
++      : { left: true, right: true, top: true, bottom: true }
++    this._stopped = false
++    this._interacting =
++      this._doPhase({
++        interaction: this,
++        event: this.downEvent,
++        phase: 'start',
++      }) && !this._stopped
++
++    return this._interacting
++  }
++
++  pointerMove(pointer: PointerType, event: PointerEventType, eventTarget: Node) {
++    if (!this.simulation && !(this.modification && this.modification.endResult)) {
++      this.updatePointer(pointer, event, eventTarget, false)
++    }
++
++    const duplicateMove =
++      this.coords.cur.page.x === this.coords.prev.page.x &&
++      this.coords.cur.page.y === this.coords.prev.page.y &&
++      this.coords.cur.client.x === this.coords.prev.client.x &&
++      this.coords.cur.client.y === this.coords.prev.client.y
++
++    let dx: number
++    let dy: number
++
++    // register movement greater than pointerMoveTolerance
++    if (this.pointerIsDown && !this.pointerWasMoved) {
++      dx = this.coords.cur.client.x - this.coords.start.client.x
++      dy = this.coords.cur.client.y - this.coords.start.client.y
++
++      this.pointerWasMoved = hypot(dx, dy) > this.pointerMoveTolerance
++    }
++
++    const pointerIndex = this.getPointerIndex(pointer)
++    const signalArg = {
++      pointer,
++      pointerIndex,
++      pointerInfo: this.pointers[pointerIndex],
++      event,
++      type: 'move' as const,
++      eventTarget,
++      dx,
++      dy,
++      duplicate: duplicateMove,
++      interaction: this as unknown as Interaction<never>,
++    }
++
++    if (!duplicateMove) {
++      // set pointer coordinate, time changes and velocity
++      pointerUtils.setCoordVelocity(this.coords.velocity, this.coords.delta)
++    }
++
++    this._scopeFire('interactions:move', signalArg)
++
++    if (!duplicateMove && !this.simulation) {
++      // if interacting, fire an 'action-move' signal etc
++      if (this.interacting()) {
++        signalArg.type = null
++        this.move(signalArg)
++      }
++
++      if (this.pointerWasMoved) {
++        pointerUtils.copyCoords(this.coords.prev, this.coords.cur)
++      }
++    }
++  }
++
++  /**
++   * ```js
++   * interact(target)
++   *   .draggable(true)
++   *   .on('dragmove', function (event) {
++   *     if (someCondition) {
++   *       // change the snap settings
++   *       event.interactable.draggable({ snap: { targets: [] }})
++   *       // fire another move event with re-calculated snap
++   *       event.interaction.move()
++   *     }
++   *   })
++   * ```
++   *
++   * Force a move of the current action at the same coordinates. Useful if
++   * snap/restrict has been changed and you want a movement with the new
++   * settings.
++   */
++  move(signalArg?: any) {
++    if (!signalArg || !signalArg.event) {
++      pointerUtils.setZeroCoords(this.coords.delta)
++    }
++
++    signalArg = extend(
++      {
++        pointer: this._latestPointer.pointer,
++        event: this._latestPointer.event,
++        eventTarget: this._latestPointer.eventTarget,
++        interaction: this,
++      },
++      signalArg || {},
++    )
++
++    signalArg.phase = 'move'
++
++    this._doPhase(signalArg)
++  }
++
++  /**
++   * @internal
++   * End interact move events and stop auto-scroll unless simulation is running
++   */
++  pointerUp(pointer: PointerType, event: PointerEventType, eventTarget: Node, curEventTarget: EventTarget) {
++    let pointerIndex = this.getPointerIndex(pointer)
++
++    if (pointerIndex === -1) {
++      pointerIndex = this.updatePointer(pointer, event, eventTarget, false)
++    }
++
++    const type = /cancel$/i.test(event.type) ? 'cancel' : 'up'
++
++    this._scopeFire(`interactions:${type}` as 'interactions:up' | 'interactions:cancel', {
++      pointer,
++      pointerIndex,
++      pointerInfo: this.pointers[pointerIndex],
++      event,
++      eventTarget,
++      type: type as any,
++      curEventTarget,
++      interaction: this as unknown as Interaction<never>,
++    })
++
++    if (!this.simulation) {
++      this.end(event)
++    }
++
++    this.removePointer(pointer, event)
++  }
++
++  /** @internal */
++  documentBlur(event: Event) {
++    this.end(event as any)
++    this._scopeFire('interactions:blur', {
++      event,
++      type: 'blur',
++      interaction: this as unknown as Interaction<never>,
++    })
++  }
++
++  /**
++   * ```js
++   * interact(target)
++   *   .draggable(true)
++   *   .on('move', function (event) {
++   *     if (event.pageX > 1000) {
++   *       // end the current action
++   *       event.interaction.end()
++   *       // stop all further listeners from being called
++   *       event.stopImmediatePropagation()
++   *     }
++   *   })
++   * ```
++   */
++  end(event?: PointerEventType) {
++    this._ending = true
++    event = event || this._latestPointer.event
++    let endPhaseResult: boolean
++
++    if (this.interacting()) {
++      endPhaseResult = this._doPhase({
++        event,
++        interaction: this,
++        phase: 'end',
++      })
++    }
++
++    this._ending = false
++
++    if (endPhaseResult === true) {
++      this.stop()
++    }
++  }
++
++  currentAction() {
++    return this._interacting ? this.prepared.name : null
++  }
++
++  interacting() {
++    return this._interacting
++  }
++
++  stop() {
++    this._scopeFire('interactions:stop', { interaction: this })
++
++    this.interactable = this.element = null
++
++    this._interacting = false
++    this._stopped = true
++    this.prepared.name = this.prevEvent = null
++  }
++
++  /** @internal */
++  getPointerIndex(pointer: any) {
++    const pointerId = pointerUtils.getPointerId(pointer)
++
++    // mouse and pen interactions may have only one pointer
++    return this.pointerType === 'mouse' || this.pointerType === 'pen'
++      ? this.pointers.length - 1
++      : arr.findIndex(this.pointers, (curPointer) => curPointer.id === pointerId)
++  }
++
++  /** @internal */
++  getPointerInfo(pointer: any) {
++    return this.pointers[this.getPointerIndex(pointer)]
++  }
++
++  /** @internal */
++  updatePointer(pointer: PointerType, event: PointerEventType, eventTarget: Node, down?: boolean) {
++    const id = pointerUtils.getPointerId(pointer)
++    let pointerIndex = this.getPointerIndex(pointer)
++    let pointerInfo = this.pointers[pointerIndex]
++
++    down = down === false ? false : down || /(down|start)$/i.test(event.type)
++
++    if (!pointerInfo) {
++      pointerInfo = new PointerInfo(id, pointer, event, null, null)
++
++      pointerIndex = this.pointers.length
++      this.pointers.push(pointerInfo)
++    } else {
++      pointerInfo.pointer = pointer
++    }
++
++    pointerUtils.setCoords(
++      this.coords.cur,
++      this.pointers.map((p) => p.pointer),
++      this._now(),
++    )
++    pointerUtils.setCoordDeltas(this.coords.delta, this.coords.prev, this.coords.cur)
++
++    if (down) {
++      this.pointerIsDown = true
++
++      pointerInfo.downTime = this.coords.cur.timeStamp
++      pointerInfo.downTarget = eventTarget
++      pointerUtils.pointerExtend(this.downPointer, pointer)
++
++      if (!this.interacting()) {
++        pointerUtils.copyCoords(this.coords.start, this.coords.cur)
++        pointerUtils.copyCoords(this.coords.prev, this.coords.cur)
++
++        this.downEvent = event
++        this.pointerWasMoved = false
++      }
++    }
++
++    this._updateLatestPointer(pointer, event, eventTarget)
++
++    this._scopeFire('interactions:update-pointer', {
++      pointer,
++      event,
++      eventTarget,
++      down,
++      pointerInfo,
++      pointerIndex,
++      interaction: this as unknown as Interaction<never>,
++    })
++
++    return pointerIndex
++  }
++
++  /** @internal */
++  removePointer(pointer: PointerType, event: PointerEventType) {
++    const pointerIndex = this.getPointerIndex(pointer)
++
++    if (pointerIndex === -1) return
++
++    const pointerInfo = this.pointers[pointerIndex]
++
++    this._scopeFire('interactions:remove-pointer', {
++      pointer,
++      event,
++      eventTarget: null,
++      pointerIndex,
++      pointerInfo,
++      interaction: this as unknown as Interaction<never>,
++    })
++
++    this.pointers.splice(pointerIndex, 1)
++    this.pointerIsDown = false
++  }
++
++  /** @internal */
++  _updateLatestPointer(pointer: PointerType, event: PointerEventType, eventTarget: Node) {
++    this._latestPointer.pointer = pointer
++    this._latestPointer.event = event
++    this._latestPointer.eventTarget = eventTarget
++  }
++
++  destroy() {
++    this._latestPointer.pointer = null
++    this._latestPointer.event = null
++    this._latestPointer.eventTarget = null
++  }
++
++  /** @internal */
++  _createPreparedEvent<P extends EventPhase>(
++    event: PointerEventType,
++    phase: P,
++    preEnd?: boolean,
++    type?: string,
++  ) {
++    return new InteractEvent<T, P>(this, event, this.prepared.name, phase, this.element, preEnd, type)
++  }
++
++  /** @internal */
++  _fireEvent<P extends EventPhase>(iEvent: InteractEvent<T, P>) {
++    this.interactable?.fire(iEvent)
++
++    if (!this.prevEvent || iEvent.timeStamp >= this.prevEvent.timeStamp) {
++      this.prevEvent = iEvent
++    }
++  }
++
++  /** @internal */
++  _doPhase<P extends EventPhase>(
++    signalArg: Omit<DoPhaseArg<T, P>, 'iEvent'> & { iEvent?: InteractEvent<T, P> },
++  ) {
++    const { event, phase, preEnd, type } = signalArg
++    const { rect } = this
++
++    if (rect && phase === 'move') {
++      // update the rect changes due to pointer move
++      rectUtils.addEdges(this.edges, rect, this.coords.delta[this.interactable.options.deltaSource])
++
++      rect.width = rect.right - rect.left
++      rect.height = rect.bottom - rect.top
++    }
++
++    const beforeResult = this._scopeFire(`interactions:before-action-${phase}` as any, signalArg)
++
++    if (beforeResult === false) {
++      return false
++    }
++
++    const iEvent = (signalArg.iEvent = this._createPreparedEvent(event, phase, preEnd, type))
++
++    this._scopeFire(`interactions:action-${phase}` as any, signalArg)
++
++    if (phase === 'start') {
++      this.prevEvent = iEvent
++    }
++
++    this._fireEvent(iEvent)
++
++    this._scopeFire(`interactions:after-action-${phase}` as any, signalArg)
++
++    return true
++  }
++
++  /** @internal */
++  _now() {
++    return Date.now()
++  }
++}
++
++export default Interaction
++export { PointerInfo }
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..407b245 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,23 @@
++{
++  "name": "@interactjs/core",
++  "version": "1.10.28",
++  "main": "index",
++  "module": "index",
++  "type": "module",
++  "repository": {
++    "type": "git",
++    "url": "https://github.com/taye/interact.js.git",
++    "directory": "packages/@interactjs/core"
++  },
++  "peerDependencies": {
++    "@interactjs/utils": "1.10.28"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "sideEffects": [
++    "**/index.js",
++    "**/index.prod.js"
++  ],
++  "license": "MIT"
++}
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..422c74b 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1 @@
++export default (x: number, y: number) => Math.sqrt(x * x + y * y)
+
+diff --git home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+index e69de29..23a79e0 100644
+--- home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-before
++++ home/taichi/Development/Repositories/mutsuna-ui/upstream/interactjs/.candidate-41452/.diff-after
+@@ -0,0 +1,16 @@
++{
++  "name": "@interactjs/utils",
++  "version": "1.10.28",
++  "type": "module",
++  "repository": {
++    "type": "git",
++    "url": "https://github.com/taye/interact.js.git",
++    "directory": "packages/@interactjs/utils"
++  },
++  "peerDependencies": {},
++  "publishConfig": {
++    "access": "public"
++  },
++  "sideEffects": false,
++  "license": "MIT"
++}

@@ -72,7 +72,7 @@ function getThumbAriaValueText(index: number) {
         aria-describedby={ariaDescribedBy}
         aria-valuetext={getThumbAriaValueText(index)}
         data-slot="slider-thumb"
-        class="bg-primary relative block size-5 shrink-0 cursor-grab rounded-full before:absolute before:-inset-1.5 before:content-[''] after:absolute after:inset-0.5 after:rounded-full after:bg-background after:transition-[inset] after:duration-150 after:ease-out after:content-[''] hover:after:inset-[3px] focus-visible:bg-ring focus-visible:outline-none focus-visible:after:inset-[3px] data-[active]:cursor-grabbing data-[active]:after:inset-[3px] motion-reduce:after:transition-none disabled:pointer-events-none"
+        class="bg-primary relative block size-5 shrink-0 cursor-grab rounded-full before:absolute before:-inset-1.5 before:content-[''] after:absolute after:inset-0.5 after:rounded-full after:bg-background after:transition-[inset] after:duration-(--motion-duration-control) after:ease-out after:content-[''] hover:after:inset-[3px] focus-visible:bg-ring focus-visible:outline-none focus-visible:after:inset-[3px] data-[active]:cursor-grabbing data-[active]:after:inset-[3px] motion-reduce:after:transition-none disabled:pointer-events-none"
       />
     {/each}
   {/snippet}

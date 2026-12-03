@@ -38,6 +38,14 @@
 - SvelteKit固有機能は専用subpathへ隔離する。
 - accessibility、keyboard操作、focus、disabled、loading、error状態をcomponent contractの一部として扱う。
 
+## Modern Web Guidance
+
+公開コンポーネント、テーマCSS、クライアント側の操作を実装・変更する際は Modern Web Guidance を適用する。
+
+- 実装前に [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) の `modern-web-guidance` スキルで、対象のWeb標準機能を調べる。CLIで `DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest search "autosize textarea"` のように一般的な英語の検索語を使い、該当ガイドを `DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve "<guide-id>"` で読む。スキル未導入の環境でも同じCLIを使える。検索語に製品固有の情報や実データを含めない。
+- 採用前に対象ブラウザの対応状況とガイドのフォールバックを確認する。未対応環境でも主要な操作が成立する設計にし、変更に応じてキーボード操作、フォーカス、動きの軽減設定、SSR・hydrationを確認する。
+- 公開API、アクセシビリティ、既存の操作を優先する。変更した部品は既存のStorybook・Astro互換性の検証手順で確認する。
+
 ## Implementation
 
 1. `git status --short --branch`でbranchと既存差分を確認する。
@@ -112,6 +120,7 @@ release手順の正本は`RELEASING.md`。
 
 ## Consumer integration
 
+- 新しい利用側では `pnpm exec mutsuna-ui-init` で `AGENTS.md` に Modern Web Guidance の実装前参照とブラウザ互換性の確認を設定する。利用側では公開コンポーネントとテーマを優先し、画面の組み立てや製品固有の部品にガイドを適用する。
 - consumerはnpmで公開されたversionを利用する。
 - local alias、local path、git dependency、`workspace:`依存をcommitしない。
 - consumerのmanifestとlockfileを同じ変更で更新する。

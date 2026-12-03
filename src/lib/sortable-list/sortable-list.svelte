@@ -1,10 +1,15 @@
 <script lang="ts" generics="T">
-import { flip } from "svelte/animate";
-import { cubicOut } from "svelte/easing";
-import { onDestroy, tick, type Snippet } from "svelte";
+import { motionFlip } from "../internal/motion/flip.js";
+import { createMotionController } from "../internal/motion/controller.js";
+import { motionTokens } from "../motion/index.js";
+import { getMotionOptions } from "../internal/motion/options.js";
+import { onDestroy, onMount, tick, type Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
-import { reorderItems } from "../internal/sortable-list/reorder.js";
+import { createNativeDragPreview, crossesSwapThreshold, isItemDragExcluded } from "../internal/interaction/sortable.js";
+import { reorderItems } from "../internal/interaction/reorder.js";
+import { createSortableTouchDrag } from "../internal/interaction/sortable-touch.js";
+import type { Point } from "../internal/interaction/geometry.js";
 import type { SortableListControls } from "./types.js";
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -13,6 +18,8 @@ type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   getLabel?: (item: T) => string;
   isLocked?: (item: T) => boolean;
   itemClass?: string;
+  /** Drag from the handle, or from non-interactive item content. */
+  dragArea?: "handle" | "item";
   swapThreshold?: number;
   animationDuration?: number;
   onReorder?: (items: T[]) => void;
@@ -25,8 +32,9 @@ let {
   getLabel = getKey,
   isLocked = () => false,
   itemClass,
+  dragArea = "handle",
   swapThreshold = 1 / 3,
-  animationDuration = 180,
+  animationDuration,
   onReorder,
   children,
   class: className,
@@ -36,18 +44,68 @@ let {
 let draggedKey = $state<string | null>(null);
 let movedKeys = $state<readonly string[]>([]);
 let announcement = $state("");
-let dragPreview: HTMLElement | null = null;
-let dragImagePlaceholder: HTMLElement | null = null;
-let dragPreviewOffsetY = 0;
-let dragPreviewOriginTop = 0;
-let dragPreviewNextY = 0;
-let dragPreviewFrame: number | null = null;
+const dragPreview = createNativeDragPreview();
 let movedKeysTimer: number | null = null;
+let listElement: HTMLDivElement;
+let guardedItem: { element: HTMLElement; key: string } | null = null;
+let touchActive = $state(false);
+let reducedMotion = $state(false);
+const motion = createMotionController();
+let touchOriginalKeys: string[] = [];
+const touchDrag = createSortableTouchDrag({
+  onStart(source, point) {
+    const key = source.dataset.sortableKey;
+    const item = items.find(item => getKey(item) === key);
+    if (draggedKey !== null || item === undefined || isLocked(item)) return false;
+    touchOriginalKeys = items.map(getKey);
+    dragPreview.start(source, { clientY: point.y });
+    draggedKey = getKey(item);
+    touchActive = true;
+    announcement = `「${getLabel(item)}」の移動を開始しました。`;
+    return true;
+  },
+  onMove(source, point) {
+    const item = items.find(item => getKey(item) === draggedKey);
+    if (item === undefined || isLocked(item)) { touchDrag.cancel(); return; }
+    dragPreview.move({ clientY: point.y });
+    moveTouchItem(source, point);
+  },
+  onEnd(cancelled) {
+    const item = items.find(item => getKey(item) === draggedKey);
+    if (cancelled) {
+      // Use current records so edits made during a drag survive cancellation.
+      const current = new Map(items.map(item => [getKey(item), item]));
+      if (current.size === touchOriginalKeys.length && touchOriginalKeys.every(key => current.has(key))) {
+        const restored = touchOriginalKeys.map(key => current.get(key)!);
+        if (restored.some((item, index) => item !== items[index])) commitItems(restored);
+      }
+      announcement = "並べ替えをキャンセルしました。";
+    } else if (item !== undefined) {
+      announcement = `「${getLabel(item)}」を${items.indexOf(item) + 1}番目に移動しました。`;
+    }
+    touchOriginalKeys = [];
+    touchActive = false;
+    endDrag();
+  },
+});
+
+onMount(() => touchDrag.mount());
+onMount(() => motion.mount(value => {
+  reducedMotion = value;
+  if (value) {
+    movedKeys = [];
+    if (movedKeysTimer !== null) window.clearTimeout(movedKeysTimer);
+    movedKeysTimer = null;
+  }
+}));
 
 let normalizedSwapThreshold = $derived(Math.min(0.9, Math.max(0.1, swapThreshold)));
 
 onDestroy(() => {
-  cleanupDragPreview();
+  touchDrag.cancel();
+  motion.destroy();
+  restoreItemDraggable();
+  dragPreview.clear();
   if (movedKeysTimer !== null) window.clearTimeout(movedKeysTimer);
 });
 
@@ -56,59 +114,73 @@ function commitItems(nextItems: T[]): void {
   onReorder?.(nextItems);
 }
 
+function restoreItemDraggable(): void {
+  const guarded = guardedItem;
+  if (!guarded) return;
+  guardedItem = null;
+  const item = items.find(item => getKey(item) === guarded.key);
+  guarded.element.draggable = dragArea === "item" && item !== undefined && !isLocked(item);
+}
+
+function prepareItemDrag(event: PointerEvent, item: T): void {
+  restoreItemDraggable();
+  if (dragArea !== "item") return;
+  const element = event.currentTarget as HTMLElement;
+  guardedItem = { element, key: getKey(item) };
+  // Change the DOM property before the browser's default mouse action, so text
+  // selection and editing inside controls are not captured by a draggable ancestor.
+  element.draggable = !isLocked(item) && !event.altKey && !isItemDragExcluded(event.target, element);
+}
+
+function startItemDrag(event: DragEvent, item: T): void {
+  if (touchDrag.tracking) { event.preventDefault(); return; }
+  const element = event.currentTarget as HTMLElement;
+  // A handle may already have started this same bubbling native drag.
+  if (draggedKey !== null || dragArea !== "item" || !element.draggable || isItemDragExcluded(event.target, element)) return;
+  startDrag(event, item);
+}
+
 function startDrag(event: DragEvent, item: T): void {
-  if (isLocked(item)) return;
+  if (touchDrag.tracking) { event.preventDefault(); return; }
+  if (isLocked(item)) { event.preventDefault(); return; }
   const sourceElement = (event.currentTarget as HTMLElement).closest<HTMLElement>("[data-slot=sortable-list-item]");
   if (sourceElement === null || event.dataTransfer === null) return;
 
   draggedKey = getKey(item);
+  // Keep the source's visibility during dragstart; hiding it aborts native dragging.
+  // The row uses opacity so its layout and the browser's drag source remain intact.
   event.dataTransfer.setData("text/plain", draggedKey);
   event.dataTransfer.effectAllowed = "move";
 
-  const sourceBounds = sourceElement.getBoundingClientRect();
-  dragPreview?.remove();
-  dragPreview = sourceElement.cloneNode(true) as HTMLElement;
-  dragPreview.dataset.slot = "sortable-list-drag-preview";
-  dragPreview.style.width = `${sourceBounds.width}px`;
-  dragPreview.style.left = `${sourceBounds.left}px`;
-  dragPreview.style.top = `${sourceBounds.top}px`;
-  dragPreviewOffsetY = event.clientY - sourceBounds.top;
-  dragPreviewOriginTop = sourceBounds.top;
-  dragPreviewNextY = sourceBounds.top;
-  document.body.append(dragPreview);
-
-  dragImagePlaceholder?.remove();
-  dragImagePlaceholder = document.createElement("div");
-  dragImagePlaceholder.dataset.slot = "sortable-list-drag-image-placeholder";
-  document.body.append(dragImagePlaceholder);
-  event.dataTransfer.setDragImage(dragImagePlaceholder, 0, 0);
+  dragPreview.start(sourceElement, event);
 }
 
-function moveDragPreview(event: DragEvent): void {
-  if (dragPreview === null) return;
-  dragPreviewNextY = event.clientY - dragPreviewOffsetY;
-  if (dragPreviewFrame !== null) return;
-
-  dragPreviewFrame = window.requestAnimationFrame(() => {
-    dragPreviewFrame = null;
-    if (dragPreview === null) return;
-    const offsetY = dragPreviewNextY - dragPreviewOriginTop;
-    dragPreview.style.transform = `translate3d(0, ${offsetY}px, 0) rotate(1deg)`;
-  });
+function startTouchDrag(event: TouchEvent, item: T, handle = false): void {
+  if (isLocked(item) || draggedKey !== null || (!handle && dragArea !== "item")) return;
+  const element = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-slot="sortable-list-item"]');
+  if (!element || !handle && isItemDragExcluded(event.target, element)) return;
+  touchDrag.start(event, element);
 }
 
-function cleanupDragPreview(): void {
-  if (dragPreviewFrame !== null) window.cancelAnimationFrame(dragPreviewFrame);
-  dragPreviewFrame = null;
-  dragPreview?.remove();
-  dragPreview = null;
-  dragImagePlaceholder?.remove();
-  dragImagePlaceholder = null;
+function moveTouchItem(source: HTMLElement, point: Point): void {
+  const list = source.parentElement;
+  if (!list) return;
+  const bounds = list.getBoundingClientRect();
+  if (point.x < bounds.left || point.x > bounds.right) return;
+  for (const element of Array.from(list.children)) {
+    if (!(element instanceof HTMLElement) || element.dataset.slot !== "sortable-list-item") continue;
+    const rect = element.getBoundingClientRect();
+    if (point.y < rect.top || point.y > rect.bottom) continue;
+    const target = items.find(item => getKey(item) === element.dataset.sortableKey);
+    if (target !== undefined) moveDraggedItem(target, point.y, element);
+    break;
+  }
 }
 
 function endDrag(): void {
   draggedKey = null;
-  cleanupDragPreview();
+  dragPreview.clear();
+  restoreItemDraggable();
 }
 
 function moveDraggedItem(targetItem: T, pointerY: number, targetElement: HTMLElement): void {
@@ -119,10 +191,7 @@ function moveDraggedItem(targetItem: T, pointerY: number, targetElement: HTMLEle
 
   const targetBounds = targetElement.getBoundingClientRect();
   const movingDown = sourceIndex < targetIndex;
-  const targetSwapThresholdY = movingDown
-    ? targetBounds.top + targetBounds.height * normalizedSwapThreshold
-    : targetBounds.bottom - targetBounds.height * normalizedSwapThreshold;
-  if ((movingDown && pointerY <= targetSwapThresholdY) || (!movingDown && pointerY >= targetSwapThresholdY)) return;
+  if (!crossesSwapThreshold(pointerY, targetBounds, movingDown, normalizedSwapThreshold)) return;
 
   const reordered = reorderItems(items, draggedKey, getKey(targetItem), getKey, isLocked);
   if (reordered) commitItems(reordered);
@@ -153,10 +222,12 @@ function moveItem(item: T, offset: -1 | 1): void {
 function markMoved(keys: readonly string[]): void {
   movedKeys = keys;
   if (movedKeysTimer !== null) window.clearTimeout(movedKeysTimer);
+  const rows = Array.from(listElement.children).filter((element): element is HTMLElement => element instanceof HTMLElement && keys.includes(element.dataset.sortableKey ?? ""));
+  const duration = motion.reduced ? 0 : rows.length ? Math.max(...rows.map(element => getMotionOptions(element, "highlight").duration)) : motionTokens.duration.highlight;
   movedKeysTimer = window.setTimeout(() => {
     movedKeys = [];
     movedKeysTimer = null;
-  }, 700);
+  }, duration);
 }
 
 function controlsFor(item: T): SortableListControls {
@@ -168,6 +239,7 @@ function controlsFor(item: T): SortableListControls {
       draggable: !locked,
       ondragstart: (event) => startDrag(event, item),
       ondragend: endDrag,
+      ontouchstart: (event) => startTouchDrag(event, item, true),
     },
     canMoveUp: !locked && movableIndex > 0,
     canMoveDown: !locked && movableIndex >= 0 && movableIndex < movableItems.length - 1,
@@ -180,10 +252,11 @@ function controlsFor(item: T): SortableListControls {
 function handleWindowDragOver(event: DragEvent): void {
   if (draggedKey === null) return;
   event.preventDefault();
-  moveDragPreview(event);
+  dragPreview.move(event);
 }
 
 function handleItemDrop(event: DragEvent, targetItem: T): void {
+  if (draggedKey === null) return;
   event.preventDefault();
   const sourceKey = draggedKey ?? event.dataTransfer?.getData("text/plain");
   const sourceItem = items.find((item) => getKey(item) === sourceKey);
@@ -194,22 +267,31 @@ function handleItemDrop(event: DragEvent, targetItem: T): void {
 }
 </script>
 
-<svelte:window ondragover={handleWindowDragOver} />
+<svelte:window ondragover={handleWindowDragOver} onpointerup={restoreItemDraggable} onpointercancel={restoreItemDraggable} onblur={restoreItemDraggable} />
 
 <p class="sr-only" aria-live="polite">{announcement}</p>
 
-<div data-slot="sortable-list" class={cn(className)} role="list" {...restProps}>
+<div bind:this={listElement} data-slot="sortable-list" class={cn(className)} role="list" {...restProps}>
   {#each items as item, index (getKey(item))}
     {@const key = getKey(item)}
     <div
       data-slot="sortable-list-item"
       data-sortable-key={key}
-      class={cn(itemClass, draggedKey === key && "invisible", movedKeys.includes(key) && "sortable-list-item-moved")}
+      data-sortable-drag-area={dragArea}
+      data-sortable-touch-active={touchActive && draggedKey === key ? "true" : undefined}
+      use:motion.track
+      draggable={dragArea === "item" && !isLocked(item)}
+      onpointerdowncapture={(event) => prepareItemDrag(event, item)}
+      ontouchstart={(event) => startTouchDrag(event, item)}
+      ondragstart={(event) => startItemDrag(event, item)}
+      ondragend={endDrag}
+      class={cn(itemClass, dragArea === "item" && !isLocked(item) && "sortable-list-item-draggable", draggedKey === key && "opacity-0", movedKeys.includes(key) && "sortable-list-item-moved")}
       role="listitem"
-      animate:flip={{ duration: animationDuration, easing: cubicOut }}
+      animate:motionFlip={{ duration: touchActive || reducedMotion ? 0 : animationDuration }}
       ondragover={(event) => {
+        if (draggedKey === null) return;
         event.preventDefault();
-        if (draggedKey === null || draggedKey === key) return;
+        if (draggedKey === key) return;
         moveDraggedItem(item, event.clientY, event.currentTarget as HTMLElement);
       }}
       ondrop={(event) => handleItemDrop(event, item)}
@@ -220,6 +302,10 @@ function handleItemDrop(event: DragEvent, targetItem: T): void {
 </div>
 
 <style>
+  .sortable-list-item-draggable { cursor: grab; }
+  [data-sortable-touch-active="true"] { -webkit-touch-callout: none; user-select: none; }
+  .sortable-list-item-draggable :global(:is(input, textarea, [contenteditable]:not([contenteditable="false"]), [data-sortable-no-drag])) { cursor: auto; user-select: text; }
+  .sortable-list-item-draggable :global(:is(button, a[href], select, label, summary, [role="button"], [role="link"]):not([draggable="true"])) { cursor: pointer; }
   :global([data-slot="sortable-list-drag-preview"]) {
     position: fixed;
     z-index: 100;
@@ -243,7 +329,11 @@ function handleItemDrop(event: DragEvent, targetItem: T): void {
   }
 
   :global(.sortable-list-item-moved) {
-    animation: sortable-list-item-moved 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: sortable-list-item-moved var(--motion-duration-highlight, 700ms) var(--motion-easing-emphasized, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.sortable-list-item-moved) { animation: none; }
   }
 
   @keyframes sortable-list-item-moved {

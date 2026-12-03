@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reorderItems } from "../dist/internal/sortable-list/reorder.js";
+import { reorderItems } from "../dist/internal/interaction/reorder.js";
 const items = Object.freeze([{ id: "a" }, { id: "lock", locked: true }, { id: "b" }, { id: "c" }].map(Object.freeze));
 const key = item => item.id;
 const locked = item => Boolean(item.locked);

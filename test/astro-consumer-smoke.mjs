@@ -1,5 +1,7 @@
 import { verifyAdminShell } from "./admin-shell-browser.mjs";
 import { verifyEventCalendar } from "./event-calendar-browser.mjs";
+import { verifySortableList, verifySortableItemInputs, verifySortableTouch } from "./sortable-list-browser.mjs";
+import { verifyMotion } from "./motion-browser.mjs";
 import { verifySelectPosition } from "./select-position-browser.mjs";
 import { verifyChatLongAnswer } from "./chat-long-answer-browser.mjs";
 import { verifyImageGallery } from "./image-gallery-browser.mjs";
@@ -71,7 +73,13 @@ import ImportProbe from "../components/ImportProbe.svelte";
     const directory = join(consumer, mode, "dist");
     const html = await readFile(join(directory, "index.html"), "utf8");
     if (mode === "tokens") assert.doesNotMatch(html, /<script|astro-island/);
-    else assert.match(html, /Count: 0/); // The island is server rendered, not client-only.
+    else {
+      // The island is server rendered, not client-only.
+      assert.match(html, /Count: 0/);
+      const progress = html.match(/<progress\b[^>]*aria-label="Astro upload progress"[^>]*>/)?.[0];
+      assert.ok(progress, "Progress is server rendered");
+      assert.doesNotMatch(progress, /\bvalue=/, "Unknown progress has no value before hydration");
+    }
     const { server, url } = await serve(directory);
     const context = await browser.newContext();
     try {
@@ -239,7 +247,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.locator('#outlined-outside').click();
         await page.waitForFunction(() => getComputedStyle(document.querySelector('#outlined-fields .floating-input label')).top === '0px');
         assert.equal(await floating.evaluate(el => getComputedStyle(el.parentElement.querySelector('label')).top), '0px', 'Filled Input keeps its floating label');
-        const normalOutline = outlined.getByRole('button', { name: 'Outlined select', exact: true });
+        const normalOutline = outlined.getByLabel('Outlined select', { exact: true });
         await outlined.locator('label').filter({ hasText: /^Outlined select$/ }).click();
         assert.equal(await normalOutline.evaluate(el => document.activeElement === el), true, 'Select label focuses its trigger');
         await normalOutline.press('ArrowDown');
@@ -275,8 +283,11 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.setViewportSize({ width: 1280, height: 720 });
         assert.equal(await style("#counter", "height"), "32px");
         assert.equal(await style("#counter", "background-color"), "rgb(31, 136, 61)");
+        const progress = page.getByRole("progressbar", { name: "Astro upload progress", exact: true });
+        assert.equal(await progress.evaluate((element) => element.position), -1);
         await page.getByRole("button", { name: "Count: 0", exact: true }).click();
         assert.equal((await page.locator("#counter").textContent()).trim(), "Count: 1");
+        assert.equal(await progress.evaluate((element) => element.position), 0.25);
         await page.getByRole("textbox", { name: "Name", exact: true }).fill("Astro");
         assert.equal((await page.locator("#name-preview").textContent()).trim(), "Hello Astro");
         assert.equal(await page.getByRole("button", { name: "Disabled", exact: true }).isDisabled(), true);
@@ -519,9 +530,12 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await editableTrigger.click();
         const editableInput = page.getByRole('textbox', { name: 'Editable note', exact: true });
         assert.deepEqual(await editableInput.evaluate(el => ({ height: el.getBoundingClientRect().height, lineHeight: getComputedStyle(el).lineHeight, fontSize: getComputedStyle(el).fontSize })), editableMetrics);
-        await editableInput.fill('変更したメモ');
+        await editableInput.fill('一行目\n二行目\n三行目\n四行目');
+        assert.ok(await editableInput.evaluate(el => el.getBoundingClientRect().height) > editableMetrics.height);
+        await editableInput.fill('変更');
+        assert.ok(await editableInput.evaluate(el => el.getBoundingClientRect().height) < editableMetrics.height);
         await editableInput.press('Control+Enter');
-        assert.equal(await editableTrigger.textContent(), '変更したメモ');
+        assert.equal(await editableTrigger.textContent(), '変更');
         assert.equal(await editableTrigger.evaluate(el => document.activeElement === el), true);
         const markdown = page.locator("#astro-markdown [contenteditable=true]");
         await markdown.click();
@@ -544,10 +558,10 @@ import ImportProbe from "../components/ImportProbe.svelte";
         assert.equal(await page.getByTestId("markdown-value").textContent(), "External");
         await page.getByRole("button", { name: "Remove markdown", exact: true }).click();
         await page.locator("#lifecycle-markdown").waitFor({ state: "detached" });
-        const moveDown = page.getByRole("button", { name: "a down", exact: true });
-        await moveDown.focus();
-        await page.keyboard.press("Enter");
-        assert.deepEqual(await page.locator("[data-sortable-key]").evaluateAll(elements => elements.map(element => element.getAttribute("data-sortable-key"))), ["b", "fixed", "a"]);
+        await verifySortableList(page);
+        await verifySortableItemInputs(page);
+        await verifySortableTouch(page);
+        await verifyMotion(page);
         const trigger = page.getByRole("button", { name: "Open dialog", exact: true });
         await trigger.focus();
         await page.keyboard.press("Enter");
@@ -677,8 +691,10 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await chatHistory.press('Home');
         await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]').scrollTop === 0);
         const latest = page.locator('[data-astro-scroller]').getByRole('button', { name: '最新のメッセージへ' });
-        await latest.focus();
-        await page.keyboard.press('Enter');
+        // The scroll event enables this button after scrollTop itself has changed.
+        await page.waitForFunction(() => document.querySelector('[data-astro-scroller] [data-slot="message-scroller-button"]')?.inert === false);
+        await latest.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))));
+        await latest.press('Enter');
         await page.waitForFunction(() => { const el = document.querySelector('[data-astro-scroller] [data-slot="message-scroller-viewport"]'); return el.scrollHeight - el.clientHeight - el.scrollTop < 10; });
 
         const linkedOutline = page.getByRole('navigation', { name: 'Astro conversation outline' });

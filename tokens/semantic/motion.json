@@ -1,0 +1,98 @@
+{
+  "motion": {
+    "duration": {
+      "quick": {
+        "$type": "duration",
+        "$value": "{motion.duration.120}"
+      },
+      "subtle": {
+        "$type": "duration",
+        "$value": "{motion.duration.140}"
+      },
+      "control": {
+        "$type": "duration",
+        "$value": "{motion.duration.150}"
+      },
+      "reorder": {
+        "$type": "duration",
+        "$value": "{motion.duration.180}"
+      },
+      "layout": {
+        "$type": "duration",
+        "$value": "{motion.duration.180}"
+      },
+      "content": {
+        "$type": "duration",
+        "$value": "{motion.duration.200}"
+      },
+      "navigation": {
+        "$type": "duration",
+        "$value": "{motion.duration.220}"
+      },
+      "label": {
+        "$type": "duration",
+        "$value": "{motion.duration.280}"
+      },
+      "rolling": {
+        "$type": "duration",
+        "$value": "{motion.duration.280}"
+      },
+      "exit": {
+        "$type": "duration",
+        "$value": "{motion.duration.400}"
+      },
+      "highlight": {
+        "$type": "duration",
+        "$value": "{motion.duration.700}"
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.standard}"
+      },
+      "emphasized": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.emphasized}"
+      },
+      "navigation": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.navigation}"
+      },
+      "reorder": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.reorder}"
+      },
+      "rolling": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.rolling}"
+      },
+      "ease": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.ease}"
+      },
+      "out": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.out}"
+      },
+      "accelerate": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.accelerate}"
+      },
+      "decelerate": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.decelerate}"
+      },
+      "default": {
+        "$type": "cubicBezier",
+        "$value": "{motion.easing.default}"
+      }
+    },
+    "distance": {
+      "navigation": {
+        "$type": "dimension",
+        "$value": "{motion.distance.navigation}"
+      }
+    }
+  }
+}

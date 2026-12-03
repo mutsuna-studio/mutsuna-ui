@@ -110,7 +110,7 @@ async function navigate(id: string) {
   <OutlineNav bind:ref bind:open={panelOpen} {items} {activeId} {...restProps} class={cn("pointer-events-auto", className)} onNavigate={navigate} />
 </div>
 <style>
-.outline-position { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); height: calc(100% - 48px); display: flex; align-items: center; z-index: 5; pointer-events: none; opacity: 1; transition: opacity 180ms; }
+.outline-position { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); height: calc(100% - 48px); display: flex; align-items: center; z-index: 5; pointer-events: none; opacity: 1; transition: opacity var(--motion-duration-layout, 180ms); }
 .outline-position[data-visible="false"] { opacity: 0; }
 .outline-position[data-visible="false"] :global([data-slot="outline-nav"]) { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .outline-position { transition: none; } }

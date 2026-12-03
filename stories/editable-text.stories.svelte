@@ -44,7 +44,7 @@ let customRef = $state<HTMLButtonElement | null>(null);
 		<Field>
 			<FieldLabel>説明</FieldLabel>
 			<EditableText multiline value={'複数行の説明文です。\nクリックすると、その場で編集できます。'} aria-label="説明を編集" />
-			<FieldDescription>Enterで改行、Cmd/Ctrl+Enterで確定します。</FieldDescription>
+			<FieldDescription>行を増減すると入力欄の高さも変わります。Enterで改行、Cmd/Ctrl+Enterで確定します。</FieldDescription>
 		</Field>
         <Field>
           <FieldLabel>文字サイズと行高のカスタマイズ</FieldLabel>

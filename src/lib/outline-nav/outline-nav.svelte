@@ -83,7 +83,7 @@ function navigate(id: string) {
 .outline-lines { display: flex; flex-direction: column; flex: 1; width: 44px; list-style: none; margin: 0; padding: 0; min-height: 0; overflow: hidden; }
 .outline-lines > li { flex: 1; min-height: 0; }
 .outline-mark { display: flex; align-items: center; justify-content: end; width: 44px; height: 100%; padding: 0 12px; cursor: pointer; background: transparent; }
-.outline-mark span { width: 10px; height: 2px; border-radius: 2px; background: var(--muted-foreground); opacity: .3; transition: width 150ms, opacity 150ms; }
+.outline-mark span { width: 10px; height: 2px; border-radius: 2px; background: var(--muted-foreground); opacity: .3; transition: width var(--motion-duration-control, 150ms), opacity var(--motion-duration-control, 150ms); }
 .outline-mark[data-level="1"] span { width: 16px; }
 .outline-mark[data-level="2"] span { width: 12px; }
 .outline-mark[aria-current] span, .outline-mark:hover span, .outline-mark:focus-visible span { width: 20px; background: var(--foreground); opacity: .8; }

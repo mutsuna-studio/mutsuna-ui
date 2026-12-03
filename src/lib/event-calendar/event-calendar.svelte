@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createCalendarInteraction } from "../internal/event-calendar/interaction.svelte.js";
+  import { createCalendarInteraction } from "../internal/interaction/calendar.svelte.js";
   import { createCalendarViewport } from "../internal/event-calendar/viewport.svelte.js";
   import { onDestroy, flushSync, untrack } from "svelte";
   import { createAttachmentKey, fromAction } from "svelte/attachments";
@@ -613,7 +613,7 @@
 {/snippet}
 
 <style>
-  .calendar-overlay-scrollbar { top: var(--calendar-overlay-top, 0px) !important; width: 10px; padding: 2px; display: flex; z-index: 100; opacity: 0; transition: opacity 180ms; }
+  .calendar-overlay-scrollbar { top: var(--calendar-overlay-top, 0px) !important; width: 10px; padding: 2px; display: flex; z-index: 100; opacity: 0; transition: opacity var(--motion-duration-layout, 180ms); }
   .calendar-frame:hover .calendar-overlay-scrollbar, .calendar-frame:focus-within .calendar-overlay-scrollbar,
   .calendar-frame:has(:global([data-scrollbar-state])) .calendar-overlay-scrollbar { opacity: 1; }
   .calendar-overlay-thumb { flex: 1; border-radius: 9999px; background: color-mix(in oklch, var(--primary) 72%, transparent); }
@@ -645,7 +645,7 @@
   .calendar-frame :global(.date-timeline) { height: min(636px, calc(100dvh - 180px)); min-height: 144px; touch-action: pan-x pan-y pinch-zoom; overscroll-behavior-y: contain; overflow-anchor: none; }
   .calendar-frame :global(.date-timeline) { scrollbar-width: none; scrollbar-gutter: auto; }
   .calendar-frame :global(.date-timeline::-webkit-scrollbar) { display: none; }
-  .calendar-horizontal-scrollbar { position: absolute !important; right: 0; bottom: 0; height: 10px; z-index: 100; opacity: 0; transition: opacity 180ms; }
+  .calendar-horizontal-scrollbar { position: absolute !important; right: 0; bottom: 0; height: 10px; z-index: 100; opacity: 0; transition: opacity var(--motion-duration-layout, 180ms); }
   .calendar-main:hover .calendar-horizontal-scrollbar, .calendar-main:focus-within .calendar-horizontal-scrollbar,
   .calendar-main:has(:global([data-scrollbar-state])) .calendar-horizontal-scrollbar { opacity: 1; }
   .calendar-horizontal-scrollbar :global(.horizontal-scroll-proxy) { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scrollbar-gutter: auto; }
@@ -691,7 +691,7 @@
   .month-event strong { overflow: hidden; text-overflow: clip; }
   .month-all-day { grid-row: 1; align-self: start; height: 20px; z-index: 2; }
   .day-heading, .time-axis, .all-day-event, .event-main, .drag-preview { font-variant-numeric: tabular-nums; }
-  .calendar-frame :global(.calendar-viewport), .month-viewport { max-height: 42rem; overflow: auto; overflow-anchor: none; overscroll-behavior-x: none; transition: transform 180ms ease-out; }
+  .calendar-frame :global(.calendar-viewport), .month-viewport { max-height: 42rem; overflow: auto; overflow-anchor: none; overscroll-behavior-x: none; transition: transform var(--motion-duration-layout, 180ms) ease-out; }
   @media (prefers-reduced-motion: reduce) { .calendar-frame :global(.calendar-viewport), .month-viewport { transition: none; } }
   .calendar-frame :global(.calendar-viewport:not(.timeline-viewport)), .month-viewport { touch-action: pan-x pan-y pinch-zoom; }
   .calendar-viewport.month-viewport { max-height: none; overflow: hidden; scrollbar-gutter: auto; touch-action: pan-x pan-y pinch-zoom; }

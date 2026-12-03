@@ -2,6 +2,8 @@
 
 [ガイド一覧](./README.md)
 
+`@mutsuna/ui` を追加したら、[導入手順](../README.md#install)に従って `pnpm exec mutsuna-ui-init` で開発エージェント向けのルールを設定します。テーマだけを使う場合も同じ手順です。
+
 ## テーマだけを使う
 
 AstroネイティブのHTMLに配色だけを適用する場合は、layoutまたはpageのfrontmatterで読み込みます。`theme/core`はSvelteコンポーネントを読み込まないため、ビルド時にも使えます。

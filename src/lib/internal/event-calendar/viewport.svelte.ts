@@ -1,4 +1,6 @@
-import { flushSync, tick, untrack } from "svelte";
+import { flushSync, onMount, tick, untrack } from "svelte";
+import { createMotionController } from "../motion/controller.js";
+import { getNavigationDistance } from "../motion/options.js";
 import { addDays } from "../../event-calendar/layout.js";
 import type { EventCalendarEvent, EventCalendarProps, EventCalendarView, EventCalendarVisibleRange } from "../../event-calendar/types.js";
 
@@ -39,25 +41,28 @@ export function createCalendarViewport(context: ViewportContext) {
   let dayViewportWidth = $state(0);
   let timelineNowIndicator = $state<{ left: number; top: number; height: number; marker: boolean } | null>(null);
   let navigationAnimations: Animation[] = [];
+  const motion = createMotionController();
+  onMount(() => motion.mount(value => { if (value) stopNavigationAnimation(); }));
 
   function stopNavigationAnimation() {
-    for (const animation of navigationAnimations) animation.cancel();
+    motion.cancel();
     navigationAnimations = [];
   }
 
   function animateNavigation(direction: -1 | 1) {
     const root = context.viewport?.closest('[data-slot="event-calendar"]');
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || motion.reduced) return;
     const vertical = context.view === "month" || context.view === "date-timeline";
     const selector = context.view === "month" ? ".month-dates" : context.view === "date-timeline" ? ".timeline-rows" : context.view === "timeline" ? ".timeline-track" : ".day-heading-track, .all-day-grid, .week-grid";
     for (const element of root.querySelectorAll<HTMLElement>(selector)) {
       const transform = getComputedStyle(element).transform;
       const base = transform === "none" ? "" : transform;
-      const distance = direction * 24;
-      const animation = element.animate([
+      const distance = direction * getNavigationDistance(element);
+      const animation = motion.animate(element, [
         { transform: `${vertical ? "translateY" : "translateX"}(${distance}px) ${base}`, opacity: 0 },
         { transform: base || "none", opacity: 1 }
-      ], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+      ], "navigation");
+      if (!animation) continue;
       navigationAnimations.push(animation);
       const cleanup = () => {
         navigationAnimations = navigationAnimations.filter(item => item !== animation);
