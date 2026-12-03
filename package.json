@@ -22,6 +22,15 @@
     "dist",
     "LICENSE",
     "README.md",
+    "docs/README.md",
+    "docs/guidance.md",
+    "docs/astro.md",
+    "docs/motion.md",
+    "docs/theming.md",
+    "docs/sveltekit-form.md",
+    "docs/interaction.md",
+    "docs/components",
+    "docs/examples",
     "tooling"
   ],
   "sideEffects": [
@@ -813,6 +822,7 @@
     }
   },
   "bin": {
+    "mutsuna-ui-guide": "./tooling/guidance.mjs",
     "mutsuna-ui-init": "./tooling/init.mjs",
     "mutsuna-ui-lint": "./tooling/lint.mjs"
   }

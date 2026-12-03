@@ -120,7 +120,7 @@ release手順の正本は`RELEASING.md`。
 
 ## Consumer integration
 
-- 新しい利用側では `pnpm exec mutsuna-ui-init` で `AGENTS.md` に Modern Web Guidance の実装前参照とブラウザ互換性の確認を設定する。利用側では公開コンポーネントとテーマを優先し、画面の組み立てや製品固有の部品にガイドを適用する。
+- 新しい利用側では `pnpm exec mutsuna-ui-init` で `AGENTS.md` に、インストール済みの版の Mutsuna UI Guidance と Modern Web Guidance の実装前参照を設定する。利用側では公開コンポーネントとテーマを優先する。使用例とガイドの追加方法は `docs/guidance.md` を参照する。
 - consumerはnpmで公開されたversionを利用する。
 - local alias、local path、git dependency、`workspace:`依存をcommitしない。
 - consumerのmanifestとlockfileを同じ変更で更新する。

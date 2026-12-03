@@ -238,6 +238,8 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   assert.ok(initializedInstructions.startsWith(`${originalInstructions}\r\n\r\n## Modern Web Guidance\r\n`));
   assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest search/);
   assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve/);
+  assert.match(initializedInstructions, /## Mutsuna UI Guidance\r\n/);
+  assert.match(initializedInstructions, /pnpm exec mutsuna-ui-guide retrieve/);
   run("npm", initArgs, consumerDirectory);
   assert.equal(await readFile(instructionsPath, "utf8"), initializedInstructions);
 
@@ -245,6 +247,15 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   await mkdir(newProjectDirectory);
   run("npm", [...initArgs, "new-project"], consumerDirectory);
   assert.match(await readFile(join(newProjectDirectory, "AGENTS.md"), "utf8"), /^# Agent Instructions\n\n## Modern Web Guidance\n/);
+
+  const guide = (...args) => execFileSync("npm", ["exec", "--no", "--", "mutsuna-ui-guide", ...args], {
+    cwd: consumerDirectory,
+    encoding: "utf8",
+  });
+  assert.equal(guide("--version").trim(), packageJson.version);
+  assert.equal(JSON.parse(guide("search", "保存中のボタン"))[0].id, "button-loading");
+  assert.match(guide("retrieve", "button-loading"), /loading=\{saving\}/);
+  assert.match(guide("retrieve", "tooltip"), /dist\/tooltip\/index\.d\.ts/);
 
   run("node", ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
