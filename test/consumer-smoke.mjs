@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -228,6 +229,23 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   );
 
   run("npm", ["install", "--no-audit", "--no-fund"], consumerDirectory);
+  const instructionsPath = join(consumerDirectory, "AGENTS.md");
+  const originalInstructions = "# Project rules\r\n\r\nKeep existing instructions.";
+  await writeFile(instructionsPath, originalInstructions);
+  const initArgs = ["exec", "--", "mutsuna-ui-init"];
+  run("npm", initArgs, consumerDirectory);
+  const initializedInstructions = await readFile(instructionsPath, "utf8");
+  assert.ok(initializedInstructions.startsWith(`${originalInstructions}\r\n\r\n## Modern Web Guidance\r\n`));
+  assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest search/);
+  assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve/);
+  run("npm", initArgs, consumerDirectory);
+  assert.equal(await readFile(instructionsPath, "utf8"), initializedInstructions);
+
+  const newProjectDirectory = join(consumerDirectory, "new-project");
+  await mkdir(newProjectDirectory);
+  run("npm", [...initArgs, "new-project"], consumerDirectory);
+  assert.match(await readFile(join(newProjectDirectory, "AGENTS.md"), "utf8"), /^# Agent Instructions\n\n## Modern Web Guidance\n/);
+
   run("node", ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     import { normalizeNumericInput } from "@mutsuna/ui/rolling-text/numeric-input.js";

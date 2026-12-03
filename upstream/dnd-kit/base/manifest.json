@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "repository": "clauderic/dnd-kit",
+  "version": "0.5.1",
+  "tag": "@dnd-kit/dom@0.5.1",
+  "commit": "01bc678e93477e56a78aa2244c69b08a96cb0da6",
+  "tracking": {
+    "schemaVersion": 1,
+    "repository": "clauderic/dnd-kit",
+    "packageName": "@dnd-kit/dom",
+    "files": [
+      "LICENSE",
+      "package.json",
+      "packages/dom/package.json",
+      "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+      "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+      "packages/dom/src/core/sensors/pointer/PointerActivationConstraints.ts",
+      "packages/dom/src/utilities/coordinates/getEventCoordinates.ts",
+      "packages/dom/tests/pointer-sensor.test.ts",
+      "packages/abstract/src/core/sensors/activation.ts",
+      "packages/geometry/src/distance/distance.ts",
+      "packages/geometry/src/distance/types.ts"
+    ],
+    "adaptations": [
+      {
+        "name": "sortable-touch",
+        "sources": [
+          "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+          "packages/dom/src/core/sensors/pointer/PointerSensor.ts"
+        ],
+        "localFiles": [
+          "src/lib/internal/interaction/dnd-kit/delay.ts",
+          "src/lib/internal/interaction/sortable-touch.ts",
+          "src/lib/internal/interaction/sortable.ts",
+          "src/lib/sortable-list/sortable-list.svelte",
+          "src/lib/sortable-list/types.ts"
+        ],
+        "tests": [
+          "test/dnd-kit-input.test.mjs",
+          "test/sortable-list-browser.mjs",
+          "test/browser/sortable-list.test.ts"
+        ],
+        "reason": "DelayConstraintの遅延・移動許容量による開始と中断、PointerSensorの早期non-passive touchmove登録と開始後のscroll抑制・競合操作の抑制を移植。長押し350ms・許容量8pxで通常スクロールを優先する。TouchEventへ接続し、PCのnative DnDと既存controls・swapThreshold・固定位置を維持する。",
+        "dependencies": "ActivationConstraint、PointerActivationConstraints、座標取得、exceedsDistance、上流pointer sensorテストとpackage metadataを監視する。抽象manager・renderer・state・Pointer capture・複数window patchの全体は移植しない。移動先と並べ替え・端スクロール・rollbackはMutsuna側で管理し、上流テストの依存も実行・再配布しない。"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6fdf84a73d062925aa339ef281196dfee3bd73aa825739c7fdc349b360f46993"
+    },
+    {
+      "path": "package.json",
+      "sha256": "d09bb05e61dde4cd1fde3a8ad5f6d0baffd8f88ffad2147a73797659ba8280ba"
+    },
+    {
+      "path": "packages/dom/package.json",
+      "sha256": "9e1c3b39075df45ae03caf1c3506737142c7821060cea2ac36737e808a633015"
+    },
+    {
+      "path": "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+      "sha256": "9ab791091225eb4147f2471240c7c315fe440cd53ac991bca3c634c4475d9e98"
+    },
+    {
+      "path": "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+      "sha256": "095ca7ba0707f8efb88348dcc76ec5ac1a767e224476ac76abb40dabe99f5995"
+    },
+    {
+      "path": "packages/dom/src/core/sensors/pointer/PointerActivationConstraints.ts",
+      "sha256": "ab9c741fe63e7d7cc8cd4f098dde8b24fa8e8380cda3a0fb362c4b409b4f8f66"
+    },
+    {
+      "path": "packages/dom/src/utilities/coordinates/getEventCoordinates.ts",
+      "sha256": "8dd73da6214434d5dfcb24e6ec3dd4c549ed5ed2d09bb58d944742183d8b0c2a"
+    },
+    {
+      "path": "packages/dom/tests/pointer-sensor.test.ts",
+      "sha256": "509db5edeb9b58a94547bc2a05074b66af44c30eb7b01047957396664ccb784d"
+    },
+    {
+      "path": "packages/abstract/src/core/sensors/activation.ts",
+      "sha256": "2a4de87a5517d6bc3512d35541a8fe83ddb76fa3c51184596549e38a30ed9f68"
+    },
+    {
+      "path": "packages/geometry/src/distance/distance.ts",
+      "sha256": "4a40a55f57b05791f9021ddb56b07b6caa6fca901013685ca3ba9b3bf721023e"
+    },
+    {
+      "path": "packages/geometry/src/distance/types.ts",
+      "sha256": "408e64c408ac47a9d120dad6f21be267536f3b0767db6849bc0db62fb75cedea"
+    }
+  ]
+}

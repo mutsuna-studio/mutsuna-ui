@@ -37,6 +37,18 @@ test("color serialization uses components, retains gamut and alpha, and rejects 
   ]) assert.throws(() => css(invalid));
 });
 
+test("motion tokens validate duration units and bezier x coordinates while allowing easing overshoot", () => {
+  assert.equal(colorOrValueToCss({ $type: "duration", $value: { value: 0.2, unit: "s" } }), "0.2s");
+  assert.equal(colorOrValueToCss({ $type: "duration", $value: { value: 0, unit: "ms" } }), "0ms");
+  assert.equal(colorOrValueToCss({ $type: "cubicBezier", $value: [0.2, -0.3, 0.5, 1.2] }), "cubic-bezier(0.2, -0.3, 0.5, 1.2)");
+  for (const value of [{ value: -1, unit: "ms" }, { value: Infinity, unit: "s" }, { value: 1, unit: "sec" }]) {
+    assert.throws(() => colorOrValueToCss({ $type: "duration", $value: value }), /Invalid duration/);
+  }
+  for (const value of [[-0.1, 0, 1, 1], [0, 0, 1.1, 1], [0, NaN, 1, 1], [0, 1, 1]]) {
+    assert.throws(() => colorOrValueToCss({ $type: "cubicBezier", $value: value }), /Invalid cubicBezier/);
+  }
+});
+
 // This fixture is the pre-migration public output, not another authoring source.
 // Keep it frozen until an intentional visual/API change updates the baseline.
 test("all 18 themes and base CSS retain their pre-migration output", async () => {

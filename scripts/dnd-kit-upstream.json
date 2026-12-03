@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "repository": "clauderic/dnd-kit",
+  "packageName": "@dnd-kit/dom",
+  "files": [
+    "LICENSE",
+    "package.json",
+    "packages/dom/package.json",
+    "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+    "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+    "packages/dom/src/core/sensors/pointer/PointerActivationConstraints.ts",
+    "packages/dom/src/utilities/coordinates/getEventCoordinates.ts",
+    "packages/dom/tests/pointer-sensor.test.ts",
+    "packages/abstract/src/core/sensors/activation.ts",
+    "packages/geometry/src/distance/distance.ts",
+    "packages/geometry/src/distance/types.ts"
+  ],
+  "adaptations": [
+    {
+      "name": "sortable-touch",
+      "sources": [
+        "packages/dom/src/core/sensors/pointer/DelayConstraint.ts",
+        "packages/dom/src/core/sensors/pointer/PointerSensor.ts"
+      ],
+      "localFiles": [
+        "src/lib/internal/interaction/dnd-kit/delay.ts",
+        "src/lib/internal/interaction/sortable-touch.ts",
+        "src/lib/internal/interaction/sortable.ts",
+        "src/lib/sortable-list/sortable-list.svelte",
+        "src/lib/sortable-list/types.ts"
+      ],
+      "tests": ["test/dnd-kit-input.test.mjs", "test/sortable-list-browser.mjs", "test/browser/sortable-list.test.ts"],
+      "reason": "DelayConstraintの遅延・移動許容量による開始と中断、PointerSensorの早期non-passive touchmove登録と開始後のscroll抑制・競合操作の抑制を移植。長押し350ms・許容量8pxで通常スクロールを優先する。TouchEventへ接続し、PCのnative DnDと既存controls・swapThreshold・固定位置を維持する。",
+      "dependencies": "ActivationConstraint、PointerActivationConstraints、座標取得、exceedsDistance、上流pointer sensorテストとpackage metadataを監視する。抽象manager・renderer・state・Pointer capture・複数window patchの全体は移植しない。移動先と並べ替え・端スクロール・rollbackはMutsuna側で管理し、上流テストの依存も実行・再配布しない。"
+    }
+  ]
+}

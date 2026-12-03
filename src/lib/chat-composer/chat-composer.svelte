@@ -39,7 +39,8 @@ export type ChatComposerProps = WithElementRef<Omit<HTMLAttributes<HTMLFormEleme
 </script>
 
 <script lang="ts">
-import { tick } from "svelte";
+import { onMount, tick } from "svelte";
+import { createMotionController } from "../internal/motion/controller.js";
 import ArrowUp from "@lucide/svelte/icons/arrow-up";
 import Plus from "@lucide/svelte/icons/plus";
 import Paperclip from "@lucide/svelte/icons/paperclip";
@@ -67,7 +68,8 @@ let input: HTMLTextAreaElement | null = $state(null);
 let measure: HTMLDivElement | null = $state(null);
 let multiline = $state(false);
 const expanded = $derived(multiline || attachments.length > 0);
-let layoutAnimations: Animation[] = [];
+const layoutMotion = createMotionController();
+onMount(() => layoutMotion.mount());
 let previousLayout: boolean | undefined;
 $effect.pre(() => {
   const next = expanded;
@@ -82,31 +84,20 @@ $effect.pre(() => {
     const rect = element.getBoundingClientRect();
     return { x: rect.left - before.left, y: rect.top - before.top };
   });
-  layoutAnimations.forEach(animation => animation.cancel());
-  layoutAnimations = [];
+  layoutMotion.cancel();
   let cancelled = false;
   void tick().then(() => {
-    if (cancelled || !box.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (cancelled || !box.isConnected || layoutMotion.reduced) return;
     const after = box.getBoundingClientRect();
-    const options = { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-    layoutAnimations = controls.map((element, index) => {
+    controls.forEach((element, index) => {
       const rect = element.getBoundingClientRect();
       const x = positions[index].x - (rect.left - after.left);
       const y = positions[index].y - (rect.top - after.top);
-      return element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }], options);
+      layoutMotion.animate(element, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }], "layout");
     });
-    layoutAnimations.push(box.animate([{ height: `${before.height}px` }, { height: `${after.height}px` }], options));
+    layoutMotion.animate(box, [{ height: `${before.height}px` }, { height: `${after.height}px` }], "layout");
   });
   return () => { cancelled = true; };
-});
-$effect(() => {
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const stop = () => { if (motion.matches) layoutAnimations.forEach(animation => animation.cancel()); };
-  motion.addEventListener("change", stop);
-  return () => {
-    motion.removeEventListener("change", stop);
-    layoutAnimations.forEach(animation => animation.cancel());
-  };
 });
 $effect(() => {
   const element = measure;
@@ -208,7 +199,7 @@ function formatSize(size: number) {
   .composer-notice { position: absolute; z-index: 1; bottom: calc(100% + 4px); left: 12px; width: fit-content; max-width: calc(100% - 24px); margin: 0; padding: 3px 8px; border-radius: 8px; background: color-mix(in oklab, var(--background) 85%, transparent); backdrop-filter: blur(8px); font-size: 11px; line-height: 1.5; color: var(--muted-foreground); overflow-wrap: anywhere; }
   .composer:not(:has(:global(textarea:focus))) .composer-notice[data-has-text="false"] { visibility: hidden; }
   .composer :global(.composer-box) { align-content: start; }
-  .composer :global(.composer-box) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; gap: 0 4px; height: auto; padding: 4px; border-radius: 16px; align-items: end; border-color: color-mix(in oklab, var(--border) 75%, var(--background)); background: var(--background); transition: background-color 150ms, border-color 150ms; }
+  .composer :global(.composer-box) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; gap: 0 4px; height: auto; padding: 4px; border-radius: 16px; align-items: end; border-color: color-mix(in oklab, var(--border) 75%, var(--background)); background: var(--background); transition: background-color var(--motion-duration-control, 150ms), border-color var(--motion-duration-control, 150ms); }
   .composer :global(.composer-box:focus-within), .composer :global(.composer-box:has([data-slot="input-group-control"]:focus-visible)) { background: color-mix(in oklab, var(--ring) 2%, var(--background)); border-color: color-mix(in oklab, var(--ring) 40%, var(--border)); }
   .composer :global(.composer-box:has(textarea:disabled)) { opacity: .65; }
   .composer :global(.composer-input) { grid-column: 2; grid-row: 3; width: 100%; min-width: 0; min-height: 44px; max-height: 144px; margin: 0; padding: 11px 4px; border: 0; border-radius: 0; resize: none; overflow-y: auto; font-size: 16px; line-height: 22px; background: transparent; }
@@ -219,7 +210,7 @@ function formatSize(size: number) {
   .composer :global(.send-addon) { grid-column: 3; }
   .composer :global(.composer-action) { width: 44px; height: 44px; margin: 0; border-radius: 12px; }
   .composer :global(.send-action) { position: relative; isolation: isolate; background: transparent; }
-  .composer :global(.send-action::before) { content: ""; position: absolute; z-index: -1; width: 36px; height: 36px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 8px; background: var(--primary); transition: background-color 150ms; }
+  .composer :global(.send-action::before) { content: ""; position: absolute; z-index: -1; width: 36px; height: 36px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 8px; background: var(--primary); transition: background-color var(--motion-duration-control, 150ms); }
   .composer :global(.send-action:hover::before) { background: color-mix(in oklab, var(--primary) 88%, var(--foreground)); }
   .composer :global(.send-action:disabled:not([aria-busy="true"])) { opacity: 1; color: var(--muted-foreground); }
   .composer :global(.send-action:disabled:not([aria-busy="true"])::before) { background: var(--muted); }

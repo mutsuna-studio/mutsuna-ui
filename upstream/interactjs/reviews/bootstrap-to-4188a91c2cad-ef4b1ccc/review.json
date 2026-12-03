@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "from": null,
+  "to": {
+    "commit": "4188a91c2cad621bb04da23eed1e7a7f2537342a",
+    "fingerprint": "e08b8c962c55c7655f1093c19b73f76c5f41b6d5f24af346755f7490712ae5c9"
+  },
+  "changedFiles": [
+    "LICENSE",
+    "package.json",
+    "packages/@interactjs/auto-start/base.ts",
+    "packages/@interactjs/auto-start/hold.spec.ts",
+    "packages/@interactjs/auto-start/hold.ts",
+    "packages/@interactjs/auto-start/package.json",
+    "packages/@interactjs/core/Interaction.spec.ts",
+    "packages/@interactjs/core/Interaction.ts",
+    "packages/@interactjs/core/package.json",
+    "packages/@interactjs/utils/hypot.ts",
+    "packages/@interactjs/utils/package.json"
+  ],
+  "entries": [
+    {
+      "name": "drag-activation",
+      "sources": [
+        "packages/@interactjs/auto-start/hold.ts",
+        "packages/@interactjs/core/Interaction.ts"
+      ],
+      "localFiles": [
+        "src/lib/internal/interaction/interact/hold.ts",
+        "src/lib/internal/interaction/drag-activation.ts",
+        "src/lib/internal/interaction/calendar.svelte.ts"
+      ],
+      "tests": [
+        "test/interaction.test.mjs",
+        "test/event-calendar-browser.mjs",
+        "stories/event-calendar.stories.svelte"
+      ],
+      "reason": "holdの予約・移動時解除・通常開始との排他を移植。Scope・Interactable・plugin bus・DOMは接続しない。移動距離はInteraction.pointerMoveを参照し、Mutsunaの>=境界、4px/8px/450ms、終了時解除、インスタンス分離を維持する。",
+      "dependencies": "base.tsとInteraction.ts全体、および各package.jsonを文脈として追跡。推移依存の全体移植はしない。新しいimportや依存変更は原本差分で確認し、必要な監視ファイルを追加する。",
+      "decision": "applied",
+      "note": "v1.10.28 hold.tsの予約・実移動時解除を移植。Interaction.pointerMoveの距離とduplicateを参照し、Mutsunaの4px/8px/450msと>=境界、終了・再開始時解除、インスタンス分離を維持。上流11原本は固定git checkoutとバイト一致、配布tarballのLICENSE全文と移植moduleを確認。操作・同期単体15件、Storybookカレンダー10件、Storybook build、consumer、Astro check/SSR/client build/hydrationとカレンダー5表示のpointer/touch・resize・keyboard・cancelが通過。plugin frameworkと推移依存の全体移植は不要。",
+      "evidence": {
+        "src/lib/internal/interaction/interact/hold.ts": "3d18b342cdd54dffe2bad999c5bc9dcb9bcc45739ff22346b12b093a8ba7f095",
+        "src/lib/internal/interaction/drag-activation.ts": "761cfda1c07b4464590ab7cffc8568a4a8420231052d59e548677c5e25e60e3f",
+        "src/lib/internal/interaction/calendar.svelte.ts": "f1afcb6d18d5d13d6cd9c0d8be2f9159a36a407cf89b481d1b96a0d90ede6305",
+        "test/interaction.test.mjs": "f1fdf53e827c278ba8e13746bffa90cc2cb1af73eb14c99de08355a1d1577d7e",
+        "test/event-calendar-browser.mjs": "52bfeefc581db82d0ef02f78b7173f757d7e3fe0c7e69fe5f39c5897416e452b",
+        "stories/event-calendar.stories.svelte": "8d257794fec579ea11dd09ad6cc1c5f7d23d6d842a0fc416572d1b850ddb5a91"
+      }
+    }
+  ]
+}

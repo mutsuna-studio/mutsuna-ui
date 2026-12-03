@@ -120,10 +120,10 @@ function keydown(event: KeyboardEvent) {
 </div>
 
 <style>
-.numeric-roller { position: relative; display: grid; height: 3rem; place-items: center; overflow: hidden; border: 1px solid var(--input); border-radius: var(--radius-lg); background: transparent; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; cursor: ns-resize; transition: border-color 150ms ease, background-color 150ms ease; }
+.numeric-roller { position: relative; display: grid; height: 3rem; place-items: center; overflow: hidden; border: 1px solid var(--input); border-radius: var(--radius-lg); background: transparent; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; cursor: ns-resize; transition: border-color var(--motion-duration-control, 150ms) ease, background-color var(--motion-duration-control, 150ms) ease; }
 .numeric-roller:hover { border-color: var(--ring); }
 .numeric-roller:focus-within { border-color: var(--ring); background: color-mix(in oklch, var(--ring) 4%, transparent); }
-.roller-value { grid-area: 1 / 1; transition: opacity 120ms ease; }
+.roller-value { grid-area: 1 / 1; transition: opacity var(--motion-duration-quick, 120ms) ease; }
 input { grid-area: 1 / 1; min-width: 0; width: 100%; height: 100%; border: 0; background: transparent; color: transparent; caret-color: transparent; text-align: center; font: inherit; line-height: 1; outline: none; cursor: text; }
 .numeric-roller[data-editing="true"] .roller-value { opacity: 0; }
 .numeric-roller[data-editing="true"] input { color: var(--foreground); caret-color: var(--foreground); }

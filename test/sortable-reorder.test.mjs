@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reorderItems } from "../dist/internal/sortable-list/reorder.js";
+import { reorderItems } from "../dist/internal/interaction/reorder.js";
 const items = Object.freeze([{ id: "a" }, { id: "lock", locked: true }, { id: "b" }, { id: "c" }].map(Object.freeze));
 const key = item => item.id;
 const locked = item => Boolean(item.locked);
@@ -24,4 +24,10 @@ test("invalid, locked and unchanged moves do not request a commit", () => {
     assert.equal(move(...pair), null);
   }
   assert.equal(reorderItems([], "a", "b", key, locked), null);
+});
+
+test("shared insertion still supports falsy primitive items in SortableList", () => {
+  assert.deepEqual(reorderItems([0, 1, 2], "0", "2", String, () => false), [1, 2, 0]);
+  assert.deepEqual(reorderItems([false, true], "false", "true", String, () => false), [true, false]);
+  assert.deepEqual(reorderItems(["", "a"], "", "a", String, () => false), ["a", ""]);
 });

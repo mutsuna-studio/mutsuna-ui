@@ -141,15 +141,15 @@ $effect(() => { if (disabled) { menuOpen = false; reactionOpen = false; drawerOp
   .drawer-commands { display: grid; gap: 4px; }
   .drawer-commands :global(.drawer-command) { min-height: 48px; width: 100%; justify-content: start; gap: 12px; padding-inline: 12px; }
   @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-    .message-actions { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 12; gap: 2px; padding: 3px; border-radius: 12px; background: transparent; border: 1px solid transparent; opacity: 0; pointer-events: none; transition: opacity 120ms; }
+    .message-actions { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 12; gap: 2px; padding: 3px; border-radius: 12px; background: transparent; border: 1px solid transparent; opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-quick, 120ms); }
     .message-actions::before, .message-actions::after { content: ""; position: absolute; inset: -1px; z-index: -1; border: 1px solid transparent; border-radius: inherit; background: var(--background); box-shadow: 0 1px 4px rgb(0 0 0 / .04); pointer-events: none; }
     .action-blur { display: block; position: absolute; inset: -1px; z-index: -2; border-radius: inherit; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); mask-image: linear-gradient(to bottom, #000 65%, transparent 100%); }
-    .action-outline { display: block; position: absolute; inset: -1px; z-index: 1; border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 140ms; }
+    .action-outline { display: block; position: absolute; inset: -1px; z-index: 1; border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--motion-duration-subtle, 140ms); }
     .message-actions:hover .action-outline, .message-actions:has(:global(:focus-visible)) .action-outline, .message-actions[data-open="true"] .action-outline { opacity: 1; }
     .message-actions::before { background: color-mix(in oklab, var(--background) 92%, transparent); mask-image: linear-gradient(to bottom, #000 35%, transparent 90%); }
-    .message-actions::after { opacity: 0; transition: opacity 140ms; }
+    .message-actions::after { opacity: 0; transition: opacity var(--motion-duration-subtle, 140ms); }
     .message-actions:hover::after, .message-actions:has(:global(:focus-visible))::after, .message-actions[data-open="true"]::after { opacity: 1; }
-    .message-actions :global(.message-action), .reaction-options :global(.message-action) { width: 32px; height: 32px; border-radius: 6px; transition: background-color 140ms, color 140ms; }
+    .message-actions :global(.message-action), .reaction-options :global(.message-action) { width: 32px; height: 32px; border-radius: 6px; transition: background-color var(--motion-duration-subtle, 140ms), color var(--motion-duration-subtle, 140ms); }
     .message-actions :global(.message-action:is(:hover, :focus-visible, [data-state="open"]):not(:disabled)) { background: color-mix(in oklab, var(--primary) 8%, var(--background)); color: var(--foreground); }
     .direct-actions { display: flex; }
     :global([data-slot="message"]:hover) .message-actions, .message-actions:has(:global(:focus-visible)), .message-actions[data-open="true"] { opacity: 1; pointer-events: auto; }

@@ -39,6 +39,16 @@ pnpm add @mutsuna/ui
 npm install @mutsuna/ui
 ```
 
+利用プロジェクトのルートで、開発エージェント向けの Modern Web Guidance を設定する。
+
+```sh
+pnpm exec mutsuna-ui-init
+# or
+npm exec -- mutsuna-ui-init
+```
+
+`AGENTS.md` に実装前のガイド参照、ブラウザ互換性の確認、公開コンポーネントの優先利用を登録する。既存の指示は保持し、再実行しても重複しない。生成した `AGENTS.md` をコミットすると、別端末でも同じ手順を参照できる。モノレポで依存をサブパッケージに入れた場合は、そこから `pnpm exec mutsuna-ui-init ../..` のように対象ルートを指定する。
+
 利用側のglobal stylesheetでthemeを読み込む。
 
 ```css
@@ -102,6 +112,7 @@ componentと代表状態は[公開Storybook](https://mutsuna-studio.github.io/mu
 | [チャットUI](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/chat.md) | `@mutsuna/ui/chat`・導入例・状態管理・AppShell連携 |
 | <a id="code-editor"></a><a id="code-diff"></a>[CodeEditorとCodeDiff](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/code-editor.md) | コード入力、比較、コピーとツールバー |
 | <a id="eventcalendar日週月タイムライン表示"></a>[EventCalendar](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/event-calendar.md) | 5種類の表示、操作通知、背景、取得状態、先読み |
+| [タスク一覧とカンバン](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/tasks.md) | TaskList、TaskBoard、型付きの変更通知・更新ヘルパー |
 | [テーマとスクロールバー](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/theming.md) | ThemeProvider、プリセット、フォント、ScrollbarArea |
 | <a id="astroで使う"></a>[Astroで使う](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/astro.md) | 静的テーマ、Svelte連携、hydration |
 | [SvelteKit form action](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/sveltekit-form.md) | 通知、redirect、pending管理の専用入口 |
@@ -157,3 +168,13 @@ CSS-only loading indicators are adapted from
 [Loading UI](https://loading-ui.com/), licensed under the MIT License.
 
 This project is not affiliated with or endorsed by Loading UI.
+
+Long-press activation includes code adapted from
+[interact.js](https://github.com/taye/interact.js), licensed under the MIT License.
+
+Pinch geometry and wheel input normalization include code adapted from
+[use-gesture](https://github.com/pmndrs/use-gesture), licensed under the MIT License.
+
+The sortable touch activation and input handling include adaptations from
+[dnd kit](https://github.com/clauderic/dnd-kit), licensed under the MIT License.
+The original copyright notice and license text are included in `LICENSE`.

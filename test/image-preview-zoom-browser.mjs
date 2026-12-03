@@ -20,6 +20,27 @@ export async function verifyImagePreviewZoom(page, dialog) {
     const ratio = el.naturalWidth / el.naturalHeight;
     return { width: Math.min(el.clientWidth, el.clientHeight * ratio), height: Math.min(el.clientHeight, el.clientWidth / ratio) };
   });
+  // The use-gesture port uses the viewer's existing line and current viewport-page units.
+  for (const deltaMode of [1, 2]) {
+    await surface.focus(); await page.keyboard.press('0');
+    const unit = await surface.evaluate((el, mode) => mode === 1 ? 16 : el.clientHeight, deltaMode);
+    const prevented = await surface.evaluate((el, input) => {
+      const event = new WheelEvent('wheel', { ...input, bubbles: true, cancelable: true });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, { deltaMode, deltaY: -100 / unit, clientX: cx, clientY: cy });
+    assert.equal(prevented, true);
+    const normalized = await transform();
+    assert(Math.abs(normalized.scale - Math.exp(0.2)) < 0.00001, `wheel mode ${deltaMode} preserves zoom sensitivity`);
+  }
+  const beforeHorizontalWheel = await transform();
+  const horizontalPrevented = await surface.evaluate(el => {
+    const event = new WheelEvent('wheel', { deltaX: 100, deltaY: 0, bubbles: true, cancelable: true });
+    el.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(horizontalPrevented, false);
+  assert.deepEqual(await transform(), beforeHorizontalWheel, 'horizontal-only wheel does not zoom');
   // Test each rendered-image corner at low zoom, where letterboxing used to snap the anchor.
   for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     await surface.focus(); await page.keyboard.press('0');
@@ -86,6 +107,26 @@ export async function verifyImagePreviewZoom(page, dialog) {
     await page.waitForFunction(() => document.querySelector('.viewer-body')?.dataset.zoomed === 'true');
     assert((await transform()).scale > 1);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    assert.equal(await surface.getAttribute('data-dragging'), 'false');
+    // Reusing IDs after cancellation starts a new pinch; lifting one finger leaves panning active.
+    await surface.focus(); await page.keyboard.press('0');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(1, cx - 20, cy), point(2, cx + 20, cy)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(1, cx - 40, cy), point(2, cx + 40, cy)] });
+    // End the first touch ID; the second is the pointer used by the following move.
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [point(1, cx - 40, cy)] });
+    const beforePan = await transform();
+    assert(beforePan.scale > 1, 'a new pinch works after cancellation');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(2, cx + 60, cy + 15)] });
+    await page.waitForFunction(before => {
+      const image = document.querySelector('.viewer-image');
+      if (!image) return false;
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(image).transform);
+      return matrix.e !== before.x || matrix.f !== before.y;
+    }, beforePan);
+    const afterPan = await transform();
+    assert.equal(afterPan.scale, beforePan.scale, 'the remaining pointer pans without scaling');
+    assert(Math.abs(afterPan.x - beforePan.x - 20) < 1 && Math.abs(afterPan.y - beforePan.y - 15) < 1, `remaining pointer pans: ${JSON.stringify({ beforePan, afterPan })}`);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.equal(await surface.getAttribute('data-dragging'), 'false');
   } finally { await cdp.detach(); }
   await surface.focus(); await page.keyboard.press('0');

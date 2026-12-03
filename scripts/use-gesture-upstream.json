@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "repository": "pmndrs/use-gesture",
+  "packageName": "@use-gesture/core",
+  "files": [
+    "LICENSE",
+    "package.json",
+    "packages/core/package.json",
+    "packages/core/src/utils/events.ts",
+    "packages/core/src/engines/PinchEngine.ts",
+    "packages/core/src/types.ts",
+    "test/pinch.test.tsx",
+    "test/wheel.test.tsx"
+  ],
+  "adaptations": [
+    {
+      "name": "image-gesture-input",
+      "sources": ["packages/core/src/utils/events.ts"],
+      "localFiles": [
+        "src/lib/internal/interaction/use-gesture/events.ts",
+        "src/lib/internal/interaction/pointers.ts",
+        "src/lib/internal/interaction/image-preview.ts"
+      ],
+      "tests": ["test/use-gesture-input.test.mjs", "test/image-preview-zoom-browser.mjs", "test/browser/image-preview.test.ts"],
+      "reason": "distanceAngleの距離・中心点とwheelValuesの単位変換を移植。Point型へ適合し、回転とReact/Controllerは追加しない。wheelのline=16px、page=viewport高、倍率1..8、ピンチ後のスワイプ抑制を維持する。",
+      "dependencies": "events.tsの型入口、PinchEngine.ts、関連上流テスト、root/coreのpackage metadataを文脈として監視する。wheelの上流固定値40/800は移植せず接続側の単位を渡す。型とengineの推移依存、上流テストのReact依存は移植・実行しない。"
+    }
+  ]
+}
