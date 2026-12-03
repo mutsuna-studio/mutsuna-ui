@@ -368,3 +368,5 @@ export { StickyNote, type StickyNoteProps, type StickyNotePosition, type StickyN
 export { FloatingActionMenu, type FloatingActionMenuProps, type FloatingActionMenuPosition } from "./floating-action-menu/index.js";
 
 export { motionTokens, motionPresets, type MotionEasing, type MotionPreset, type MotionPresetName } from "./motion/index.js";
+
+export { TaskList, TaskBoard, applyTaskChange, type TaskItem, type TaskColumn, type TaskChange, type TaskListProps, type TaskBoardProps } from "./task/index.js";

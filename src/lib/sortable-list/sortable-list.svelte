@@ -6,7 +6,8 @@ import { getMotionOptions } from "../internal/motion/options.js";
 import { onDestroy, onMount, tick, type Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
-import { createNativeDragPreview, crossesSwapThreshold, isItemDragExcluded } from "../internal/interaction/sortable.js";
+import { crossesSwapThreshold, isItemDragExcluded } from "../internal/interaction/sortable.js";
+import { createDragPreview } from "../internal/drag/session.js";
 import { reorderItems } from "../internal/interaction/reorder.js";
 import { createSortableTouchDrag } from "../internal/interaction/sortable-touch.js";
 import type { Point } from "../internal/interaction/geometry.js";
@@ -44,7 +45,7 @@ let {
 let draggedKey = $state<string | null>(null);
 let movedKeys = $state<readonly string[]>([]);
 let announcement = $state("");
-const dragPreview = createNativeDragPreview();
+const dragPreview = createDragPreview({ slot: "sortable-list", axis: "y" });
 let movedKeysTimer: number | null = null;
 let listElement: HTMLDivElement;
 let guardedItem: { element: HTMLElement; key: string } | null = null;
@@ -306,28 +307,6 @@ function handleItemDrop(event: DragEvent, targetItem: T): void {
   [data-sortable-touch-active="true"] { -webkit-touch-callout: none; user-select: none; }
   .sortable-list-item-draggable :global(:is(input, textarea, [contenteditable]:not([contenteditable="false"]), [data-sortable-no-drag])) { cursor: auto; user-select: text; }
   .sortable-list-item-draggable :global(:is(button, a[href], select, label, summary, [role="button"], [role="link"]):not([draggable="true"])) { cursor: pointer; }
-  :global([data-slot="sortable-list-drag-preview"]) {
-    position: fixed;
-    z-index: 100;
-    pointer-events: none;
-    border-color: var(--primary);
-    background: var(--card);
-    box-shadow: 0 16px 32px color-mix(in srgb, black 22%, transparent);
-    opacity: 0.94;
-    transform: translate3d(0, 0, 0) rotate(1deg);
-    will-change: transform;
-    contain: layout paint;
-  }
-
-  :global([data-slot="sortable-list-drag-image-placeholder"]) {
-    position: fixed;
-    left: -10000px;
-    top: -10000px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-
   :global(.sortable-list-item-moved) {
     animation: sortable-list-item-moved var(--motion-duration-highlight, 700ms) var(--motion-easing-emphasized, cubic-bezier(0.16, 1, 0.3, 1));
   }

@@ -15,7 +15,8 @@
 | `pointers.ts` | インスタンス単位のポインター追跡、ピンチの距離と中心 |
 | `auto-scroll.ts` | 入力更新時の端スクロール |
 | `reorder.ts` | 固定項目の位置を保持する並べ替え計算 |
-| `sortable.ts` | ブラウザ標準Drag & Dropのプレビューと交換境界判定 |
+| `sortable.ts` | ブラウザ標準Drag & Dropの除外領域と交換境界判定 |
+| `../drag/session.ts` | SortableList・TaskBoard共通のドラッグプレビューと破棄 |
 | `dnd-kit/delay.ts` | dnd kitから移植した長押し待機・移動許容量によるキャンセル |
 | `sortable-touch.ts` | タッチ入力、通常スクロールとの切り替え、端スクロール、後始末 |
 | `calendar.svelte.ts` | カレンダーへの接続、座標から日時・行への変換、操作通知、キーボード操作 |

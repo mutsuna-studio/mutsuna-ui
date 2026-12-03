@@ -4,7 +4,8 @@ import { createDragActivation } from "../dist/internal/interaction/drag-activati
 import { createHold } from "../dist/internal/interaction/interact/hold.js";
 import { createPointerTracker } from "../dist/internal/interaction/pointers.js";
 import { horizontalSwipe } from "../dist/internal/interaction/geometry.js";
-import { crossesSwapThreshold, createNativeDragPreview } from "../dist/internal/interaction/sortable.js";
+import { crossesSwapThreshold } from "../dist/internal/interaction/sortable.js";
+import { createDragPreview } from "../dist/internal/drag/session.js";
 
 const options = { distance: 4, holdDelay: 450, holdTolerance: 8, onHold() {} };
 const point = (x, y = 0) => ({ x, y });
@@ -143,5 +144,5 @@ test("swipe direction and sortable boundaries preserve their different threshold
 });
 
 test("creating and disposing an unused native drag adapter is safe without browser globals", () => {
-  createNativeDragPreview().clear();
+  createDragPreview({ slot: "sortable-list", axis: "y" }).clear();
 });

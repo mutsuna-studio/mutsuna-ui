@@ -25,3 +25,9 @@ test("invalid, locked and unchanged moves do not request a commit", () => {
   }
   assert.equal(reorderItems([], "a", "b", key, locked), null);
 });
+
+test("shared insertion still supports falsy primitive items in SortableList", () => {
+  assert.deepEqual(reorderItems([0, 1, 2], "0", "2", String, () => false), [1, 2, 0]);
+  assert.deepEqual(reorderItems([false, true], "false", "true", String, () => false), [true, false]);
+  assert.deepEqual(reorderItems(["", "a"], "", "a", String, () => false), ["a", ""]);
+});

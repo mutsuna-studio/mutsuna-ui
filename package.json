@@ -712,6 +712,11 @@
     "./motion": {
       "types": "./dist/motion/index.d.ts",
       "default": "./dist/motion/index.js"
+    },
+    "./task": {
+      "types": "./dist/task/index.d.ts",
+      "svelte": "./dist/task/index.js",
+      "default": "./dist/task/index.js"
     }
   },
   "scripts": {

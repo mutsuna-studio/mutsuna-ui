@@ -14,6 +14,7 @@
 | 文書の目次・見出し階層・MessageScrollerとの連携 | [目次](./components/outline-nav.md) |
 | コード入力と差分表示 | [CodeEditorとCodeDiff](./components/code-editor.md) |
 | 予定表示、操作通知、背景、取得状態、先読み | [EventCalendar](./components/event-calendar.md) |
+| タスクの一覧・カンバン表示、共通の変更通知 | [タスク一覧とカンバン](./components/tasks.md) |
 | テーマ、フォント、スクロールバー | [テーマとスクロールバー](./theming.md) |
 | アニメーションのトークン、設定、動きを減らす対応 | [Motion](./motion.md) |
 | 静的テーマとSvelte部品のhydration | [Astroで使う](./astro.md) |

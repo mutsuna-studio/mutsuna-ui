@@ -78,7 +78,8 @@
     "./chat-memo",
     "./sticky-note",
     "./floating-action-menu",
-    "./motion"
+    "./motion",
+    "./task"
   ],
   "styles": [
     "./theme.css",
