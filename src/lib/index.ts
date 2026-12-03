@@ -341,3 +341,5 @@ export { CodeDiff, type CodeDiffProps, type CodeDiffMode } from "./code-editor/i
 export { RangeCalendar, type RangeCalendarProps } from "./range-calendar/index.js";
 
 export { EventCalendar, type EventCalendarBackgroundRange, type EventCalendarProps, type EventCalendarView, type EventCalendarVisibleRange, type EventCalendarPrefetchRange, type EventCalendarEvent, type EventCalendarRange, type EventCalendarChange, type EventCalendarCreate, type EventCalendarInteractionContext, type EventCalendarRow } from "./event-calendar/index.js";
+
+export { TaskList, TaskBoard, applyTaskChange, type TaskItem, type TaskColumn, type TaskChange, type TaskListProps, type TaskBoardProps } from "./task/index.js";

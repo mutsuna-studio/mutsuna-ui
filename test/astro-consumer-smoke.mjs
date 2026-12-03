@@ -1,3 +1,4 @@
+import { verifyTaskBoardDrag } from "./task-board-browser.mjs";
 import { verifyEventCalendar } from "./event-calendar-browser.mjs";
 import { verifySelectPosition } from "./select-position-browser.mjs";
 import assert from "node:assert/strict";
@@ -66,7 +67,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
     const directory = join(consumer, mode, "dist");
     const html = await readFile(join(directory, "index.html"), "utf8");
     if (mode === "tokens") assert.doesNotMatch(html, /<script|astro-island/);
-    else assert.match(html, /Count: 0/); // The island is server rendered, not client-only.
+    else { assert.match(html, /Count: 0/); assert.match(html, /Astroタスク/); } // The island is server rendered, not client-only.
     const { server, url } = await serve(directory);
     const context = await browser.newContext();
     try {
@@ -119,6 +120,25 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.waitForFunction(() => !document.querySelector('[role="dialog"]') && getComputedStyle(document.body).pointerEvents !== "none");
         if (savedViewport) await page.setViewportSize(savedViewport);
         console.log("Astro responsive dialog: initially-open mobile mount closes and reopens without blocking the page");
+        const taskProbe = page.locator("#task-probe");
+        const taskCard = taskProbe.locator('[data-task-id="astro-task"]');
+        await page.locator("#task-completion-probe").getByRole("checkbox", { name: "Astroタスクの完了" }).check();
+        assert.equal(await taskProbe.getByRole("checkbox").count(), 0);
+        await taskProbe.getByRole("button", { name: "タスク表示を切替" }).click();
+        assert.equal(await taskProbe.getByRole("checkbox").count(), 0);
+        assert.equal(await taskCard.locator(".task-title").evaluate(element => element.classList.contains("line-through")), true);
+        const taskStatus = taskCard.getByRole("button", { name: "Astroタスクのステータス", exact: true });
+        await taskStatus.focus();
+        await taskStatus.click();
+        await page.getByRole("option", { name: "進行中", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector('#task-probe [data-task-column="doing"] [data-task-id="astro-task"]'));
+        assert.equal(await taskCard.getByRole("button", { name: "Astroタスクのステータス", exact: true }).evaluate(element => element === document.activeElement), true);
+        await taskProbe.getByRole("button", { name: "タスク表示を切替" }).click();
+        assert.equal((await taskCard.getByRole("button", { name: "Astroタスクのステータス", exact: true }).textContent()).trim(), "進行中");
+        await taskProbe.getByRole("button", { name: "Astroタスク", exact: true }).click();
+        assert.equal(await taskProbe.getByRole("status", { name: "選択したタスク" }).textContent(), "TASK-001");
+        await taskProbe.getByRole("button", { name: "タスク表示を切替" }).click();
+        await verifyTaskBoardDrag(page, taskProbe, { id: "astro-task", targetStatus: "todo" });
         await verifyEventCalendar(page);
         const preview = page.locator('#sidebar-preview');
         const sidebarRoot = preview.locator('[data-slot="sidebar"]');

@@ -62,7 +62,8 @@
     "./date-picker",
     "./date-time-input",
     "./code-editor",
-    "./event-calendar"
+    "./event-calendar",
+    "./task"
   ],
   "styles": [
     "./theme.css",

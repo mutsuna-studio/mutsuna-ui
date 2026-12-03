@@ -100,6 +100,7 @@ componentと代表状態は[公開Storybook](https://mutsuna-studio.github.io/mu
 | <a id="dialogbody-の下余白"></a><a id="折りたたみサイドバーの一時展開"></a>[ダイアログとレイアウト](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/dialogs-and-layout.md) | ResponsiveDialog、管理画面、Sidebar |
 | <a id="code-editor"></a><a id="code-diff"></a>[CodeEditorとCodeDiff](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/code-editor.md) | コード入力、比較、コピーとツールバー |
 | <a id="eventcalendar日週月タイムライン表示"></a>[EventCalendar](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/event-calendar.md) | 5種類の表示、操作通知、背景、取得状態、先読み |
+| [タスク一覧とカンバン](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/tasks.md) | TaskList、TaskBoard、型付きの変更通知・更新ヘルパー |
 | [テーマとスクロールバー](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/theming.md) | ThemeProvider、プリセット、フォント、ScrollbarArea |
 | <a id="astroで使う"></a>[Astroで使う](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/astro.md) | 静的テーマ、Svelte連携、hydration |
 | [SvelteKit form action](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/sveltekit-form.md) | 通知、redirect、pending管理の専用入口 |

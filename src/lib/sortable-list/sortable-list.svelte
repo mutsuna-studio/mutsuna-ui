@@ -4,6 +4,7 @@ import { cubicOut } from "svelte/easing";
 import { onDestroy, tick, type Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
+import { createDragSession } from "../internal/drag/session.js";
 import { reorderItems } from "../internal/sortable-list/reorder.js";
 import type { SortableListControls } from "./types.js";
 
@@ -36,18 +37,13 @@ let {
 let draggedKey = $state<string | null>(null);
 let movedKeys = $state<readonly string[]>([]);
 let announcement = $state("");
-let dragPreview: HTMLElement | null = null;
-let dragImagePlaceholder: HTMLElement | null = null;
-let dragPreviewOffsetY = 0;
-let dragPreviewOriginTop = 0;
-let dragPreviewNextY = 0;
-let dragPreviewFrame: number | null = null;
+const dragSession = createDragSession({ slot: "sortable-list", axis: "y" });
 let movedKeysTimer: number | null = null;
 
 let normalizedSwapThreshold = $derived(Math.min(0.9, Math.max(0.1, swapThreshold)));
 
 onDestroy(() => {
-  cleanupDragPreview();
+  dragSession.end();
   if (movedKeysTimer !== null) window.clearTimeout(movedKeysTimer);
 });
 
@@ -61,54 +57,13 @@ function startDrag(event: DragEvent, item: T): void {
   const sourceElement = (event.currentTarget as HTMLElement).closest<HTMLElement>("[data-slot=sortable-list-item]");
   if (sourceElement === null || event.dataTransfer === null) return;
 
+  if (!dragSession.start(event, sourceElement, getKey(item))) return;
   draggedKey = getKey(item);
-  event.dataTransfer.setData("text/plain", draggedKey);
-  event.dataTransfer.effectAllowed = "move";
-
-  const sourceBounds = sourceElement.getBoundingClientRect();
-  dragPreview?.remove();
-  dragPreview = sourceElement.cloneNode(true) as HTMLElement;
-  dragPreview.dataset.slot = "sortable-list-drag-preview";
-  dragPreview.style.width = `${sourceBounds.width}px`;
-  dragPreview.style.left = `${sourceBounds.left}px`;
-  dragPreview.style.top = `${sourceBounds.top}px`;
-  dragPreviewOffsetY = event.clientY - sourceBounds.top;
-  dragPreviewOriginTop = sourceBounds.top;
-  dragPreviewNextY = sourceBounds.top;
-  document.body.append(dragPreview);
-
-  dragImagePlaceholder?.remove();
-  dragImagePlaceholder = document.createElement("div");
-  dragImagePlaceholder.dataset.slot = "sortable-list-drag-image-placeholder";
-  document.body.append(dragImagePlaceholder);
-  event.dataTransfer.setDragImage(dragImagePlaceholder, 0, 0);
-}
-
-function moveDragPreview(event: DragEvent): void {
-  if (dragPreview === null) return;
-  dragPreviewNextY = event.clientY - dragPreviewOffsetY;
-  if (dragPreviewFrame !== null) return;
-
-  dragPreviewFrame = window.requestAnimationFrame(() => {
-    dragPreviewFrame = null;
-    if (dragPreview === null) return;
-    const offsetY = dragPreviewNextY - dragPreviewOriginTop;
-    dragPreview.style.transform = `translate3d(0, ${offsetY}px, 0) rotate(1deg)`;
-  });
-}
-
-function cleanupDragPreview(): void {
-  if (dragPreviewFrame !== null) window.cancelAnimationFrame(dragPreviewFrame);
-  dragPreviewFrame = null;
-  dragPreview?.remove();
-  dragPreview = null;
-  dragImagePlaceholder?.remove();
-  dragImagePlaceholder = null;
 }
 
 function endDrag(): void {
   draggedKey = null;
-  cleanupDragPreview();
+  dragSession.end();
 }
 
 function moveDraggedItem(targetItem: T, pointerY: number, targetElement: HTMLElement): void {
@@ -180,7 +135,7 @@ function controlsFor(item: T): SortableListControls {
 function handleWindowDragOver(event: DragEvent): void {
   if (draggedKey === null) return;
   event.preventDefault();
-  moveDragPreview(event);
+  dragSession.move(event);
 }
 
 function handleItemDrop(event: DragEvent, targetItem: T): void {
@@ -220,28 +175,6 @@ function handleItemDrop(event: DragEvent, targetItem: T): void {
 </div>
 
 <style>
-  :global([data-slot="sortable-list-drag-preview"]) {
-    position: fixed;
-    z-index: 100;
-    pointer-events: none;
-    border-color: var(--primary);
-    background: var(--card);
-    box-shadow: 0 16px 32px color-mix(in srgb, black 22%, transparent);
-    opacity: 0.94;
-    transform: translate3d(0, 0, 0) rotate(1deg);
-    will-change: transform;
-    contain: layout paint;
-  }
-
-  :global([data-slot="sortable-list-drag-image-placeholder"]) {
-    position: fixed;
-    left: -10000px;
-    top: -10000px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-
   :global(.sortable-list-item-moved) {
     animation: sortable-list-item-moved 700ms cubic-bezier(0.16, 1, 0.3, 1);
   }
