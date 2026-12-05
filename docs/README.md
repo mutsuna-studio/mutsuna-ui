@@ -7,6 +7,7 @@
 | 目的 | ガイド |
 | --- | --- |
 | 実装前の部品検索、導入CLI、使い方の参照 | [Mutsuna UI Guidance](./guidance.md) |
+| 設計・文言・実画面レビュー、用途別の設計手順と原典の照合 | [デザインガイド](./design-guidance.md) · [画面に出す言葉](./design-copy.md) · [用途別の設計手順](./design-playbooks.md) · [出典と反映先](./design-sources.md) |
 | Input、Select、編集、Slider、連結入力 | [入力と選択](./components/inputs.md) |
 | DatePicker、RangeCalendar、日時入力の解析 | [日付と時刻](./components/date-time.md) |
 | アイコン、loading、consumer用lint CLI | [ButtonとLoading](./components/button-and-loading.md) |

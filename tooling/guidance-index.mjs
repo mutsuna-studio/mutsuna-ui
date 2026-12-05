@@ -12,6 +12,110 @@ export const guides = [
     aliases: ["mutsuna-ui-init", "mutsuna-ui-guide", "AGENTS.md", "利用ガイド"],
   },
   {
+    id: "design-guidance", file: "docs/design-guidance.md",
+    sections: ["設計の進め方", "設計前の判断", "デザインの4原則"],
+    description: "用途に合う指針を検索・取得し、実装に適用して、結果を照合・報告する手順。",
+    aliases: ["デザインガイド", "画面の組み立て", "デザインの4原則", "design guidance", "layout principles"],
+  },
+  {
+    id: "design-layout", file: "docs/design-guidance.md", sections: ["レイアウトとモバイルの密度"],
+    description: "優先情報の位置、モバイルの合計余白と実効本文幅、レスポンシブの設計。",
+    aliases: ["モバイルの余白", "モバイルレイアウト", "入れ子の余白", "本文幅", "画面上部の余白", "responsive density", "layout spacing"],
+  },
+  {
+    id: "design-polish", file: "docs/design-guidance.md", sections: ["仕上げの判断基準"],
+    description: "文字・数値・配色・面・アイコンを既存の体系で揃える仕上げ。",
+    aliases: ["状態バッジの位置", "文字階層", "数値と単位", "仕上げ", "design polish"],
+  },
+  {
+    id: "design-copy", file: "docs/design-copy.md",
+    description: "表示する文言を選び、実画面で一つずつ取り除いて必要性を確認する。",
+    aliases: ["画面の文言", "余計なラベル", "補足文の見直し", "UIコピー", "マイクロコピー", "microcopy", "UI copy", "redundant labels"],
+  },
+  {
+    id: "design-interaction", file: "docs/design-guidance.md", sections: ["操作・状態・アクセシビリティ"],
+    description: "ナビゲーション、各種状態、フォーカス、回復、モーションの設計。",
+    aliases: ["操作の設計", "状態の設計", "アクセシビリティ設計", "interaction design", "states and feedback"],
+  },
+  {
+    id: "design-performance", file: "docs/design-guidance.md", sections: ["パフォーマンスと負荷の設計"],
+    description: "読込の優先順位、レイアウトの安定、素材と効果の負荷の扱い。",
+    aliases: ["表示の負荷", "遅い回線", "デザインの性能", "design performance"],
+  },
+  {
+    id: "design-review", file: "docs/design-guidance.md", sections: ["実ブラウザでのレビュー"],
+    description: "初見・文言・境界条件・実操作を確認し、適用した指針と結果を短く報告する。",
+    aliases: ["デザインレビュー", "画面レビュー", "初稿レビュー", "実ブラウザでのレビュー", "design review"],
+  },
+  {
+    id: "design-stress", file: "docs/design-guidance.md", sections: ["境界条件で壊れないか試す"],
+    description: "実際に変わり得る文字、件数、コンテナ、状態、閲覧設定を選び、期待する結果と照合する。",
+    aliases: ["画面の境界条件", "状態の網羅", "長文表示の確認", "design stress test", "layout edge cases"],
+  },
+  {
+    id: "design-detail", file: "docs/design-guidance.md", sections: ["詳細画面"],
+    description: "詳細画面の優先順位、状態の付け先、値の揃え方、戻ると編集の配置。",
+    aliases: ["詳細画面", "予約詳細", "詳細ドロワー", "詳細パネル", "detail layout"],
+    modules: ["responsive-dialog", "drawer", "card"],
+  },
+  {
+    id: "design-form", file: "docs/design-guidance.md", sections: ["フォーム"],
+    description: "フォームの入力グループ、補助文、主要操作を組み立てる。",
+    aliases: ["フォームの組み立て", "フォームレイアウト", "フォーム設計", "form layout"],
+    modules: ["input", "label", "button"],
+  },
+  {
+    id: "design-list", file: "docs/design-guidance.md", sections: ["一覧"],
+    description: "比較しやすい一覧、見出し、状態、補助情報の並べ方。",
+    aliases: ["一覧の組み立て", "一覧レイアウト", "一覧画面", "list layout"],
+    modules: ["table", "badge"],
+  },
+  {
+    id: "design-data", file: "docs/design-playbooks.md", sections: ["データ可視化とダッシュボード"],
+    description: "指標の根拠、チャート・表の使い分け、ダッシュボードの設計。",
+    aliases: ["データ可視化", "ダッシュボード設計", "グラフの設計", "dashboard design", "chart design"],
+  },
+  {
+    id: "design-landing", file: "docs/design-playbooks.md", sections: ["公開サイトとランディングページ"],
+    description: "公開サイトの目的、最初の画面、情報と素材の組み立て。",
+    aliases: ["ランディングページ", "公開サイト", "marketing site", "landing page"],
+  },
+  {
+    id: "design-scroll", file: "docs/design-playbooks.md", sections: ["スクロール演出と3D"],
+    description: "シーン演出の採用判断、素材の連続性、軽量化と静止表示。",
+    aliases: ["スクロール演出", "3D演出", "scroll storytelling", "scroll choreography"],
+  },
+  {
+    id: "design-slides", file: "docs/design-playbooks.md", sections: ["スライドとプレゼンテーション"],
+    description: "講演・配布の密度、表現の比較、スライドの収まりと出力。",
+    aliases: ["スライド設計", "プレゼンテーション", "slide design", "speaker deck"],
+  },
+  {
+    id: "design-diagrams", file: "docs/design-playbooks.md", sections: ["図解・アーキテクチャ・説明"],
+    description: "図法を意味から選び、構造・差分・根拠を読みやすく説明する。",
+    aliases: ["図解", "アーキテクチャ図", "図の設計", "diagram design", "architecture diagram"],
+  },
+  {
+    id: "design-reference", file: "docs/design-playbooks.md", sections: ["参照デザインからの実装"],
+    description: "参照画面の観測、既存部品への対応付けと、同条件での比較。",
+    aliases: ["参照デザイン", "画面の再現", "デザイン再現", "design fidelity", "reference implementation"],
+  },
+  {
+    id: "design-system", file: "docs/design-playbooks.md", sections: ["デザインシステムの設計と引き渡し"],
+    description: "共通トークン、部品の契約と画面固有の例外、設計の引き渡し。",
+    aliases: ["デザインシステム", "デザインの引き渡し", "design system", "design handoff"],
+  },
+  {
+    id: "design-assets", file: "docs/design-playbooks.md", sections: ["ブランド素材・バナー・説明動画"],
+    description: "ブランド素材、バナー、製品の説明動画の設計と確認。",
+    aliases: ["ブランド素材", "バナー設計", "製品説明動画", "brand assets", "banner design"],
+  },
+  {
+    id: "design-sources", file: "docs/design-sources.md",
+    description: "指定された10件の原典の固定版、採用した指針と適用範囲の記録。",
+    aliases: ["デザインガイドの出典", "デザイン資料の監査", "design sources", "design source audit"],
+  },
+  {
     id: "button-loading", file: "docs/components/button-and-loading.md",
     sections: ["Buttonのアイコンとローディング", "consumerでの自動検出"],
     description: "保存・送信中のボタンとアイコンの正しい組み方。",

@@ -32,7 +32,8 @@ $effect(() => {
     bind:ref
     data-slot="drawer-content"
     class={cn(
-      "bg-popover text-popover-foreground group/drawer-content fixed z-50 flex h-auto flex-col overflow-hidden bg-clip-padding text-sm shadow-lg outline-none",
+      // Vaul paints an inherited ::after past the anchored edge to fill rubber-band overshoot.
+      "bg-popover text-popover-foreground group/drawer-content fixed z-50 flex h-auto flex-col overflow-visible bg-clip-padding text-sm shadow-lg outline-none [&::after]:pointer-events-none",
       "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80svh] data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t",
       "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80svh] data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b",
       "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:h-full data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
@@ -54,6 +55,8 @@ $effect(() => {
         )}
       />
     {/if}
-    {@render children?.()}
+    <div class="flex min-h-0 min-w-0 flex-auto overflow-hidden [align-items:inherit] [border-radius:inherit] [flex-flow:inherit] [gap:inherit] [justify-content:inherit]">
+      {@render children?.()}
+    </div>
   </DrawerPrimitive.Content>
 </DrawerPortal>

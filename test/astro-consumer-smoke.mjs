@@ -5,6 +5,7 @@ import { verifySortableList, verifySortableItemInputs, verifySortableTouch } fro
 import { verifyMotion } from "./motion-browser.mjs";
 import { verifySelectPosition } from "./select-position-browser.mjs";
 import { verifyChatLongAnswer } from "./chat-long-answer-browser.mjs";
+import { verifyDrawerDrag } from "./drawer-drag-browser.mjs";
 import { verifyImageGallery } from "./image-gallery-browser.mjs";
 import { verifyImagePreview } from "./image-preview-browser.mjs";
 import { verifyChatRevision } from "./chat-revision-browser.mjs";
@@ -116,6 +117,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
       } else {
         await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
         await verifyAdminShell(page, url);
+        await verifyDrawerDrag(page, url);
         await verifyChatLongAnswer(page, url);
         await verifyChatRevision(page, url);
         await verifyImagePreview(page, url);

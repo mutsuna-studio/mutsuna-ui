@@ -2,7 +2,7 @@
 
 [ガイド一覧](./README.md)
 
-Mutsuna UI Guidanceは、手元の `@mutsuna/ui` に対応する部品・公開入口・組み方を探すためのガイドです。部品の選択と利用方法はこのガイド、Web標準やブラウザ互換性は Modern Web Guidance で確認します。
+Mutsuna UI Guidanceは、手元の `@mutsuna/ui` に対応する部品・公開入口・画面の組み方を探すためのガイドです。画面全体の設計と見直しは[デザインガイド](./design-guidance.md)、Web標準やブラウザ互換性は Modern Web Guidance で確認します。
 
 ## 利用プロジェクトで設定する
 
@@ -20,7 +20,7 @@ npm install @mutsuna/ui
 npm exec --no -- mutsuna-ui-init
 ```
 
-変更するのは `AGENTS.md` だけです。なければ作成し、既存の指示は書き換えません。以前の `init` で Modern Web Guidance が入っている場合も、もう一度実行すると Mutsuna UI Guidance だけが加わります。登録結果をコミットすれば、同じリポジトリを使う開発エージェントも参照できます。
+変更するのは `AGENTS.md` だけです。なければ作成し、既存の指示は書き換えません。以前の `init` でガイドが入っている場合も、再実行すると未登録のセクションだけが加わります。Mutsuna UI Guidanceまで登録済みなら、Mutsuna UI Design Guidanceだけが加わります。登録結果をコミットすれば、同じリポジトリを使う開発エージェントも参照できます。
 
 モノレポでライブラリをアプリのサブパッケージに入れている場合は、依存を解決できる場所から設定対象のディレクトリを指定します。
 
@@ -45,6 +45,23 @@ pnpm exec mutsuna-ui-guide search "アップロードの進捗"
 - npmでは `npm exec --no -- mutsuna-ui-guide search "保存中のボタン"` のように同じ引数を指定します。
 
 このCLIは実装を自動変更しません。コードで確定できる誤用の検出は既存の `mutsuna-ui-lint` を使います。
+
+## デザインガイドを適用する
+
+```sh
+pnpm exec mutsuna-ui-guide retrieve design-guidance
+pnpm exec mutsuna-ui-guide search "画面の文言"
+pnpm exec mutsuna-ui-guide retrieve design-copy
+pnpm exec mutsuna-ui-guide retrieve design-review
+```
+
+実装前に `design-guidance` で利用者の仕事と合格条件を決め、用途ごとに `search` します。候補の説明からIDを選び、`retrieve` した手順を今回の画面に適用します。上の例では `design-copy` で表示文言を見直します。操作や状態なら `design-interaction`、実データや入力の境界なら `design-stress` も参照します。
+
+提出前に `design-review` で、実物の最新版を適用した指針と依頼の条件に照らします。ガイドが判断を変えた場合は、何を変え何を確かめたかを結果の要約に短く含めます。読んだガイドの一覧や独立した報告欄は不要です。
+
+公開サイト、スライド、図解、参照デザインからの実装などは[用途別の設計手順](./design-playbooks.md)で、10件の原典と反映先は `design-sources` で確認できます。
+
+リポジトリのStorybookで `Guides / Design Guidance` を開くと、詳細画面・フォーム・一覧の比較例を確認できます。公開Storybookには比較例がまだ反映されていない場合があります。
 
 ## ガイドを保守する
 
