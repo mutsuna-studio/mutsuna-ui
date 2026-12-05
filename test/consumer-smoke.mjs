@@ -239,7 +239,9 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest search/);
   assert.match(initializedInstructions, /DISABLE_TELEMETRY=1 npx -y modern-web-guidance@latest retrieve/);
   assert.match(initializedInstructions, /## Mutsuna UI Guidance\r\n/);
+  assert.match(initializedInstructions, /## Mutsuna UI Design Guidance\r\n/);
   assert.match(initializedInstructions, /pnpm exec mutsuna-ui-guide retrieve/);
+  assert.match(initializedInstructions, /適用した指針・変更・確認結果を要約で短く報告する/);
   run("npm", initArgs, consumerDirectory);
   assert.equal(await readFile(instructionsPath, "utf8"), initializedInstructions);
 
@@ -255,6 +257,19 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
   assert.equal(guide("--version").trim(), packageJson.version);
   assert.equal(JSON.parse(guide("search", "保存中のボタン"))[0].id, "button-loading");
   assert.match(guide("retrieve", "button-loading"), /loading=\{saving\}/);
+  assert.equal(JSON.parse(guide("search", "フォームレイアウト"))[0].id, "design-form");
+  assert.match(guide("retrieve", "design-form"), /Guides \/ Design Guidance \/ Form/);
+  assert.match(guide("retrieve", "design-guidance"), /ステップ3 — 照合して短く報告する/);
+  assert.match(guide("retrieve", "design-review"), /最初の画面と全体を別々に見る/);
+  assert.match(guide("retrieve", "design-review"), /文言を一つずつ取り除いて読み直す/);
+  assert.match(guide("retrieve", "design-review"), /指針 → 実際に変えたこと → 確認条件と結果/);
+  assert.equal(JSON.parse(guide("search", "画面の文言"))[0].id, "design-copy");
+  assert.match(guide("retrieve", "design-copy"), /候補を一つずつ隠して読み直す/);
+  assert.match(guide("retrieve", "design-stress"), /同じ画面幅でも狭い列/);
+  assert.match(guide("retrieve", "design-layout"), /余白は足し合わせた結果で判断する/);
+  assert.equal(JSON.parse(guide("search", "スライド設計"))[0].id, "design-slides");
+  assert.match(guide("retrieve", "design-slides"), /固定ステージの制約を持ち込まない/);
+  assert.equal(guide("retrieve", "design-sources").match(/^## \d\d /gm)?.length, 10);
   assert.match(guide("retrieve", "tooltip"), /dist\/tooltip\/index\.d\.ts/);
 
   run("node", ["--input-type=module", "--eval", `

@@ -82,7 +82,8 @@ const { Story } = defineMeta({
             <DrawerDescription>{direction}側から展開するパネルです。</DrawerDescription>
           </DrawerHeader>
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-8 text-sm">
-            <p>パネル全体を外側へスワイプすると閉じられます。</p>
+            <p>開く向きに引いて離すと元の位置に戻ります。その間も画面端に隙間はできません。</p>
+            <p>画面の外側へスワイプすると閉じられます。</p>
           </div>
           <DrawerFooter>
             <DrawerClose>

@@ -20,7 +20,18 @@ const mutsunaUiGuidance = [
   '- Mutsuna UI Guidanceで部品の選び方・組み方を確認し、Modern Web GuidanceでWeb標準・ブラウザ互換性を確認する。製品固有の業務ルールと保存処理はアプリ側に置く。',
 ];
 
-const guidanceBlocks = [modernWebGuidance, mutsunaUiGuidance];
+const mutsunaUiDesignGuidance = [
+  '## Mutsuna UI Design Guidance',
+  '',
+  '- 実装前に `pnpm exec mutsuna-ui-guide retrieve design-guidance` を読み、利用者の仕事と合格条件を決める。`search` で用途ごとに指針を探し、該当するIDを `retrieve` して適用する。',
+  '- 近接・整列・反復・コントラストに加え、対象と状態、文字の階層、配置、操作と回復を確認する。狭い幅での累積余白と主要情報の位置は `design-layout` を参照する。',
+  '- 表示する言葉は `pnpm exec mutsuna-ui-guide retrieve design-copy` を参照する。補足や装飾ラベルを一つずつ隠し、利用者の判断に必要な意味を失わずに削れるか確かめる。',
+  '- 提出前に `pnpm exec mutsuna-ui-guide retrieve design-review` に沿って、取得した指針と依頼の成功条件を実物の最新版と照合する。',
+  '- 指針が判断を変えた場合は、適用した指針・変更・確認結果を要約で短く報告する。未確認の条件は確認済みと区別する。',
+];
+
+const guidanceBlocks = [modernWebGuidance, mutsunaUiGuidance, mutsunaUiDesignGuidance];
+const heading = ([title]) => title.slice(3);
 
 function installGuidance(directory) {
   const path = resolve(directory, 'AGENTS.md');
@@ -35,15 +46,15 @@ function installGuidance(directory) {
     if (!metadata) {
       const content = guidanceBlocks.map(block => block.join('\n')).join('\n\n');
       writeFileSync(path, `# Agent Instructions\n\n${content}\n`, { flag: 'wx' });
-      console.log(`Added Modern Web Guidance and Mutsuna UI Guidance to ${path}`);
+      console.log(`Added ${guidanceBlocks.map(heading).join(', ')} to ${path}`);
       return;
     }
 
     const existing = readFileSync(path, 'utf8');
     const sections = markdownSections(existing);
-    const missing = guidanceBlocks.filter(([heading]) => !sections.has(heading.slice(3)));
+    const missing = guidanceBlocks.filter(block => !sections.has(heading(block)));
     if (!missing.length) {
-      console.log(`Modern Web Guidance and Mutsuna UI Guidance are already configured in ${path}`);
+      console.log(`Guidance sections are already configured in ${path}`);
       return;
     }
 
@@ -51,7 +62,7 @@ function installGuidance(directory) {
     const blankLine = newline.repeat(2);
     const separator = !existing || existing.endsWith(blankLine) ? '' : existing.endsWith(newline) ? newline : blankLine;
     appendFileSync(path, separator + missing.map(block => block.join(newline)).join(blankLine) + newline);
-    console.log(`Added ${missing.map(([heading]) => heading.slice(3)).join(' and ')} to ${path}`);
+    console.log(`Added ${missing.map(heading).join(', ')} to ${path}`);
   } finally {
     rmdirSync(lock);
   }
