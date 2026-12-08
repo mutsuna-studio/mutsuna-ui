@@ -13,13 +13,21 @@ export async function verifyChatLongAnswer(page, url) {
       for (const name of ['Long answer code', 'Long answer comparison']) {
         const block = page.getByRole('region', { name, exact: true });
         assert.ok(await block.evaluate(el => el.scrollWidth > el.clientWidth), `${name} scrolls locally`);
-        await block.scrollIntoViewIfNeeded();
-        await block.focus();
-        await page.waitForFunction(name => document.activeElement?.getAttribute('aria-label') === name, name);
-        await block.evaluate(el => el.scrollLeft = 0);
+        await block.evaluate(async el => {
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          el.focus({ preventScroll: true });
+          el.scrollTo({ left: 0, behavior: 'instant' });
+          // Let the resized viewport and the native scroll targets settle before key input.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        assert.ok(await block.evaluate(el => document.activeElement === el), `${name} is keyboard focused at width ${width}`);
         const top = await history.evaluate(el => el.scrollTop);
         await block.press('ArrowRight');
-        await page.waitForFunction(name => document.querySelector(`[aria-label="${name}"]`).scrollLeft > 0, name);
+        try {
+          await page.waitForFunction(el => el.scrollLeft > 0, await block.elementHandle(), { timeout: 5000 });
+        } catch (error) {
+          throw new Error(`${name} did not scroll with ArrowRight at width ${width}`, { cause: error });
+        }
         assert.ok(Math.abs(await history.evaluate(el => el.scrollTop) - top) < 1, 'Horizontal scrolling preserves the conversation position');
       }
       assert.ok(await article.evaluate(el => el.scrollWidth <= el.clientWidth), 'The response fits its column');
