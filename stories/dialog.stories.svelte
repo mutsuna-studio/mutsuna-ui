@@ -34,7 +34,7 @@ const { Story } = defineMeta({
 				<DialogTitle>項目を作成</DialogTitle>
 				<DialogDescription>利用者に表示する項目を追加します。</DialogDescription>
 			</DialogHeader>
-			<DialogBody class="grid gap-4 py-4">
+			<DialogBody class="grid gap-4">
 				<Label class="grid gap-2">
 					名称
 					<Input value="サンプル項目" />
@@ -82,7 +82,7 @@ const { Story } = defineMeta({
 				<DialogTitle>項目を編集</DialogTitle>
 				<DialogDescription>公開状態や表示順などの設定を編集します。</DialogDescription>
 			</DialogHeader>
-			<DialogBody class="grid gap-4 py-4">
+			<DialogBody class="grid gap-4">
 			{#each ["名称", "カテゴリ", "公開状態", "表示順", "説明", "担当者", "開始日", "終了日", "通知設定", "タグ", "詳細設定", "注意事項", "内部メモ"] as label (label)}
 					<Label class="grid gap-2">
 						{label}
@@ -140,6 +140,18 @@ const { Story } = defineMeta({
   await waitFor(()=>expect(body.getBoundingClientRect().bottom-body.firstElementChild!.getBoundingClientRect().bottom).toBeCloseTo(expected,0));
   await userEvent.click(within(dialog).getByRole("button",{name:"入力欄を切り替える"}));
   await waitFor(()=>expect(body.getBoundingClientRect().bottom-body.firstElementChild!.getBoundingClientRect().bottom).toBeCloseTo(expected,0));
+  if (!override && mode !== "レスポンシブ・モバイル") {
+   const header=dialog.querySelector<HTMLElement>("[data-slot=dialog-header]")!;
+   const headerGap=()=>body.getBoundingClientRect().top-header.getBoundingClientRect().bottom;
+   await waitFor(()=>expect(headerGap()).toBeCloseTo(12,0));
+   body.style.maxHeight="80px";
+   (body.firstElementChild as HTMLElement).style.minHeight="200px";
+   body.focus();
+   body.scrollTop=48;
+   await waitFor(()=>expect(body.scrollTop).toBeGreaterThan(0));
+   await expect(body).toHaveFocus();
+   await waitFor(()=>expect(headerGap()).toBeCloseTo(12,0));
+  }
   await userEvent.click(within(dialog).getByRole("button",{name:"閉じる"}));
   await waitFor(()=>expect(within(document.body).queryByRole("dialog",{name:title})).not.toBeInTheDocument());
   await waitFor(()=>expect(getComputedStyle(document.body).pointerEvents).not.toBe("none"));

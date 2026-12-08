@@ -44,7 +44,9 @@ import * as ResponsiveDialog from "@mutsuna/ui/responsive-dialog";
 
 ## Dialog.Body の下余白
 
-`Dialog.Body` と `ResponsiveDialog.Body` は、本文末尾に標準で `pb-4`（16px）の余白を設けます。フッターとの間隔のために利用側で下余白を指定する必要はありません。上余白は利用側で指定し、必要に応じて `class="pb-0"` などで下余白を上書きできます。既存の `py-4`・`pb-4` 指定も加算されません。
+`Dialog.Header` の直後に `Dialog.Body` を置くと、ヘッダーと本文の間に標準で12pxの余白ができます。本文のスクロール領域の外側にあるため、スクロールしても間隔が残ります。`ResponsiveDialog` のDialog表示も同じです。モバイルのDrawer表示は既存のヘッダー余白を維持します。ヘッダーとの間隔のために追加していた `pt-*` は不要です。本文内のために指定したpaddingは引き続き有効です。
+
+`Dialog.Body` と `ResponsiveDialog.Body` は、本文末尾に標準で `pb-4`（16px）の余白を設けます。フッターとの間隔のために利用側で下余白を指定する必要はありません。必要に応じて `class="pb-0"` などで上書きできます。既存の `py-4`・`pb-4` 指定も加算されません。
 
 ## 管理画面向けの複合component
 

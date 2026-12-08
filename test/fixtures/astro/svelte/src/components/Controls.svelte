@@ -28,7 +28,7 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   import { Button } from "@mutsuna/ui/button";
   import { Input } from "@mutsuna/ui/input";
   import { Progress } from "@mutsuna/ui/progress";
-  import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@mutsuna/ui/dialog";
+  import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@mutsuna/ui/dialog";
 
   import { CodeEditor, CodeDiff, type CodeDiffMode, type CodeEditorLanguage } from "@mutsuna/ui/code-editor";
   let diffMode = $state<CodeDiffMode>("split");
@@ -66,7 +66,10 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
     <DialogTrigger>
       {#snippet child({ props })}<Button {...props}>Open dialog</Button>{/snippet}
     </DialogTrigger>
-    <DialogContent><DialogTitle>Astro dialog</DialogTitle><p>Hydrated Svelte island</p><Select searchable {options} ariaLabel="Dialog select" /></DialogContent>
+    <DialogContent>
+      <DialogHeader><DialogTitle>Astro dialog</DialogTitle></DialogHeader>
+      <DialogBody><p>Hydrated Svelte island</p><Select searchable {options} ariaLabel="Dialog select" /></DialogBody>
+    </DialogContent>
   </Dialog>
 </div>
 

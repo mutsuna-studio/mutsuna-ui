@@ -2,7 +2,7 @@ import { page } from "vitest/browser";
 import { expect, test } from "vitest";
 import { userEvent, within } from "storybook/test";
 import { OutlineNav } from "@mutsuna/ui/outline-nav";
-import { render } from "./render.js";
+import { primaryScrollbarColor, render, scrollbarColor } from "./render.js";
 
 test("each line has its own preview and navigation target", async () => {
   const selected: string[] = [];
@@ -85,7 +85,10 @@ test("the same panel stays open across lines and scrolls to the hovered item", a
   expect(hovered.getBoundingClientRect().bottom).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1);
   expect(list.classList.contains("mutsuna-scrollbar")).toBe(true);
   await expect.poll(() => list.getAttribute("data-scrollbar-state")).toBe("visible");
-  await page.getByRole("dialog", { name: "目次" }).hover();
+  await page.getByRole("dialog", { name: "目次" }).getByRole("list").hover();
+  const primary = primaryScrollbarColor(list);
+  await expect.poll(() => list.hasAttribute("data-scrollbar-state")).toBe(false);
+  expect(scrollbarColor(list)).toBe(primary);
   expect(body.getByRole("dialog", { name: "目次" })).toBe(dialog);
   expect(dialog.getAttribute("data-state")).toBe("open");
 });

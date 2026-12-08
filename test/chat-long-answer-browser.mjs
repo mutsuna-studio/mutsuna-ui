@@ -39,14 +39,26 @@ export async function verifyChatLongAnswer(page, url) {
       assert.ok(await copy.evaluate(el => el === document.activeElement), 'Footer actions retain focus');
     }
     await history.focus();
+    const primaryColor = await history.evaluate(el => {
+      const sample = document.createElement('span');
+      sample.style.cssText = 'display: none; color: var(--primary)';
+      el.append(sample);
+      const color = getComputedStyle(sample).color;
+      sample.remove();
+      return color;
+    });
     await history.press('Control+Home');
     await page.waitForFunction(() => document.querySelector('[aria-label="Long answer history"]').scrollTop === 0);
-    await page.waitForFunction(() => {
+    await page.waitForFunction(primary => {
       const history = document.querySelector('[aria-label="Long answer history"]');
       const style = getComputedStyle(history);
-      return history.dataset.scrollbarState === 'visible' && style.scrollbarColor.includes('oklab')
-        && style.scrollbarWidth === 'thin' && style.scrollbarGutter === 'stable';
-    });
+      if (history.dataset.scrollbarState !== 'visible' || style.scrollbarGutter !== 'stable') return false;
+      return CSS.supports('selector(::-webkit-scrollbar-button)')
+        ? getComputedStyle(history, '::-webkit-scrollbar-thumb').backgroundColor === primary
+          && getComputedStyle(history, '::-webkit-scrollbar-button').display === 'none'
+          && getComputedStyle(history, '::-webkit-scrollbar').width === '10px'
+        : style.scrollbarColor === `${primary} rgba(0, 0, 0, 0)` && style.scrollbarWidth === 'thin';
+    }, primaryColor);
     await page.waitForFunction(() => {
       const style = getComputedStyle(document.querySelector('[aria-label="Long answer history"]'));
       return style.maskImage.includes('linear-gradient') && style.getPropertyValue('--mutsuna-scroll-fade-edge') !== '0px';

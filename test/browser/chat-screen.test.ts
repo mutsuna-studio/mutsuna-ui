@@ -3,7 +3,7 @@ import { page } from "vitest/browser";
 import { userEvent, within } from "storybook/test";
 import ChatScreenPreview from "../../stories/chat-screen-preview.svelte";
 import ChatAppShellPreview from "../../stories/chat-app-shell-preview.svelte";
-import { render } from "./render.js";
+import { primaryScrollbarColor, render, scrollbarColor } from "./render.js";
 import { reactiveProps } from "./props.svelte.js";
 
 test("opening a floating memo keeps the desktop transcript and composer in place", async () => {
@@ -33,7 +33,8 @@ test("opening a floating memo keeps the desktop transcript and composer in place
     history.scrollTop = 200;
     await expect.poll(() => history.scrollTop).toBe(200);
     await expect.poll(() => history.getAttribute("data-scrollbar-state")).toBe("visible");
-    expect(getComputedStyle(history).scrollbarColor).toContain("oklab");
+    const primary = primaryScrollbarColor(history);
+    await expect.poll(() => scrollbarColor(history)).toBe(primary);
     await userEvent.click(within(note).getByRole("button", { name: "メモを最小化" }));
     await expect.poll(() => body.queryByRole("dialog", { name: "会話のメモ" })).toBeNull();
     expect(reservedSpace()).toEqual(before);

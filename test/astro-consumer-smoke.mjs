@@ -122,27 +122,47 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
         const nativeScroll = page.locator("#native-scroll");
         const scrollbar = () => nativeScroll.evaluate(element => {
+          const webkit = CSS.supports("selector(::-webkit-scrollbar-button)");
+          const appRoot = document.documentElement;
           const style = getComputedStyle(element);
-          const documentStyle = getComputedStyle(document.documentElement);
-          return { overflowing: element.scrollHeight > element.clientHeight,
-            color: style.scrollbarColor, width: style.scrollbarWidth, gutter: style.scrollbarGutter,
-            documentColor: documentStyle.scrollbarColor, documentWidth: documentStyle.scrollbarWidth };
+          const documentStyle = getComputedStyle(appRoot);
+          const thumb = node => getComputedStyle(node, "::-webkit-scrollbar-thumb").backgroundColor;
+          return { webkit, overflowing: element.scrollHeight > element.clientHeight,
+            color: webkit ? thumb(element) : style.scrollbarColor,
+            width: webkit ? getComputedStyle(element, "::-webkit-scrollbar").width : style.scrollbarWidth,
+            gutter: style.scrollbarGutter, nativeColor: style.scrollbarColor, nativeWidth: style.scrollbarWidth,
+            button: webkit ? getComputedStyle(element, "::-webkit-scrollbar-button").display : null,
+            documentButton: webkit ? getComputedStyle(appRoot, "::-webkit-scrollbar-button").display : null,
+            documentColor: webkit ? thumb(appRoot) : documentStyle.scrollbarColor,
+            documentWidth: webkit ? getComputedStyle(appRoot, "::-webkit-scrollbar").width : documentStyle.scrollbarWidth };
         });
         const defaultBar = await scrollbar();
         assert.equal(defaultBar.overflowing, true);
-        assert.match(defaultBar.color, /oklab/);
+        const primarySurface = page.locator("#primary-selection");
+        const primaryScrollbarColor = async () => {
+          const color = await primarySurface.evaluate(element => getComputedStyle(element).backgroundColor);
+          return defaultBar.webkit ? color : `${color} rgba(0, 0, 0, 0)`;
+        };
+        assert.equal(defaultBar.color, await primaryScrollbarColor());
         assert.equal(defaultBar.color, defaultBar.documentColor);
-        assert.equal(defaultBar.width, "thin");
-        assert.equal(defaultBar.documentWidth, "thin");
+        assert.equal(defaultBar.width, defaultBar.webkit ? "10px" : "thin");
+        assert.equal(defaultBar.documentWidth, defaultBar.width);
+        if (defaultBar.webkit) {
+          assert.equal(defaultBar.button, "none");
+          assert.equal(defaultBar.documentButton, "none");
+          assert.equal(defaultBar.nativeColor, "auto");
+          assert.equal(defaultBar.nativeWidth, "auto");
+        }
         assert.equal(defaultBar.gutter, "auto");
         await page.emulateMedia({ contrast: "more" });
-        assert.equal((await scrollbar()).color, "auto");
-        assert.equal((await scrollbar()).width, "auto");
+        assert.equal((await scrollbar()).nativeColor, "auto");
+        assert.equal((await scrollbar()).nativeWidth, "auto");
+        assert.notEqual((await scrollbar()).button, "none");
         await page.emulateMedia({ contrast: null, forcedColors: "active" });
-        assert.equal((await scrollbar()).color, "auto");
-        assert.equal((await scrollbar()).width, "auto");
+        assert.equal((await scrollbar()).nativeColor, "auto");
+        assert.equal((await scrollbar()).nativeWidth, "auto");
+        assert.notEqual((await scrollbar()).button, "none");
         await page.emulateMedia({ forcedColors: null });
-        const primarySurface = page.locator("#primary-selection");
         const selectionColors = () => primarySurface.evaluate(surface => {
           const ordinary = document.querySelector("h1");
           const normal = getComputedStyle(surface);
@@ -156,6 +176,7 @@ import ImportProbe from "../components/ImportProbe.svelte";
         });
         for (const dark of [false, true]) {
           await page.evaluate(dark => document.documentElement.classList.toggle("dark", dark), dark);
+          assert.equal((await scrollbar()).color, await primaryScrollbarColor());
           const colors = await selectionColors();
           assert.deepEqual(colors.primary, [...colors.expected].reverse());
           assert.deepEqual(colors.ordinary, colors.expected);
@@ -342,9 +363,17 @@ import ImportProbe from "../components/ImportProbe.svelte";
         const roundedScroller = page.getByRole('region', { name: '角丸のスクロール領域', exact: true });
         await roundedScroller.scrollIntoViewIfNeeded();
         assert.equal(await roundedScroller.evaluate(el => getComputedStyle(el).clipPath), 'border-box');
+        const roundedDimensions = () => roundedScroller.evaluate(el => [el.clientWidth, el.clientHeight, el.scrollHeight]);
+        const beforeScroll = await roundedDimensions();
+        if (defaultBar.webkit) {
+          assert.match(await roundedScroller.evaluate(el =>
+            getComputedStyle(el).getPropertyValue('--mutsuna-scrollbar-end-inset').trim()
+          ), /^0?\.375rem$/);
+        }
         await roundedScroller.focus();
         await roundedScroller.press('PageDown');
         await page.waitForFunction(() => document.querySelector('[aria-label="角丸のスクロール領域"]').scrollTop > 0);
+        assert.deepEqual(await roundedDimensions(), beforeScroll);
         assert.equal(await roundedScroller.evaluate(el => document.activeElement === el), true);
         assert.equal(await roundedScroller.evaluate(el => { const s = getComputedStyle(el); return parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) <= 0; }), true);
         await page.getByRole('button', { name: '領域内の操作', exact: true }).click();
@@ -777,7 +806,24 @@ import ImportProbe from "../components/ImportProbe.svelte";
         const trigger = page.getByRole("button", { name: "Open dialog", exact: true });
         await trigger.focus();
         await page.keyboard.press("Enter");
-        await page.getByRole("dialog", { name: "Astro dialog", exact: true }).waitFor();
+        const astroDialog = page.getByRole("dialog", { name: "Astro dialog", exact: true });
+        await astroDialog.waitFor();
+        const dialogHeaderGap = await astroDialog.evaluate(el => {
+          const header = el.querySelector('[data-slot="dialog-header"]');
+          const body = el.querySelector('[data-slot="dialog-body"]');
+          return body.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        });
+        assert.ok(Math.abs(dialogHeaderGap - 12) < 1, "the dialog keeps a gap outside the scrollable body");
+        const dialogBody = astroDialog.locator('[data-slot="dialog-body"]');
+        await page.waitForFunction(() => document.activeElement?.matches('[data-slot="dialog-body"]:focus-visible'));
+        assert.equal(await dialogBody.evaluate(el => getComputedStyle(el).outlineStyle), "none");
+        assert.deepEqual(await astroDialog.evaluate(el => {
+          const { outlineStyle, outlineWidth } = getComputedStyle(el);
+          return { outlineStyle, outlineWidth };
+        }), { outlineStyle: "solid", outlineWidth: "2px" }, "keyboard focus on the body is shown on the dialog perimeter");
+        await page.keyboard.press("Tab");
+        assert.equal(await dialogBody.evaluate(el => document.activeElement === el), false);
+        assert.equal(await astroDialog.evaluate(el => getComputedStyle(el).outlineStyle), "none", "child controls do not activate the perimeter outline");
         const dialogSelect = page.getByRole("combobox", { name: "Dialog select", exact: true });
         await dialogSelect.click();
         await dialogSelect.press("ArrowDown");

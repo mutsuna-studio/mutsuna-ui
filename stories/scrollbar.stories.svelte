@@ -28,7 +28,7 @@ const { Story } = defineMeta({
       <h2 class="text-base font-semibold">テーマの既定値</h2>
       <p class="text-sm text-muted-foreground">通常の overflow-auto に適用され、隠す処理は追加しません。</p>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex (the standalone scroll region needs keyboard access) -->
-      <div role="region" aria-label="テーマ既定のスクロール" tabindex="0" class="h-56 overflow-auto rounded-lg border bg-background">
+      <div role="region" aria-label="テーマ既定のスクロール" tabindex="0" class="mutsuna-scrollbar-inset h-56 overflow-auto rounded-lg border bg-background">
         {@render items()}
       </div>
     </div>

@@ -17,6 +17,16 @@
   }
 }
 
+@utility mutsuna-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: var(--mutsuna-scrollbar-thumb, currentColor);
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
 @property --mutsuna-scroll-fade-edge {
   syntax: "<length-percentage>";
   inherits: false;
@@ -127,18 +137,20 @@
 
   @media (forced-colors: none) and (not (prefers-contrast: more)) {
     :where(*) {
-      --mutsuna-scrollbar-thumb: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+      --mutsuna-scrollbar-thumb: var(--primary);
       --mutsuna-scrollbar-track: transparent;
     }
 
-    @supports (scrollbar-color: auto) {
+    @supports not selector(::-webkit-scrollbar-button) {
       :where(*) {
         scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track);
         scrollbar-width: thin;
       }
     }
 
-    @supports not (scrollbar-color: auto) {
+    /* Test the button itself: partial scrollbar support does not imply button support.
+       Standard scrollbar colors/width suppress these pseudo-elements. */
+    @supports selector(::-webkit-scrollbar-button) {
       :where(*)::-webkit-scrollbar {
         width: 0.625rem;
         height: 0.625rem;
@@ -146,13 +158,31 @@
 
       :where(*)::-webkit-scrollbar-thumb {
         border: 0.125rem solid transparent;
-        border-radius: 9999px;
-        background-color: var(--mutsuna-scrollbar-thumb);
         background-clip: content-box;
+        @apply mutsuna-scrollbar-thumb;
       }
 
       :where(*)::-webkit-scrollbar-track {
         background-color: var(--mutsuna-scrollbar-track);
+      }
+
+      /* Keep the thumb clear of rounded corners without padding the scrollport. */
+      :where(.mutsuna-scrollbar-area, .mutsuna-scrollbar-inset) {
+        --mutsuna-scrollbar-end-inset: 0.375rem;
+      }
+
+      :where(.mutsuna-scrollbar-area, .mutsuna-scrollbar-inset)::-webkit-scrollbar-track:vertical {
+        margin-top: var(--mutsuna-scrollbar-end-inset);
+        margin-bottom: var(--mutsuna-scrollbar-end-inset);
+      }
+
+      :where(.mutsuna-scrollbar-area, .mutsuna-scrollbar-inset)::-webkit-scrollbar-track:horizontal {
+        margin-left: var(--mutsuna-scrollbar-end-inset);
+        margin-right: var(--mutsuna-scrollbar-end-inset);
+      }
+
+      :where(*)::-webkit-scrollbar-button {
+        display: none;
       }
     }
   }
@@ -175,6 +205,11 @@
 }
 
 @layer components {
+  /* The header gap belongs outside the scrolling body. Leave the footer spacing alone. */
+  :where([data-slot="dialog-content"] > [data-slot="dialog-header"] + :is([data-slot="dialog-body"], [data-slot="responsive-dialog-body"])) {
+    margin-block-start: 0.75rem;
+  }
+
   .mutsuna-scrollbar {
     scrollbar-gutter: stable;
   }
@@ -198,18 +233,23 @@
   }
 
   @media (forced-colors: none) and (not (prefers-contrast: more)) {
-    @supports (scrollbar-color: auto) {
+    @supports not selector(::-webkit-scrollbar-button) {
       .mutsuna-scrollbar {
         scrollbar-color: transparent var(--mutsuna-scrollbar-track);
       }
 
       .mutsuna-scrollbar[data-scrollbar-state="visible"],
-      .mutsuna-scrollbar[data-scrollbar-state="fading-out"] {
+      .mutsuna-scrollbar[data-scrollbar-state="fading-out"],
+      .mutsuna-scrollbar.mutsuna-scrollbar--show-on-hover:hover {
         scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track);
+      }
+
+      .mutsuna-scrollbar[data-autoscrolling] {
+        scrollbar-color: transparent var(--mutsuna-scrollbar-track);
       }
     }
 
-    @supports not (scrollbar-color: auto) {
+    @supports selector(::-webkit-scrollbar-button) {
       .mutsuna-scrollbar::-webkit-scrollbar-thumb {
         background-color: transparent;
       }
@@ -223,12 +263,15 @@
         animation: mutsuna-scrollbar-fade-out 220ms ease-in both;
       }
 
-      .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb:hover {
+      .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb:hover,
+      .mutsuna-scrollbar.mutsuna-scrollbar--show-on-hover:hover::-webkit-scrollbar-thumb {
+        background-color: var(--mutsuna-scrollbar-thumb);
         animation: none;
       }
 
-      .mutsuna-scrollbar::-webkit-scrollbar-button {
-        display: none;
+      .mutsuna-scrollbar[data-autoscrolling]::-webkit-scrollbar-thumb {
+        background-color: transparent;
+        animation: none;
       }
     }
   }
@@ -306,6 +349,18 @@
   @media (prefers-reduced-motion: reduce) {
     .admin-route-loader__bar {
       animation-duration: 1.8s;
+    }
+  }
+}
+
+@layer utilities {
+  /* Override Dialog.Content's outline-none only while its own scrollable body has focus. */
+  [data-slot="dialog-content"]:has(> .mutsuna-scrollbar-area:is([data-slot="dialog-body"], [data-slot="responsive-dialog-body"]):focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 0;
+
+    & > .mutsuna-scrollbar-area:is([data-slot="dialog-body"], [data-slot="responsive-dialog-body"]):focus-visible {
+      outline: none;
     }
   }
 }
