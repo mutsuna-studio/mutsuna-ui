@@ -1,5 +1,16 @@
 # @mutsuna/ui
 
+## 0.23.1
+
+### Patch Changes
+
+- b8f5764: Hide scrollbar arrow buttons throughout the shared theme on supporting browsers, while preserving native scrolling and system contrast preferences.
+- b8f5764: Show keyboard focus on the dialog's rounded perimeter while its scrollable body is focused, without changing focus order or scrolling.
+- b8f5764: Use the primary theme color unchanged for scrollbar thumbs, including auto-hiding chat scrollbars.
+- b8f5764: Inset scrollbar track ends in rounded scroll areas on supporting browsers without changing the content dimensions or scrolling behavior.
+- b8f5764: Share scrollbar thumb styling between the theme and the calendar overlays, and use the shared hover appearance for the outline. Preserve scrolling, positioning, and visibility behavior.
+- b8f5764: Keep a small gap between the header and a scrollable body in dialogs, including desktop ResponsiveDialog. The gap stays visible while scrolling; drawer and footer spacing are unchanged.
+
 ## 0.23.0
 
 ### Minor Changes
