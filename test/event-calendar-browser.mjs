@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
 
+async function assertCalendarThumbUsesTheme(thumb) {
+  const style = await thumb.evaluate(element => {
+    const sample = document.createElement("span");
+    sample.style.cssText = "display:none;color:var(--primary)";
+    element.append(sample);
+    const primary = getComputedStyle(sample).color;
+    sample.remove();
+    const actual = getComputedStyle(element);
+    return { actual: actual.backgroundColor, primary, radius: actual.borderTopLeftRadius };
+  });
+  assert.equal(style.actual, style.primary, "calendar overlay thumb uses the shared theme color");
+  assert.equal(style.radius, "9999px", "calendar overlay thumb uses the shared rounded shape");
+}
+
 /** Real pointer/hydration coverage for the packed Astro consumer. */
 export async function verifyEventCalendar(page) {
   page.setDefaultTimeout(15000);
@@ -733,6 +747,7 @@ export async function verifyEventCalendar(page) {
       const initialTop = await surface.evaluate(element => element.scrollTop);
       const thumb = fillRoot.locator('.calendar-overlay-scrollbar .calendar-overlay-thumb');
       await thumb.waitFor({ state: 'visible' });
+      await assertCalendarThumbUsesTheme(thumb);
       await fillRoot.hover();
       const thumbBox = await thumb.boundingBox();
       const bodyBox = await surface.boundingBox();
@@ -815,6 +830,7 @@ export async function verifyEventCalendar(page) {
   });
   const horizontalThumb = fillRoot.locator('.calendar-overlay-horizontal .calendar-overlay-thumb');
   await fillRoot.hover();
+  await assertCalendarThumbUsesTheme(horizontalThumb);
   const hBox = await horizontalThumb.boundingBox();
   assert.ok(hBox);
   const expectedThumbWidth = await horizontalThumb.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--bits-scroll-area-thumb-width')));

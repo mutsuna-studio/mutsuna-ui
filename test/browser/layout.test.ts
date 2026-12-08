@@ -4,7 +4,7 @@ import { page, userEvent as browserUserEvent } from "vitest/browser";
 import { userEvent } from "storybook/test";
 import { ScrollbarArea } from "@mutsuna/ui/scrollbar";
 import Fixture from "./layout-fixture.svelte";
-import { render } from "./render.js";
+import { render, scrollbarColor } from "./render.js";
 
 for (const breadcrumb of [false, true]) {
   test(`AdminShellFrame exposes page heading with breadcrumb=${breadcrumb} and fills the content width`, async () => {
@@ -52,11 +52,14 @@ test("ScrollbarArea keeps its keyboard focus and configurable gutter contract", 
   const element = stable.target.firstElementChild as HTMLElement;
   expect(getComputedStyle(element).scrollbarGutter).toBe("stable");
   expect(getComputedStyle(auto.target.firstElementChild!).scrollbarGutter).toBe("auto");
+  if (CSS.supports("selector(::-webkit-scrollbar-button)")) {
+    expect(getComputedStyle(element).getPropertyValue("--mutsuna-scrollbar-end-inset").trim()).toBe("0.375rem");
+  }
   await userEvent.tab();
   expect(document.activeElement).toBe(element);
-  const initial = getComputedStyle(element).scrollbarColor;
+  const initial = scrollbarColor(element);
   await browserUserEvent.keyboard("{ArrowDown}");
   await expect.poll(() => element.scrollTop).toBeGreaterThan(0);
   await expect.poll(() => element.dataset.scrollbarState).toBe("visible");
-  expect(getComputedStyle(element).scrollbarColor).not.toBe(initial);
+  await expect.poll(() => scrollbarColor(element)).not.toBe(initial);
 });

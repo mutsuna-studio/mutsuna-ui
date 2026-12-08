@@ -71,7 +71,7 @@ function navigate(id: string) {
   </nav>
   <Popover.Content bind:ref={panel} id={panelId} customAnchor={ref} side="left" align="center" sideOffset={6} role="dialog" aria-label={ariaLabel} trapFocus={false} onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()} onpointerenter={keepOpen} onpointerleave={event => { if (event.pointerType === "mouse") scheduleClose(); }} onfocusin={keepOpen} onfocusout={focusOut} class="w-72 max-w-[calc(100vw-4rem)] gap-2 p-2">
     <div class="flex items-center justify-between px-3 pt-2 pb-1"><h2 class="text-xs font-medium text-muted-foreground">{ariaLabel}</h2></div>
-    <ol use:scrollbarVisibility class="outline-panel-list mutsuna-scrollbar grid max-h-[min(24rem,60dvh)] gap-1 overflow-y-auto overscroll-contain">
+    <ol use:scrollbarVisibility class="mutsuna-scrollbar mutsuna-scrollbar--show-on-hover grid max-h-[min(24rem,60dvh)] gap-1 overflow-y-auto overscroll-contain">
       {#each items as entry, entryIndex (entry.id)}
         <li aria-level={entry.level ?? 1}><button type="button" class="outline-entry" use:reveal={entry.id === previewId} class:previewed={entry.id === previewId} data-level={entry.level ?? 1} style:padding-inline-start={`${12 + ((entry.level ?? 1) - 1) * 12}px`} aria-current={activeId === entry.id ? "location" : undefined} onclick={() => navigate(entry.id)}><span class="entry-number">{entryIndex + 1}</span><span class="preview-label">{entry.label}</span></button></li>
       {/each}
@@ -90,14 +90,6 @@ function navigate(id: string) {
 .outline-mark:hover { background: transparent; }
 .outline-mark:focus-visible, .outline-entry:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .outline-mark:disabled { opacity: .4; cursor: default; }
-@media (forced-colors: none) and (not (prefers-contrast: more)) {
-  @supports (scrollbar-color: auto) {
-    .outline-panel-list:hover { scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track); }
-  }
-  @supports not (scrollbar-color: auto) {
-    .outline-panel-list:hover::-webkit-scrollbar-thumb { background-color: var(--mutsuna-scrollbar-thumb); animation: none; }
-  }
-}
 .outline-entry { display: flex; align-items: baseline; width: 100%; gap: 12px; padding: 10px 12px; border-radius: 8px; text-align: start; cursor: pointer; color: var(--muted-foreground); }
 .outline-entry:hover, .outline-entry.previewed, .outline-entry[aria-current] { color: var(--foreground); }
 .outline-entry[data-level="1"] { font-weight: 500; }

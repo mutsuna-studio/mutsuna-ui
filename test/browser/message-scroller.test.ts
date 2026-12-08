@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { userEvent } from "storybook/test";
 import { userEvent as nativeUserEvent } from "vitest/browser";
 import Fixture from "../../stories/message-scroller-preview.svelte";
-import { render } from "./render.js";
+import { primaryScrollbarColor, render, scrollbarColor } from "./render.js";
 
 test("the viewport uses the shared themed scrollbar while scrolling and hides it after inactivity", async () => {
   const view = render(Fixture, { autoScroll: false, defaultScrollPosition: "start" });
@@ -10,18 +10,27 @@ test("the viewport uses the shared themed scrollbar while scrolling and hides it
   await expect.poll(() => viewport.scrollHeight - viewport.clientHeight).toBeGreaterThan(0);
   await expect.poll(() => viewport.hasAttribute("data-scrollbar-state")).toBe(false);
   const style = () => getComputedStyle(viewport);
-  const idleColor = style().scrollbarColor;
+  const idleColor = scrollbarColor(viewport);
+  const primary = primaryScrollbarColor(viewport);
   expect(idleColor).not.toBe("auto");
-  expect(style().scrollbarWidth).toBe("thin");
+  if (CSS.supports("selector(::-webkit-scrollbar-button)")) {
+    expect(style().scrollbarWidth).toBe("auto");
+    expect(getComputedStyle(viewport, "::-webkit-scrollbar").width).toBe("10px");
+    expect(getComputedStyle(viewport, "::-webkit-scrollbar-button").display).toBe("none");
+  } else {
+    expect(style().scrollbarWidth).toBe("thin");
+  }
   expect(style().scrollbarGutter).toBe("stable");
   await nativeUserEvent.click(viewport);
   await nativeUserEvent.keyboard("{ArrowDown}");
   await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
-  await expect.poll(() => style().scrollbarColor).toContain("oklab");
+  await expect.poll(() => scrollbarColor(viewport)).toBe(primary);
   expect(viewport.getAttribute("data-scrollbar-state")).toBe("visible");
-  expect(style().scrollbarColor).not.toBe(idleColor);
-  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state")).toBe(false);
-  expect(style().scrollbarColor).toBe(idleColor);
+  expect(scrollbarColor(viewport)).not.toBe(idleColor);
+  // Each scroll event resets the idle timer, so allow for the rest of the
+  // native keyboard scroll as well as the 700ms idle delay and 220ms fade.
+  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state"), { timeout: 2500 }).toBe(false);
+  expect(scrollbarColor(viewport)).toBe(idleColor);
 });
 
 test("scroller follows at the live edge, pauses for reading, jumps back and preserves prepended history", async () => {

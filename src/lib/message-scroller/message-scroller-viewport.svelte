@@ -17,7 +17,7 @@
 	bind:ref
 	data-slot="message-scroller-viewport"
 	class={cn(
-		"mutsuna-scrollbar mutsuna-message-scroll-fade size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
+		"mutsuna-scrollbar mutsuna-message-scroll-fade size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain contain-content data-pending-scroll:invisible",
 		className
 	)}
 	{...restProps}

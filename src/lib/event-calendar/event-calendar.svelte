@@ -571,7 +571,7 @@
           <ScrollArea.Scrollbar orientation="horizontal">
             {#snippet child({ props })}
               <div {...props} class="calendar-overlay-horizontal">
-                <ScrollArea.Thumb>{#snippet child({ props })}<div {...props} class="calendar-overlay-thumb"></div>{/snippet}</ScrollArea.Thumb>
+                <ScrollArea.Thumb>{#snippet child({ props })}<div {...props} class="calendar-overlay-thumb mutsuna-scrollbar-thumb"></div>{/snippet}</ScrollArea.Thumb>
               </div>
             {/snippet}
           </ScrollArea.Scrollbar>
@@ -605,7 +605,7 @@
     {#snippet child({ props })}
       <div {...props} class="calendar-overlay-scrollbar">
         <ScrollArea.Thumb>
-          {#snippet child({ props })}<div {...props} class="calendar-overlay-thumb"></div>{/snippet}
+          {#snippet child({ props })}<div {...props} class="calendar-overlay-thumb mutsuna-scrollbar-thumb"></div>{/snippet}
         </ScrollArea.Thumb>
       </div>
     {/snippet}
@@ -616,7 +616,7 @@
   .calendar-overlay-scrollbar { top: var(--calendar-overlay-top, 0px) !important; width: 10px; padding: 2px; display: flex; z-index: 100; opacity: 0; transition: opacity var(--motion-duration-layout, 180ms); }
   .calendar-frame:hover .calendar-overlay-scrollbar, .calendar-frame:focus-within .calendar-overlay-scrollbar,
   .calendar-frame:has(:global([data-scrollbar-state])) .calendar-overlay-scrollbar { opacity: 1; }
-  .calendar-overlay-thumb { flex: 1; border-radius: 9999px; background: color-mix(in oklch, var(--primary) 72%, transparent); }
+  .calendar-overlay-thumb { flex: 1; }
   .fill-layout { display: flex; flex-direction: column; min-height: 0; }
   .fill-layout > .calendar-content, .fill-layout .calendar-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .fill-layout .calendar-frame { flex: 1; max-height: none; }
