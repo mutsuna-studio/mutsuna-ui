@@ -17,6 +17,6 @@ let { ref = $bindable(null), class: className, children, ...restProps }: WithEle
 	{#if children}
 		{@render children?.()}
 	{:else}
-		<ChevronRightIcon  />
+		<ChevronRightIcon class="rtl:rotate-180" />
 	{/if}
 </li>

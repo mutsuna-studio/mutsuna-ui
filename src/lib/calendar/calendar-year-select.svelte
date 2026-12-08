@@ -18,23 +18,18 @@ let { ref = $bindable(null), class: className, value, ...restProps }: WithoutChi
 		{...restProps}
 	>
 		{#snippet child({ props, yearItems, selectedYearItem })}
-			<select {...props} {value}>
+			{@const selected = value === undefined ? selectedYearItem : yearItems.find((item) => item.value === value)}
+			<select {...props} value={selected?.value ?? ""}>
+				{#if !selected}<option value="" disabled>—</option>{/if}
 				{#each yearItems as yearItem (yearItem.value)}
-					<option
-						value={yearItem.value}
-						selected={value !== undefined
-							? yearItem.value === value
-							: yearItem.value === selectedYearItem.value}
-					>
-						{yearItem.label}
-					</option>
+					<option value={yearItem.value}>{yearItem.label}</option>
 				{/each}
 			</select>
 			<span
 				class="[&>svg]:text-muted-foreground flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-sm font-medium select-none [&>svg]:size-3.5"
 				aria-hidden="true"
 			>
-				{yearItems.find((item) => item.value === value)?.label || selectedYearItem.label}
+				{selected?.label ?? "—"}
 				<ChevronDownIcon class={cn("size-4", className)} />
 			</span>
 		{/snippet}

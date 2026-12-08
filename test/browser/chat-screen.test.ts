@@ -6,6 +6,43 @@ import ChatAppShellPreview from "../../stories/chat-app-shell-preview.svelte";
 import { render } from "./render.js";
 import { reactiveProps } from "./props.svelte.js";
 
+test("opening a floating memo keeps the desktop transcript and composer in place", async () => {
+  const previous = { width: innerWidth, height: innerHeight };
+  try {
+    await page.viewport(1380, 710);
+    const view = render(ChatScreenPreview, { layout: "bubble" });
+    view.target.style.cssText = "width:100%;padding:0";
+    const history = view.getByLabelText("メッセージ履歴");
+    const footer = view.getByRole("textbox", { name: "メッセージ" }).closest("footer")!;
+    await expect.poll(() => history.scrollHeight - history.clientHeight).toBeGreaterThan(220);
+
+    history.scrollTop = 140;
+    await expect.poll(() => history.scrollTop).toBe(140);
+    const reservedSpace = () => ({
+      width: history.clientWidth,
+      height: history.clientHeight,
+      footerWidth: footer.getBoundingClientRect().width,
+    });
+    const before = reservedSpace();
+    const body = within(document.body);
+    await userEvent.click(view.getByRole("button", { name: "会話のメモ" }));
+    const note = await body.findByRole("dialog", { name: "会話のメモ" });
+    expect(reservedSpace()).toEqual(before);
+    expect(history.scrollTop).toBe(140);
+
+    history.scrollTop = 200;
+    await expect.poll(() => history.scrollTop).toBe(200);
+    await expect.poll(() => history.getAttribute("data-scrollbar-state")).toBe("visible");
+    expect(getComputedStyle(history).scrollbarColor).toContain("oklab");
+    await userEvent.click(within(note).getByRole("button", { name: "メモを最小化" }));
+    await expect.poll(() => body.queryByRole("dialog", { name: "会話のメモ" })).toBeNull();
+    expect(reservedSpace()).toEqual(before);
+    expect(history.scrollTop).toBe(200);
+  } finally {
+    await page.viewport(previous.width, previous.height);
+  }
+});
+
 for (const layout of ["timeline", "bubble"] as const) {
   test(`${layout}: history remains usable in narrow and short viewports`, async () => {
     const previous = { width: innerWidth, height: innerHeight };

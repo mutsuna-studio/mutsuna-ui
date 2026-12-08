@@ -3,23 +3,31 @@ import assert from 'node:assert/strict';
 export async function verifyChatLongAnswer(page, url) {
   const previous = page.viewportSize();
   try {
-    await page.goto(`${url}long-answer/`);
-    await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
     const article = page.getByRole('article', { name: 'Long answer assistant' });
     const history = page.getByLabel('Long answer history', { exact: true });
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 812 });
+      await page.goto(`${url}long-answer/`);
+      await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
       await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), width === 375);
       for (const name of ['Long answer code', 'Long answer comparison']) {
         const block = page.getByRole('region', { name, exact: true });
         assert.ok(await block.evaluate(el => el.scrollWidth > el.clientWidth), `${name} scrolls locally`);
-        await block.scrollIntoViewIfNeeded();
-        await block.focus();
-        await page.waitForFunction(name => document.activeElement?.getAttribute('aria-label') === name, name);
-        await block.evaluate(el => el.scrollLeft = 0);
+        await block.evaluate(async el => {
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          el.focus({ preventScroll: true });
+          el.scrollTo({ left: 0, behavior: 'instant' });
+          // Let the resized viewport and the native scroll targets settle before key input.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        assert.ok(await block.evaluate(el => document.activeElement === el), `${name} is keyboard focused at width ${width}`);
         const top = await history.evaluate(el => el.scrollTop);
-        await block.press('ArrowRight');
-        await page.waitForFunction(name => document.querySelector(`[aria-label="${name}"]`).scrollLeft > 0, name);
+        await page.keyboard.press('ArrowRight');
+        try {
+          await page.waitForFunction(el => el.scrollLeft > 0, await block.elementHandle(), { timeout: 5000 });
+        } catch (error) {
+          throw new Error(`${name} did not scroll with ArrowRight at width ${width}`, { cause: error });
+        }
         assert.ok(Math.abs(await history.evaluate(el => el.scrollTop) - top) < 1, 'Horizontal scrolling preserves the conversation position');
       }
       assert.ok(await article.evaluate(el => el.scrollWidth <= el.clientWidth), 'The response fits its column');
@@ -33,6 +41,22 @@ export async function verifyChatLongAnswer(page, url) {
     await history.focus();
     await history.press('Control+Home');
     await page.waitForFunction(() => document.querySelector('[aria-label="Long answer history"]').scrollTop === 0);
+    await page.waitForFunction(() => {
+      const history = document.querySelector('[aria-label="Long answer history"]');
+      const style = getComputedStyle(history);
+      return history.dataset.scrollbarState === 'visible' && style.scrollbarColor.includes('oklab')
+        && style.scrollbarWidth === 'thin' && style.scrollbarGutter === 'stable';
+    });
+    await page.waitForFunction(() => {
+      const style = getComputedStyle(document.querySelector('[aria-label="Long answer history"]'));
+      return style.maskImage.includes('linear-gradient') && style.getPropertyValue('--mutsuna-scroll-fade-edge') !== '0px';
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await history.evaluate(el => getComputedStyle(el).maskImage), 'none');
+    await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
+    assert.equal(await history.evaluate(el => getComputedStyle(el).maskImage), 'none');
+    assert.equal(await history.evaluate(el => getComputedStyle(el).scrollbarColor), 'auto');
+    await page.emulateMedia({ forcedColors: null });
     const latest = page.getByRole('button', { name: '最新のメッセージへ', exact: true });
     await page.waitForFunction(button => button.getAttribute('data-active') === 'true', await latest.elementHandle());
     const before = await history.evaluate(el => el.scrollTop);
@@ -42,6 +66,9 @@ export async function verifyChatLongAnswer(page, url) {
     assert.ok(Math.abs(await history.evaluate(el => el.scrollTop) - before) < 1, 'Appending to a long response preserves the reading position');
     await latest.click();
     await page.waitForFunction(() => { const el = document.querySelector('[aria-label="Long answer history"]'); return el.scrollHeight - el.clientHeight - el.scrollTop < 10; });
+    await page.waitForFunction(() => document.querySelector('[aria-label="Long answer history"]').getAnimations().some(
+      animation => animation.animationName === 'mutsuna-message-scroll-fade' && animation.effect.getComputedTiming().progress === 1
+    ));
     console.log('Astro ChatMessage: long prose, local keyboard scrolling, footer actions and reading position passed');
   } finally {
     if (previous) await page.setViewportSize(previous);

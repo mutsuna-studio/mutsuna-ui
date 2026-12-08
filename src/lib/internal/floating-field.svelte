@@ -1,14 +1,16 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { cn } from "../utils.js";
-let { label, for: controlId, raised = false, class: className, children }: {
-  label: string; for: string; raised?: boolean; class?: string; children: Snippet;
+let { label, for: controlId, raised = false, compound = false, required = false, class: className, children }: {
+  label: string; for: string; raised?: boolean; compound?: boolean; required?: boolean; class?: string; children: Snippet;
 } = $props();
 </script>
-<div class={cn("floating-input", className)} class:raised>
+<div class={cn("floating-input", className)} class:raised class:compound>
   {@render children()}
-  <fieldset aria-hidden="true"><legend><span>{label}</span></legend></fieldset>
-  <label for={controlId}>{label}</label>
+  {#if !compound}
+    <fieldset aria-hidden="true"><legend><span>{label}</span></legend></fieldset>
+  {/if}
+  <label for={controlId}>{label}{#if required}<span aria-hidden="true"> *</span>{/if}</label>
 </div>
 <style>
 
@@ -18,9 +20,9 @@ let { label, for: controlId, raised = false, class: className, children }: {
   legend { width: 0; max-width: 100%; height: 1rem; overflow: hidden; padding: 0; font-size: 0.75rem; white-space: nowrap; transition: width var(--motion-duration-label, 280ms) var(--motion-easing-emphasized, cubic-bezier(0.16, 1, 0.3, 1)); }
   legend span { padding: 0 0.25rem; visibility: hidden; }
   label { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); max-width: calc(100% - 1.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted-foreground); font-size: 0.875rem; line-height: 1rem; cursor: text; transition: top var(--motion-duration-layout, 180ms) var(--motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), font-size var(--motion-duration-layout, 180ms) var(--motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--motion-duration-control, 150ms) ease; }
-  .floating-input:has(:global(input:focus)) label,
-  .floating-input:has(:global(input:not(:placeholder-shown))) label,
-  .floating-input:has(:global(input:autofill)) label,
+  .floating-input:not(.compound):has(:global(input:focus)) label,
+  .floating-input:not(.compound):has(:global(input:not(:placeholder-shown))) label,
+  .floating-input:not(.compound):has(:global(input:autofill)) label,
   .raised label { top: 0; font-size: 0.75rem; }
   .floating-input:has(:global(input:focus)) legend,
   .floating-input:has(:global(input:not(:placeholder-shown))) legend,
@@ -31,7 +33,24 @@ let { label, for: controlId, raised = false, class: className, children }: {
   .floating-input:has(:global([aria-invalid="true"])) { --floating-outline: var(--color-destructive); }
   .floating-input:has(:global(:focus)) label { color: var(--color-ring); }
   .floating-input:has(:global([aria-invalid="true"])) label { color: var(--color-destructive); }
-  .floating-input:has(:global(:disabled)) label { opacity: 0.5; cursor: not-allowed; }
-  .floating-input:not(.raised) :global(input:not(:focus)::placeholder) { color: transparent; }
+  .floating-input:not(.compound):has(:global(:disabled)) label { opacity: 0.5; cursor: not-allowed; }
+  .floating-input:not(.raised):not(.compound) :global(input:not(:focus)::placeholder) { color: transparent; }
+  .compound label {
+    left: auto;
+    inset-inline-start: calc(var(--floating-label-offset, 0px) + 0.5rem);
+    max-width: calc(100% - var(--floating-label-offset, 0px) - 1rem);
+    z-index: 11;
+    padding-inline: 0.25rem;
+  }
+  .compound.raised label,
+  .compound:focus-within label,
+  .compound:has(:global([data-slot="phone-input-control"]:not(:placeholder-shown))) label {
+    inset-inline-start: 0.5rem;
+    top: 0;
+    max-width: calc(100% - 1rem);
+    font-size: 0.75rem;
+    background: var(--floating-label-background, var(--color-background));
+  }
+  .compound:not(.raised):not(:focus-within) :global([data-slot="phone-input-control"]::placeholder) { color: transparent; }
   @media (prefers-reduced-motion: reduce) { label, legend { transition: none; } }
 </style>

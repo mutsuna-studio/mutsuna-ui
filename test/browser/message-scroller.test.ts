@@ -4,11 +4,32 @@ import { userEvent as nativeUserEvent } from "vitest/browser";
 import Fixture from "../../stories/message-scroller-preview.svelte";
 import { render } from "./render.js";
 
+test("the viewport uses the shared themed scrollbar while scrolling and hides it after inactivity", async () => {
+  const view = render(Fixture, { autoScroll: false, defaultScrollPosition: "start" });
+  const viewport = view.getByLabelText("スクロール検証の履歴");
+  await expect.poll(() => viewport.scrollHeight - viewport.clientHeight).toBeGreaterThan(0);
+  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state")).toBe(false);
+  const style = () => getComputedStyle(viewport);
+  const idleColor = style().scrollbarColor;
+  expect(idleColor).not.toBe("auto");
+  expect(style().scrollbarWidth).toBe("thin");
+  expect(style().scrollbarGutter).toBe("stable");
+  await nativeUserEvent.click(viewport);
+  await nativeUserEvent.keyboard("{ArrowDown}");
+  await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
+  await expect.poll(() => style().scrollbarColor).toContain("oklab");
+  expect(viewport.getAttribute("data-scrollbar-state")).toBe("visible");
+  expect(style().scrollbarColor).not.toBe(idleColor);
+  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state")).toBe(false);
+  expect(style().scrollbarColor).toBe(idleColor);
+});
+
 test("scroller follows at the live edge, pauses for reading, jumps back and preserves prepended history", async () => {
   const view = render(Fixture, {});
   const viewport = view.getByLabelText("スクロール検証の履歴");
   const atEnd = () => viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
   await expect.poll(atEnd).toBeLessThan(10);
+  await expect.poll(() => getComputedStyle(viewport).getPropertyValue("--mutsuna-scroll-fade-edge")).toBe("0px");
   await userEvent.click(view.getByRole("button", { name: "メッセージを追加" }));
   await expect.poll(atEnd).toBeLessThan(10);
   await userEvent.click(view.getByRole("button", { name: "末尾の本文を伸ばす" }));
@@ -16,6 +37,8 @@ test("scroller follows at the live edge, pauses for reading, jumps back and pres
   await nativeUserEvent.click(viewport);
   await nativeUserEvent.keyboard("{Control>}{Home}{/Control}");
   await expect.poll(() => viewport.scrollTop).toBe(0);
+  expect(getComputedStyle(viewport).maskImage).toContain("linear-gradient");
+  await expect.poll(() => getComputedStyle(viewport).getPropertyValue("--mutsuna-scroll-fade-edge")).not.toBe("0px");
   await expect.poll(() => view.getByRole("button", { name: "最新のメッセージへ" }).getAttribute("data-active")).toBe("true");
   const before = viewport.scrollTop;
   await userEvent.click(view.getByRole("button", { name: "メッセージを追加" }));

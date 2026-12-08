@@ -29,7 +29,7 @@ const { Story } = defineMeta({ title: "Components/Layout/Message Scroller", comp
  parameters: { docs: { description: { component: "履歴の公開APIはProvider・Root・Viewport・Content・Item・TopBarを組み合わせます。最初の表はProviderの設定です。各部品のpropsはタブを切り替えて確認できます。実装例は利用ガイドの『スクロール』を参照してください。" } } },
  tags: ["autodocs"] });
 </script>
-<Story name="History And Following" parameters={{ docs: { source: { code: historySource, language: "svelte" } } }}>{#snippet template(args)}<MessageScrollerPreview autoScroll={args.autoScroll} defaultScrollPosition={args.defaultScrollPosition} />{/snippet}</Story>
+<Story name="History And Following" parameters={{ docs: { description: { story: "履歴をさかのぼると、下端のフェードが続きのあることを示します。末尾まで戻るとフェードは消えます。" }, source: { code: historySource, language: "svelte" } } }}>{#snippet template(args)}<MessageScrollerPreview autoScroll={args.autoScroll} defaultScrollPosition={args.defaultScrollPosition} />{/snippet}</Story>
 
 <Story name="Outline Navigation" asChild>
   <div class="grid gap-10">

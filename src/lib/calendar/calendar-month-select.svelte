@@ -18,23 +18,18 @@ let { ref = $bindable(null), class: className, value, onchange, ...restProps }: 
 		{...restProps}
 	>
 		{#snippet child({ props, monthItems, selectedMonthItem })}
-			<select {...props} {value} {onchange}>
+			{@const selected = value === undefined ? selectedMonthItem : monthItems.find((item) => item.value === value)}
+			<select {...props} value={selected?.value ?? ""} {...(onchange ? { onchange } : {})}>
+				{#if !selected}<option value="" disabled>—</option>{/if}
 				{#each monthItems as monthItem (monthItem.value)}
-					<option
-						value={monthItem.value}
-						selected={value !== undefined
-							? monthItem.value === value
-							: monthItem.value === selectedMonthItem.value}
-					>
-						{monthItem.label}
-					</option>
+					<option value={monthItem.value}>{monthItem.label}</option>
 				{/each}
 			</select>
 			<span
 				class="[&>svg]:text-muted-foreground flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-sm font-medium select-none [&>svg]:size-3.5"
 				aria-hidden="true"
 			>
-				{monthItems.find((item) => item.value === value)?.label || selectedMonthItem.label}
+				{selected?.label ?? "—"}
 				<ChevronDownIcon class={cn("size-4", className)} />
 			</span>
 		{/snippet}

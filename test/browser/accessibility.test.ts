@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { userEvent } from "storybook/test";
 import { parseDate } from "@internationalized/date";
+import { tick } from "svelte";
 import { Calendar } from "@mutsuna/ui/calendar";
 import { BusinessHoursFields } from "@mutsuna/ui/business-hours-fields";
 import { MarkdownEditor } from "@mutsuna/ui/markdown";
@@ -34,7 +35,7 @@ test("Calendar retains a keyboard-accessible grid and readable Sunday coloring",
 
 test("input group and select focus surfaces retain borders and avoid an outer ring", async () => {
   const view = render(Fixture, {});
-  for (const [role, name] of [["textbox", "入力グループ"], ["button", "通常の選択"], ["combobox", "検索付き選択"]] as const) {
+  for (const [role, name] of [["textbox", "入力グループ"], ["combobox", "通常の選択"], ["combobox", "検索付き選択"]] as const) {
     const element = view.getByRole(role, { name });
     element.focus();
     await userEvent.keyboard("{Shift}");
@@ -42,5 +43,24 @@ test("input group and select focus surfaces retain borders and avoid an outer ri
     const style = getComputedStyle(surface);
     for (const side of ["Top", "Right", "Bottom", "Left"] as const) expect(style[`border${side}Width`]).toBe("1px");
     expect(style.boxShadow).toBe("none");
+  }
+});
+
+test("select accepts activation without a pointer press, but an ancestor fieldset disables both trigger types", async () => {
+  const view = render(Fixture, {});
+  const enabled = view.getByRole("combobox", { name: "通常の選択" });
+  enabled.click();
+  await expect.poll(() => enabled.getAttribute("aria-expanded")).toBe("true");
+  enabled.focus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => enabled.getAttribute("aria-expanded")).toBe("false");
+
+  for (const trigger of [view.getByRole("combobox", { name: "選択不可" }), view.getByRole("button", { name: "操作不可" })]) {
+    expect(trigger.matches(":disabled")).toBe(true);
+    for (const [event, pointerType] of [["pointerdown", "mouse"], ["pointerup", "touch"]]) {
+      trigger.dispatchEvent(new PointerEvent(event, { bubbles: true, pointerType, button: 0 }));
+      await tick();
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    }
   }
 });

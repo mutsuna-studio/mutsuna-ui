@@ -10,6 +10,10 @@ const { Story } = defineMeta({
 });
 </script>
 
+<script lang="ts">
+let files = $state<FileList | null>(null);
+</script>
+
 <Story name="States" parameters={{ controls: { disable: true }, options: { showPanel: false } }} asChild>
 	<section class="grid max-w-3xl gap-4" aria-labelledby="input-states-heading">
 		<div class="space-y-1">
@@ -26,6 +30,10 @@ const { Story } = defineMeta({
 				<p id="states-invalid-input-error" class="text-destructive text-xs">3文字以上で入力してください。</p>
 			</div>
 			<Input label="長い値" value="複数拠点で共通利用する非常に長いプロジェクト表示名のサンプル" />
+			<div class="grid gap-2">
+				<label for="states-file-input" class="text-sm font-medium">添付ファイル</label>
+				<Input id="states-file-input" type="file" bind:files />
+			</div>
 		</div>
 	</section>
 </Story>

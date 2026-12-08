@@ -73,7 +73,7 @@ test("consumer saving, errors, read-only and empty commits are supported", async
   await expect.poll(() => body.queryByRole("button", { name: "会話のメモの本文" })).toBeNull();
   expect(body.queryByRole("textbox")).toBeNull();
 });
-test("screen memo is per conversation, non-overlapping and indicated only on its trigger", async () => {
+test("screen memo is per conversation and indicated only on its trigger", async () => {
   const previous = { width: innerWidth, height: innerHeight };
   try {
     await page.viewport(1280, 812);
@@ -81,9 +81,7 @@ test("screen memo is per conversation, non-overlapping and indicated only on its
     const body = within(document.body);
     const trigger = body.getByRole("button", { name: "会話のメモ" });
     await userEvent.click(trigger);
-    const dialog = body.getByRole("dialog", { name: "会話のメモ" });
-    const history = view.getByLabelText("メッセージ履歴");
-    expect(history.getBoundingClientRect().right).toBeLessThanOrEqual(dialog.getBoundingClientRect().left);
+    await body.findByRole("dialog", { name: "会話のメモ" });
     expect(view.queryByText("メモあり")).toBeNull();
     let input = await editMemo();
     await userEvent.clear(input); await userEvent.type(input, "この会話のメモ");

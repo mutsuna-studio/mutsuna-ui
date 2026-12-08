@@ -22,7 +22,8 @@ const { Story } = defineMeta({ title: "Components/Inputs/Cycle Select", componen
 <Story name="Interaction Test" tags={["!dev", "!autodocs"]} asChild play={async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const next = canvas.getByRole("button", { name: /次の候補/ });
-  const controls = canvas.getAllByRole("button");
+  const choices = canvas.getByRole("combobox", { name: "表示形式: 候補一覧" });
+  const controls = [next, choices];
   await expect(Math.abs(controls[0].getBoundingClientRect().right - controls[1].getBoundingClientRect().left - 1)).toBeLessThan(0.1);
   for (const control of controls) {
     control.focus();
@@ -40,7 +41,7 @@ const { Story } = defineMeta({ title: "Components/Inputs/Cycle Select", componen
   await expect(next).toHaveTextContent("詳細");
   await userEvent.keyboard(" ");
   await expect(next).toHaveTextContent("コンパクト");
-  await userEvent.click(canvas.getByRole("button", { name: "表示形式: 候補一覧" }));
+  await userEvent.click(choices);
   const body = within(canvasElement.ownerDocument.body);
   const list = await body.findByRole("listbox");
   await waitFor(() => {
@@ -68,13 +69,13 @@ const { Story } = defineMeta({ title: "Components/Inputs/Cycle Select", componen
   await userEvent.click(advance);
   await expect(advance).toHaveTextContent("コンパクト");
   for (const name of ["無効", "候補なし", "全候補無効"]) {
-    for (const button of within(canvas.getByRole("group", { name })).getAllByRole("button")) {
-      await expect(button).toBeDisabled();
-    }
+    const group = within(canvas.getByRole("group", { name }));
+    await expect(group.getByRole("button", { name: /次の候補/ })).toBeDisabled();
+    await expect(group.getByRole("combobox", { name: /候補一覧/ })).toBeDisabled();
   }
   const single = within(canvas.getByRole("group", { name: "候補が一つ" }));
   await expect(single.getByRole("button", { name: /次の候補/ })).toBeDisabled();
-  await expect(single.getByRole("button", { name: /候補一覧/ })).toBeEnabled();
+  await expect(single.getByRole("combobox", { name: /候補一覧/ })).toBeEnabled();
 }}>
   {@render states()}
 </Story>

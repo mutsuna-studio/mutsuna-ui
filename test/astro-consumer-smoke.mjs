@@ -4,6 +4,7 @@ import { verifyEventCalendar } from "./event-calendar-browser.mjs";
 import { verifySortableList, verifySortableItemInputs, verifySortableTouch } from "./sortable-list-browser.mjs";
 import { verifyMotion } from "./motion-browser.mjs";
 import { verifySelectPosition } from "./select-position-browser.mjs";
+import { verifyShadcnUpdates } from "./shadcn-updates-browser.mjs";
 import { verifyChatLongAnswer } from "./chat-long-answer-browser.mjs";
 import { verifyDrawerDrag } from "./drawer-drag-browser.mjs";
 import { verifyImageGallery } from "./image-gallery-browser.mjs";
@@ -103,7 +104,10 @@ import ImportProbe from "../components/ImportProbe.svelte";
           },
         } });
       });
-      if (mode === "svelte") await verifySelectPosition(page, url);
+      if (mode === "svelte") {
+        await verifySelectPosition(page, url);
+        await verifyShadcnUpdates(page, url);
+      }
       await page.goto(url);
       const style = (selector, property) => page.locator(selector).evaluate((element, property) => getComputedStyle(element).getPropertyValue(property), property);
       if (mode === "tokens") {
@@ -116,6 +120,191 @@ import ImportProbe from "../components/ImportProbe.svelte";
         assert.equal(requests.some((url) => /\.(?:js|woff2?)(?:\?|$)/.test(url)), false, "Token-only page must not load JS or fonts");
       } else {
         await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+        const nativeScroll = page.locator("#native-scroll");
+        const scrollbar = () => nativeScroll.evaluate(element => {
+          const style = getComputedStyle(element);
+          const documentStyle = getComputedStyle(document.documentElement);
+          return { overflowing: element.scrollHeight > element.clientHeight,
+            color: style.scrollbarColor, width: style.scrollbarWidth, gutter: style.scrollbarGutter,
+            documentColor: documentStyle.scrollbarColor, documentWidth: documentStyle.scrollbarWidth };
+        });
+        const defaultBar = await scrollbar();
+        assert.equal(defaultBar.overflowing, true);
+        assert.match(defaultBar.color, /oklab/);
+        assert.equal(defaultBar.color, defaultBar.documentColor);
+        assert.equal(defaultBar.width, "thin");
+        assert.equal(defaultBar.documentWidth, "thin");
+        assert.equal(defaultBar.gutter, "auto");
+        await page.emulateMedia({ contrast: "more" });
+        assert.equal((await scrollbar()).color, "auto");
+        assert.equal((await scrollbar()).width, "auto");
+        await page.emulateMedia({ contrast: null, forcedColors: "active" });
+        assert.equal((await scrollbar()).color, "auto");
+        assert.equal((await scrollbar()).width, "auto");
+        await page.emulateMedia({ forcedColors: null });
+        const primarySurface = page.locator("#primary-selection");
+        const selectionColors = () => primarySurface.evaluate(surface => {
+          const ordinary = document.querySelector("h1");
+          const normal = getComputedStyle(surface);
+          const primaryHighlight = getComputedStyle(surface.querySelector("strong"), "::selection");
+          const ordinaryHighlight = getComputedStyle(ordinary, "::selection");
+          return {
+            primary: [primaryHighlight.backgroundColor, primaryHighlight.color],
+            ordinary: [ordinaryHighlight.backgroundColor, ordinaryHighlight.color],
+            expected: [normal.backgroundColor, normal.color],
+          };
+        });
+        for (const dark of [false, true]) {
+          await page.evaluate(dark => document.documentElement.classList.toggle("dark", dark), dark);
+          const colors = await selectionColors();
+          assert.deepEqual(colors.primary, [...colors.expected].reverse());
+          assert.deepEqual(colors.ordinary, colors.expected);
+        }
+        await page.evaluate(() => document.documentElement.classList.remove("dark"));
+        const addressProbe = page.getByRole("form", { name: "Address probe", exact: true });
+        const addressCountry = addressProbe.getByRole("combobox", { name: "国・地域", exact: true });
+        const postalCode = addressProbe.getByRole("textbox", { name: "郵便番号", exact: true });
+        const prefecture = addressProbe.getByRole("combobox", { name: "都道府県", exact: true });
+        const street = addressProbe.getByRole("textbox", { name: "町域・番地", exact: true });
+        const building = addressProbe.getByRole("textbox", { name: /建物名・部屋番号/ });
+        assert.equal(await addressProbe.getByRole("search").count(), 0);
+        assert.equal(await addressProbe.getByRole("button", { name: "手動で入力する", exact: true }).count(), 0);
+        const addressViewport = page.viewportSize();
+        await page.setViewportSize({ width: 320, height: 720 });
+        const streetLayout = await street.evaluate((input) => {
+          const inputRect = input.getBoundingClientRect();
+          const labelRect = input.labels[0].getBoundingClientRect();
+          const rowWidth = input.closest("[data-address-field]").getBoundingClientRect().width;
+          return { contained: inputRect.top <= labelRect.top && inputRect.bottom >= labelRect.bottom, width: inputRect.width, rowWidth };
+        });
+        assert.ok(streetLayout.contained && streetLayout.width >= streetLayout.rowWidth - 1,
+          "empty floating labels remain inside full-width address inputs in narrow forms");
+        assert.equal(await street.getAttribute("placeholder"), "例：千代田 1-1");
+        assert.ok((await prefecture.boundingBox()).y > (await postalCode.boundingBox()).y,
+          "short address fields fall back to separate lines in narrow containers");
+        await page.setViewportSize(addressViewport);
+        const widePostal = await postalCode.boundingBox();
+        const widePrefecture = await prefecture.boundingBox();
+        const wideStreet = await street.boundingBox();
+        assert.ok(Math.abs(widePostal.y - widePrefecture.y) < 1 && widePostal.x < widePrefecture.x
+          && wideStreet.width > widePostal.width,
+          "only adjacent short fields share a line while the street retains the full input width");
+        await addressProbe.locator('input[role="combobox"]').filter({ visible: true }).first().waitFor();
+        assert.equal(await addressCountry.getAttribute("placeholder"), "日本");
+        const nativeCountry = addressProbe.locator('select[name="address[country]"]');
+        assert.equal(await nativeCountry.getAttribute("autocomplete"), "country");
+        await postalCode.fill("１００－０００１");
+        await page.waitForFunction(element => element.value === "千代田" && element === document.activeElement,
+          await street.elementHandle());
+        assert.equal(await addressProbe.locator(".postal-feedback").count(), 0);
+        assert.equal(await street.evaluate(input => getComputedStyle(input).outlineStyle), "solid",
+          "the field that receives focus after postal completion is visibly outlined");
+        assert.equal(await addressProbe.getByRole("status").textContent(), "郵便番号から住所を補完しました。");
+        await postalCode.fill("");
+        await postalCode.fill("1000001");
+        await building.focus();
+        await page.waitForFunction(() => document.querySelector('[aria-label="Address probe"] [data-address-input="locality"]')?.value === "千代田区");
+        assert.equal(await building.evaluate(element => element === document.activeElement), true);
+        await addressCountry.fill("Hong Kong");
+        await page.getByRole("option", { name: /^香港/ }).waitFor();
+        await addressCountry.press("ArrowDown");
+        await addressCountry.press("Enter");
+        await page.getByRole("listbox").waitFor({ state: "hidden" });
+        assert.equal(await addressCountry.getAttribute("aria-expanded"), "false");
+        await addressCountry.click();
+        await page.getByRole("listbox").waitFor();
+        await addressProbe.getByRole("group", { name: "住所", exact: true }).locator("legend").click();
+        await page.getByRole("listbox").waitFor({ state: "hidden" });
+        assert.equal(await addressCountry.getAttribute("aria-expanded"), "false");
+        assert.deepEqual(await addressProbe.evaluate(form => new FormData(form).getAll("address[country]")), ["HK"]);
+        assert.equal(await postalCode.count(), 0);
+        assert.equal(await addressProbe.evaluate(form => new FormData(form).has("address[postalCode]")), false);
+        await nativeCountry.evaluate(select => {
+          select.value = "JP";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        await postalCode.waitFor();
+        assert.equal(await addressCountry.getAttribute("placeholder"), "日本");
+        const hiddenCountryAddress = page.getByRole("form", { name: "Hidden country address probe", exact: true });
+        assert.equal(await hiddenCountryAddress.locator('[data-address-field="country"]').count(), 0);
+        assert.equal(await hiddenCountryAddress.evaluate(form => new FormData(form).get("address[country]")), "JP");
+        console.log("Astro AddressInput: country-specific fields, hydrated postal lookup, focus and form data passed");
+        const phoneProbe = page.getByRole('form', { name: 'Phone probe', exact: true });
+        const phone = phoneProbe.getByRole('textbox', { name: 'Phone number', exact: true });
+        await phone.fill('０９０ー１２３４ー５６７８');
+        await phoneProbe.getByRole('button', { name: 'Check phone' }).click();
+        assert.equal(await phone.inputValue(), '090-1234-5678');
+        assert.equal(await phoneProbe.getByLabel('Normalized phone').textContent(), '+819012345678');
+        const phoneCountry = phoneProbe.getByRole('button', { name: /Country or territory/ });
+        await phoneCountry.click();
+        const phoneCountrySearch = page.getByRole('combobox', { name: 'Search country or calling code' });
+        await phoneCountrySearch.fill('United Kingdom +44');
+        await page.getByRole('option', { name: /United Kingdom/ }).click();
+        await phoneCountry.filter({ has: page.locator('img[src^="data:image/svg+xml,"]') }).waitFor();
+        await phone.fill('02079460958');
+        await phoneProbe.getByRole('button', { name: 'Check phone' }).click();
+        assert.equal(await phoneProbe.getByLabel('Normalized phone').textContent(), '+442079460958');
+        await phone.evaluate(el => {
+          el.value = '+819012345678';
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: el.value }));
+        });
+        assert.equal(await phone.inputValue(), '090-1234-5678');
+        assert.equal(await phoneCountry.getAttribute('aria-label'), 'Country or territory Japan +81');
+        const raisedPhoneLabel = phoneProbe.locator("label");
+        assert.ok(await raisedPhoneLabel.evaluate(label => {
+          const bounds = label.getBoundingClientRect();
+          const outer = label.parentElement.getBoundingClientRect();
+          return Math.abs(bounds.left - outer.left + parseFloat(getComputedStyle(label).paddingLeft) - 12) < 1;
+        }), "the raised label starts at the outer group edge, not after the country selector");
+        assert.deepEqual(await phoneProbe.evaluate(el => new FormData(el).getAll('phone')), ['+819012345678']);
+
+        const fixedPhoneProbe = page.getByRole('form', { name: 'Fixed phone probe', exact: true });
+        const fixedPhone = fixedPhoneProbe.getByRole('textbox', { name: 'Fixed phone number', exact: true });
+        const fixedPhoneLabel = fixedPhoneProbe.locator('label');
+        assert.equal(await fixedPhoneProbe.getByRole('combobox').count(), 0);
+        assert.equal(await fixedPhoneProbe.locator('[data-slot="button-group-text"]').count(), 0);
+        assert.equal(await fixedPhone.evaluate(el => el.getBoundingClientRect().left === el.parentElement.getBoundingClientRect().left), true);
+        assert.equal(await fixedPhoneProbe.locator('input[name="fixedRegion"]').inputValue(), 'JP');
+        assert.ok(await fixedPhoneLabel.evaluate(el => parseFloat(getComputedStyle(el).top) > 0));
+        await fixedPhoneLabel.click();
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('[aria-label="Fixed phone probe"] label')).top === '0px');
+        await fixedPhone.fill('+44 20 7946 0958');
+        await fixedPhoneProbe.getByRole('button').click();
+        assert.equal(await fixedPhone.getAttribute('aria-invalid'), 'true');
+        await fixedPhone.fill('09012345678');
+        await fixedPhoneProbe.getByRole('button').click();
+        assert.equal(await fixedPhone.getAttribute('aria-invalid'), 'false');
+        assert.equal(await fixedPhoneLabel.evaluate(el => getComputedStyle(el).top), '0px');
+        const longFixedCode = page.getByRole('group', { name: 'Three-digit calling code', exact: true });
+        const longPrefix = longFixedCode.locator('[data-slot="button-group-text"]');
+        assert.equal((await longPrefix.textContent()).trim(), '+850');
+        assert.equal((await longPrefix.boundingBox()).width, 68);
+        assert.equal(await longPrefix.evaluate(el => {
+          const right = el.getBoundingClientRect().right;
+          return Array.from(el.children).every(child => child.getBoundingClientRect().right <= right);
+        }), true);
+        const inactivePhoneForm = page.getByRole('form', { name: 'Inactive phone controls', exact: true });
+        const disabledPhone = inactivePhoneForm.getByRole('textbox', { name: 'Disabled phone number', exact: true });
+        const readonlyPhone = inactivePhoneForm.getByRole('textbox', { name: 'Read-only phone number', exact: true });
+        const beforeInactive = inactivePhoneForm.getByRole('button', { name: 'Before inactive controls' });
+        const afterInactive = inactivePhoneForm.getByRole('button', { name: 'After inactive controls' });
+        assert.equal(await disabledPhone.isDisabled(), true);
+        assert.equal(await readonlyPhone.getAttribute('readonly'), '');
+        assert.equal(await readonlyPhone.evaluate(el => el.parentElement.querySelector('[data-slot="button-group-text"]')), null);
+        assert.equal(await inactivePhoneForm.locator('[data-slot="select-trigger"]').count(), 0);
+        await beforeInactive.focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await readonlyPhone.evaluate(el => el === document.activeElement), true);
+        await readonlyPhone.press('Control+a');
+        assert.equal(await readonlyPhone.evaluate(el => el.selectionEnd - el.selectionStart), 10);
+        await readonlyPhone.press('Delete');
+        await page.keyboard.press('Tab');
+        assert.equal(await afterInactive.evaluate(el => el === document.activeElement), true);
+        assert.equal(await readonlyPhone.inputValue(), '0312345678');
+        assert.deepEqual(await inactivePhoneForm.evaluate(form => Object.fromEntries(new FormData(form))), {
+          readonlyPhone: '0312345678', readonlyRegion: 'JP'
+        });
+        console.log("Astro PhoneInput: SSR hydration, country search, formatting, disabled and read-only form behavior passed");
         await verifyAdminShell(page, url);
         await verifyDrawerDrag(page, url);
         await verifyChatLongAnswer(page, url);

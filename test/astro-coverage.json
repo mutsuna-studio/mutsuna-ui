@@ -22,6 +22,8 @@
     "./empty",
     "./field",
     "./input",
+    "./phone-input",
+    "./address-input",
     "./label",
     "./loading",
     "./rolling-text",
