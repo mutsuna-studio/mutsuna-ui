@@ -27,7 +27,9 @@ test("the viewport uses the shared themed scrollbar while scrolling and hides it
   await expect.poll(() => scrollbarColor(viewport)).toBe(primary);
   expect(viewport.getAttribute("data-scrollbar-state")).toBe("visible");
   expect(scrollbarColor(viewport)).not.toBe(idleColor);
-  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state")).toBe(false);
+  // Each scroll event resets the idle timer, so allow for the rest of the
+  // native keyboard scroll as well as the 700ms idle delay and 220ms fade.
+  await expect.poll(() => viewport.hasAttribute("data-scrollbar-state"), { timeout: 2500 }).toBe(false);
   expect(scrollbarColor(viewport)).toBe(idleColor);
 });
 
