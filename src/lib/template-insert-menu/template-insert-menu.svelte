@@ -49,6 +49,7 @@ const candidates = $derived([
     })),
 ]);
 let selectedId = $state("");
+const labelId = $props.id();
 
 function applySelected(value: string): void {
   selectedId = value;
@@ -69,8 +70,8 @@ function applySelected(value: string): void {
 
 {#if candidates.length > 0}
   <SelectRoot type="single" bind:value={selectedId} onValueChange={applySelected}>
-    <SelectTrigger class="min-w-48">
-      <span class="truncate">{selectedId === "" ? label : candidates.find((template) => template.id === selectedId)?.name}</span>
+    <SelectTrigger class="min-w-48" aria-labelledby={labelId}>
+      <span id={labelId} class="truncate">{selectedId === "" ? label : candidates.find((template) => template.id === selectedId)?.name ?? label}</span>
     </SelectTrigger>
     <SelectContent>
       {#each candidates as template (template.id)}

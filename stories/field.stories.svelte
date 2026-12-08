@@ -32,9 +32,9 @@ const { Story } = defineMeta({
 		</Field>
 		<FieldLabel>
 			<Field orientation="horizontal">
-				<Checkbox />
+				<Checkbox aria-labelledby="field-notification-label" />
 				<FieldContent>
-					<span>予約の変更をメールで通知する</span>
+					<span id="field-notification-label">予約の変更をメールで通知する</span>
 					<FieldDescription>予約日時が変わったときに受け取ります。</FieldDescription>
 				</FieldContent>
 			</Field>

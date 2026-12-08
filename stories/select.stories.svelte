@@ -149,7 +149,7 @@ const selectedSearchableResource = $derived(resourceSuggestions.find((suggestion
 		</Select>
 
 		<Select type="single" bind:value={billingMode}>
-			<SelectTrigger class="w-full">
+			<SelectTrigger class="w-full" aria-label={`決済の管理方法 ${billingLabels[billingMode] ?? ""}`}>
 				<span>{billingLabels[billingMode]}</span>
 			</SelectTrigger>
 			<SelectContent>

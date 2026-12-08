@@ -17,6 +17,7 @@ interface Props {
 let { name, value = $bindable(""), options, placeholder = "選択", onValueChange }: Props = $props();
 
 const emptySelectValue = "__duration_select_empty__";
+const selectedLabelId = $props.id();
 let selectedValue = $state(toSelectValue(value));
 const selectedLabel = $derived(options.find((option) => option.value === value)?.label ?? (value === "" ? placeholder : `${value}分`));
 
@@ -43,8 +44,8 @@ function handleValueChange(nextSelectedValue: string): void {
 </script>
 
 <SelectRoot type="single" bind:value={selectedValue} onValueChange={handleValueChange}>
-  <SelectTrigger class="w-full">
-    <span class="truncate">{selectedLabel}</span>
+  <SelectTrigger class="w-full" aria-labelledby={selectedLabelId}>
+    <span id={selectedLabelId} class="truncate">{selectedLabel}</span>
   </SelectTrigger>
   <SelectContent>
     {#each options as option (option.value)}
