@@ -54,9 +54,9 @@ test("ScrollbarArea keeps its keyboard focus and configurable gutter contract", 
   expect(getComputedStyle(auto.target.firstElementChild!).scrollbarGutter).toBe("auto");
   await userEvent.tab();
   expect(document.activeElement).toBe(element);
-  const initial = getComputedStyle(element, "::-webkit-scrollbar-thumb").backgroundColor;
+  const initial = getComputedStyle(element).scrollbarColor;
   await browserUserEvent.keyboard("{ArrowDown}");
   await expect.poll(() => element.scrollTop).toBeGreaterThan(0);
   await expect.poll(() => element.dataset.scrollbarState).toBe("visible");
-  expect(getComputedStyle(element, "::-webkit-scrollbar-thumb").backgroundColor).not.toBe(initial);
+  expect(getComputedStyle(element).scrollbarColor).not.toBe(initial);
 });

@@ -3,6 +3,8 @@ import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { today, getLocalTimeZone } from "@internationalized/date";
 import { defineMeta } from "@storybook/addon-svelte-csf";
 import Calendar from "@mutsuna/ui/calendar/calendar.svelte";
+import { MonthSelect, YearSelect } from "@mutsuna/ui/calendar";
+import { Calendar as CalendarPrimitive } from "bits-ui";
 
 const { Story } = defineMeta({
   title: "Components/Data Display/Calendar",
@@ -94,6 +96,15 @@ let selectedDate = $state<DateValue | undefined>(parseDate("2026-08-02"));
     isDateDisabled={(date) => date.day < 10}
     captionLayout="dropdown-months"
   />
+</Story>
+
+<Story name="Restricted Month And Year Options" asChild>
+  <CalendarPrimitive.Root type="single" locale="ja-JP" placeholder={parseDate("2026-08-02")}>
+    <div class="flex items-center gap-2 [--cell-size:2rem]">
+      <YearSelect aria-label="年" years={[2027, 2028]} />
+      <MonthSelect aria-label="月" months={[1, 2, 3]} />
+    </div>
+  </CalendarPrimitive.Root>
 </Story>
 
 {#snippet catalogExample1()}

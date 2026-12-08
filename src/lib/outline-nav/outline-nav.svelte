@@ -90,8 +90,14 @@ function navigate(id: string) {
 .outline-mark:hover { background: transparent; }
 .outline-mark:focus-visible, .outline-entry:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .outline-mark:disabled { opacity: .4; cursor: default; }
-.outline-panel-list:hover { scrollbar-color: color-mix(in oklch, var(--primary) 72%, transparent) transparent; }
-.outline-panel-list:hover::-webkit-scrollbar-thumb { background-color: color-mix(in oklch, var(--primary) 72%, transparent); animation: none; }
+@media (forced-colors: none) and (not (prefers-contrast: more)) {
+  @supports (scrollbar-color: auto) {
+    .outline-panel-list:hover { scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track); }
+  }
+  @supports not (scrollbar-color: auto) {
+    .outline-panel-list:hover::-webkit-scrollbar-thumb { background-color: var(--mutsuna-scrollbar-thumb); animation: none; }
+  }
+}
 .outline-entry { display: flex; align-items: baseline; width: 100%; gap: 12px; padding: 10px 12px; border-radius: 8px; text-align: start; cursor: pointer; color: var(--muted-foreground); }
 .outline-entry:hover, .outline-entry.previewed, .outline-entry[aria-current] { color: var(--foreground); }
 .outline-entry[data-level="1"] { font-weight: 500; }

@@ -116,6 +116,12 @@ export const guides = [
     aliases: ["デザインガイドの出典", "デザイン資料の監査", "design sources", "design source audit"],
   },
   {
+    id: "address-input", file: "docs/components/inputs.md", sections: ["Address Input"],
+    description: "国別の住所入力、国・地域の固定、郵便番号からの補完と住所検索。",
+    aliases: ["住所入力", "住所フォーム", "郵便番号", "国際住所", "address form", "address autocomplete"],
+    modules: ["address-input"],
+  },
+  {
     id: "button-loading", file: "docs/components/button-and-loading.md",
     sections: ["Buttonのアイコンとローディング", "consumerでの自動検出"],
     description: "保存・送信中のボタンとアイコンの正しい組み方。",

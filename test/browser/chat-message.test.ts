@@ -73,6 +73,40 @@ for (const dir of ["ltr", "rtl"]) {
   }
 }
 
+for (const dark of [false, true]) {
+  test(`primary bubble selection reverses colors in ${dark ? "dark" : "light"} mode`, () => {
+    document.documentElement.classList.toggle("dark", dark);
+    const view = render(LayoutFixture, { side: "outgoing", text: "選択できるメッセージ" });
+    const article = view.getByRole("article");
+    const surface = article.querySelector<HTMLElement>('[data-slot="bubble-content"]')!;
+    const body = article.querySelector<HTMLElement>('[data-slot="chat-message-content"]')!;
+    const strong = document.createElement("strong");
+    strong.textContent = "選択部分";
+    body.append(strong);
+    const selection = document.getSelection()!;
+    const range = document.createRange();
+    range.selectNodeContents(strong);
+
+    try {
+      selection.removeAllRanges();
+      selection.addRange(range);
+      expect(selection.toString()).toBe("選択部分");
+      const normal = getComputedStyle(surface);
+      for (const element of [surface, body, strong]) {
+        const highlight = getComputedStyle(element, "::selection");
+        expect(highlight.backgroundColor).toBe(normal.color);
+        expect(highlight.color).toBe(normal.backgroundColor);
+      }
+
+      const neutral = render(LayoutFixture, { side: "incoming" });
+      const incoming = neutral.getByRole("article").querySelector('[data-slot="chat-message-content"]')!;
+      expect(getComputedStyle(incoming, "::selection").backgroundColor).toBe(normal.backgroundColor);
+    } finally {
+      selection.removeAllRanges();
+    }
+  });
+}
+
 test('timeline supports missing avatar and author, and keeps actions mounted when layout changes', async () => {
   const props = reactiveProps({ layout: 'timeline' as 'timeline' | 'bubble', side: 'outgoing' as const, showAuthor: false, withAvatar: false });
   const view = render(LayoutFixture, props);

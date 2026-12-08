@@ -37,6 +37,8 @@ try {
   if (leakedDevelopmentFiles.length > 0) {
     throw new Error(`npm package contains upstream synchronization files: ${leakedDevelopmentFiles.join(", ")}`);
   }
+  assert.ok(files?.some(({ path }) => path === "dist/address-input/address-format.LICENSE.txt"),
+    "the address metadata license must be included in the tarball");
   const tarballPath = join(packedDirectory, basename(filename));
 
   await writeFile(
@@ -86,6 +88,7 @@ import { parseDate } from "@internationalized/date";
 import { parseDateTimeInput, type ExcelDateSystem } from "@mutsuna/ui/date-time-input";
 import { EditableText, type EditableTextCommit, type EditableTextProps } from "@mutsuna/ui/editable-text";
 import { Input } from "@mutsuna/ui/input";
+import { AddressInput } from "@mutsuna/ui/address-input";
 import { Textarea } from "@mutsuna/ui/textarea";
 import { CycleSelect } from "@mutsuna/ui/cycle-select";
 import { RollingText, wheelNavigation } from "@mutsuna/ui/rolling-text";
@@ -139,6 +142,7 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
 <div class="h-[32rem]"><ChatQuickStart /></div>
 <DatePicker precision="month" ariaLabel="対象年月" value="2026-09" />
 <Input label="表示名" name="displayName" />
+<AddressInput name="address" fixedCountry="JP" hideStaticCountry />
 <Textarea label="説明" name="description" />
 <CycleSelect ariaLabel="表示" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />
 <span use:wheelNavigation={{ onNext: () => undefined }}><RollingText value="External rolling text" widthValues={["External rolling text", "A wider external rolling text"]} align="center" /></span>

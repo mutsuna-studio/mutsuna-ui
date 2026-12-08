@@ -8,6 +8,40 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility selection-on-primary {
+  @media (forced-colors: none) {
+    &::selection, & *::selection {
+      background-color: var(--primary-foreground);
+      color: var(--primary);
+    }
+  }
+}
+
+@property --mutsuna-scroll-fade-edge {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes mutsuna-message-scroll-fade {
+  from { --mutsuna-scroll-fade-edge: min(12%, 2.5rem); }
+  to { --mutsuna-scroll-fade-edge: 0px; }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (animation-timeline: scroll()) {
+      .mutsuna-message-scroll-fade {
+        mask-image: linear-gradient(to bottom, black calc(100% - var(--mutsuna-scroll-fade-edge)), transparent);
+        /* Keep the timeline out of the shorthand when consumers minify CSS. */
+        animation: var(--mutsuna-message-scroll-animation, mutsuna-message-scroll-fade 1ms ease-in-out both);
+        animation-timeline: scroll(self block);
+        animation-range: calc(100% - 6rem) 100%;
+      }
+    }
+  }
+}
+
 @theme inline {
   --default-transition-duration: var(--motion-duration-control);
   --default-transition-timing-function: var(--motion-easing-default);
@@ -80,9 +114,47 @@
 }
 
 @layer base {
-  ::selection {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+  @media (forced-colors: none) {
+    ::selection {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  :where(.bg-primary) {
+    @apply selection-on-primary;
+  }
+
+  @media (forced-colors: none) and (not (prefers-contrast: more)) {
+    :where(*) {
+      --mutsuna-scrollbar-thumb: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+      --mutsuna-scrollbar-track: transparent;
+    }
+
+    @supports (scrollbar-color: auto) {
+      :where(*) {
+        scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track);
+        scrollbar-width: thin;
+      }
+    }
+
+    @supports not (scrollbar-color: auto) {
+      :where(*)::-webkit-scrollbar {
+        width: 0.625rem;
+        height: 0.625rem;
+      }
+
+      :where(*)::-webkit-scrollbar-thumb {
+        border: 0.125rem solid transparent;
+        border-radius: 9999px;
+        background-color: var(--mutsuna-scrollbar-thumb);
+        background-clip: content-box;
+      }
+
+      :where(*)::-webkit-scrollbar-track {
+        background-color: var(--mutsuna-scrollbar-track);
+      }
+    }
   }
 
   * {
@@ -104,9 +176,7 @@
 
 @layer components {
   .mutsuna-scrollbar {
-    scrollbar-color: transparent transparent;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
   }
 
   /* Native scrollbars can paint over rounded corners even when content is clipped. */
@@ -127,38 +197,40 @@
     scrollbar-gutter: stable both-edges;
   }
 
-  .mutsuna-scrollbar[data-scrollbar-state="visible"],
-  .mutsuna-scrollbar[data-scrollbar-state="fading-out"] {
-    scrollbar-color: color-mix(in oklch, var(--primary) 72%, transparent) transparent;
-  }
+  @media (forced-colors: none) and (not (prefers-contrast: more)) {
+    @supports (scrollbar-color: auto) {
+      .mutsuna-scrollbar {
+        scrollbar-color: transparent var(--mutsuna-scrollbar-track);
+      }
 
-  .mutsuna-scrollbar::-webkit-scrollbar {
-    width: 0.625rem;
-    height: 0.625rem;
-  }
+      .mutsuna-scrollbar[data-scrollbar-state="visible"],
+      .mutsuna-scrollbar[data-scrollbar-state="fading-out"] {
+        scrollbar-color: var(--mutsuna-scrollbar-thumb) var(--mutsuna-scrollbar-track);
+      }
+    }
 
-  .mutsuna-scrollbar::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    border: 0.1875rem solid transparent;
-    border-radius: 9999px;
-    background-clip: content-box;
-  }
+    @supports not (scrollbar-color: auto) {
+      .mutsuna-scrollbar::-webkit-scrollbar-thumb {
+        background-color: transparent;
+      }
 
-  .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb {
-    background-color: color-mix(in oklch, var(--primary) 72%, transparent);
-    animation: mutsuna-scrollbar-fade-in 180ms ease-out both;
-  }
+      .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb {
+        background-color: var(--mutsuna-scrollbar-thumb);
+        animation: mutsuna-scrollbar-fade-in 180ms ease-out both;
+      }
 
-  .mutsuna-scrollbar[data-scrollbar-state="fading-out"]::-webkit-scrollbar-thumb {
-    animation: mutsuna-scrollbar-fade-out 220ms ease-in both;
-  }
+      .mutsuna-scrollbar[data-scrollbar-state="fading-out"]::-webkit-scrollbar-thumb {
+        animation: mutsuna-scrollbar-fade-out 220ms ease-in both;
+      }
 
-  .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb:hover {
-    background-color: var(--primary);
-  }
+      .mutsuna-scrollbar[data-scrollbar-state="visible"]::-webkit-scrollbar-thumb:hover {
+        animation: none;
+      }
 
-  .mutsuna-scrollbar::-webkit-scrollbar-button {
-    display: none;
+      .mutsuna-scrollbar::-webkit-scrollbar-button {
+        display: none;
+      }
+    }
   }
 
   .admin-route-loader {
@@ -244,13 +316,13 @@
   }
 
   to {
-    background-color: color-mix(in oklch, var(--primary) 72%, transparent);
+    background-color: var(--mutsuna-scrollbar-thumb);
   }
 }
 
 @keyframes mutsuna-scrollbar-fade-out {
   from {
-    background-color: color-mix(in oklch, var(--primary) 72%, transparent);
+    background-color: var(--mutsuna-scrollbar-thumb);
   }
 
   to {

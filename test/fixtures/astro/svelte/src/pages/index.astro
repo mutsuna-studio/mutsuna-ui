@@ -5,6 +5,8 @@ import SidebarPreview from "../components/SidebarPreview.svelte";
 import OutlinedFields from "../components/OutlinedFields.svelte";
 import EventCalendarProbe from "../components/EventCalendarProbe.svelte";
 import TaskProbe from "../components/TaskProbe.svelte";
+import PhoneInputProbe from "../components/PhoneInputProbe.svelte";
+import AddressInputProbe from "../components/AddressInputProbe.svelte";
 import Controls from "../components/Controls.svelte";
 
 const theme = themeToCssVariables(findThemeTemplate("github"))
@@ -16,7 +18,13 @@ const theme = themeToCssVariables(findThemeTemplate("github"))
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Astro Svelte controls</title></head>
   <body class="p-8">
     <h1 class="mb-4 text-xl font-semibold">Astro Svelte controls</h1>
+    <p id="primary-selection" class="bg-primary text-primary-foreground"><strong>Primary surface text</strong></p>
+    <section id="native-scroll" class="h-16 overflow-auto" tabindex="0" aria-label="Native scroll without a UI component">
+      <div class="h-32">Scrollable list</div>
+    </section>
     <Controls client:load />
+    <PhoneInputProbe client:load />
+    <AddressInputProbe client:load />
     <TaskProbe client:load />
     <EventCalendarProbe client:load />
     <SidebarPreview client:load />

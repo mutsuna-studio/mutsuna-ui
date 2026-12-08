@@ -41,6 +41,7 @@ let activeIndex = $state(-1);
 let inputText = $state("");
 let searchDirty = $state(false);
 let inputElement = $state<HTMLInputElement | null>(null);
+let rootElement = $state<HTMLDivElement | null>(null);
 let triggerElement = $state<HTMLDivElement | null>(null);
 let listboxStyle = $state("");
 let portalTarget = $state<Element | string>("body");
@@ -69,6 +70,24 @@ $effect(() => {
   return observeListPosition(triggerElement, updateSearchableListPosition);
 });
 
+$effect(() => {
+  if (!open || disabled || !rootElement) return;
+  const ownerDocument = rootElement.ownerDocument;
+  function handleOutsidePointer(event: PointerEvent) {
+    if (!containsTarget(event.target)) dismissSearch();
+  }
+  ownerDocument.addEventListener("pointerdown", handleOutsidePointer, true);
+  return () => ownerDocument.removeEventListener("pointerdown", handleOutsidePointer, true);
+});
+
+function listboxElement(): HTMLElement | null | undefined {
+  return rootElement?.ownerDocument.getElementById(listboxId);
+}
+
+function containsTarget(target: EventTarget | null): boolean {
+  return target instanceof Node && Boolean(rootElement?.contains(target) || listboxElement()?.contains(target));
+}
+
 function focusSearchInput(): void {
   if (disabled) {
     return;
@@ -92,14 +111,10 @@ function updateSearchText(event: Event): void {
 }
 
 function closeWhenFocusLeaves(event: FocusEvent): void {
-  if (!(event.currentTarget instanceof HTMLElement)) {
-    return;
-  }
+  if (open && !containsTarget(event.relatedTarget)) dismissSearch();
+}
 
-  if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
-    return;
-  }
-
+function dismissSearch(): void {
   if (freeText && searchDirty) {
     applyFreeTextValue(inputText);
     return;
@@ -117,6 +132,9 @@ function resetSearch(): void {
 
 function commitValue(nextValue: string): void {
   if (disabled) return;
+  if (listboxElement()?.contains(rootElement?.ownerDocument.activeElement ?? null)) {
+    inputElement?.focus({ preventScroll: true });
+  }
   value = nextValue;
   resetSearch();
   onValueChange?.(value);
@@ -162,6 +180,12 @@ function toggleSearchableOptions(): void {
   else open = true;
 }
 
+function closeListboxWithEscape(event: KeyboardEvent): void {
+  if (event.key !== "Escape" || event.isComposing || !open) return;
+  inputElement?.focus({ preventScroll: true });
+  handleKeydown(event);
+}
+
 function updateSearchableListPosition(): void {
   if (!triggerElement) return;
   const position = getListPosition(triggerElement, contentSide, contentAlign);
@@ -172,7 +196,7 @@ function updateSearchableListPosition(): void {
 }
 </script>
 
-  <div class="relative" onfocusout={closeWhenFocusLeaves}>
+  <div bind:this={rootElement} class="relative" onfocusout={closeWhenFocusLeaves}>
     {#if name}
       <input type="hidden" {name} value={value} />
     {/if}
@@ -217,6 +241,7 @@ function updateSearchableListPosition(): void {
         maxlength={maxLength}
         {disabled}
         onfocus={focusSearchInput}
+        onclick={() => { if (!open) focusSearchInput(); }}
         oninput={updateSearchText}
         onkeydown={handleKeydown}
       />
@@ -244,6 +269,9 @@ function updateSearchableListPosition(): void {
         <div
           id={listboxId}
           role="listbox"
+          tabindex="-1"
+          onfocusout={closeWhenFocusLeaves}
+          onkeydown={closeListboxWithEscape}
           style={listboxStyle}
           class="pointer-events-auto z-[70] min-w-36 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
         >

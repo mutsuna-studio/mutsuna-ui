@@ -45,6 +45,11 @@ const { Story } = defineMeta({
 			<Button onclick={() => showSuccessToast("保存しました", "営業時間の設定を更新しました。")}>Success</Button>
 			<Button variant="outline" onclick={() => showInfoToast("同期を開始しました", "完了まで数分かかる場合があります。")}>Info</Button>
 			<Button variant="outline" onclick={() => showWarningToast("確認が必要です", "未設定のリソースがあります。")}>Warning</Button>
+			<Button variant="outline" onclick={() => {
+				showSuccessToast("設定を保存しました");
+				showInfoToast("同期しています", "同期には数分かかる場合があります。");
+				showWarningToast("通知設定を確認してください");
+			}}>Stack</Button>
 			<Button variant="destructive" onclick={() => showErrorToast("保存に失敗しました", "時間をおいて再度お試しください。")}>Error</Button>
 			<Button
 				variant="destructive"

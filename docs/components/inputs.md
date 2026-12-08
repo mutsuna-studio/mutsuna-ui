@@ -5,6 +5,8 @@
 - [Searchable Select](#searchable-select)
 - [Checkbox](#checkbox)
 - [CycleSelect](#cycleselect)
+- [Phone Input](#phone-input)
+- [Address Input](#address-input)
 - [Floating Input labels](#floating-input-labels)
 - [枠線に重ねるラベル](#枠線に重ねるラベル)
 - [Editable Text](#editable-text)
@@ -60,6 +62,63 @@ Both actions update `bind:value` and call `onValueChange`. `name` enables form s
 Use `disabled`, `size`, `class`, `placeholder`, `nextLabel`, `listLabel`, `aria-invalid`, and
 `aria-describedby` to configure state and accessible labels. Both buttons support keyboard operation;
 the list retains Select keyboard navigation and focus handling.
+
+## Phone Input
+
+`@mutsuna/ui/phone-input` の `PhoneInput` は、国・地域を国名や国番号で検索できる単一の電話番号欄です。閉じた選択ボタンはコンパクトで、開くと一覧の上に検索欄が出ます。国旗はSVGを使い、表示できない環境では国・地域コードを表示します。全角数字、空白、括弧、各種ハイフンを受け入れ、国・地域の番号規則で入力中に整形します。形式のエラーは入力後に欄を離れたとき、またはフォーム送信時に表示します。
+
+```svelte
+<script lang="ts">
+  import { PhoneInput, normalizePhoneNumber, type PhoneCountry } from "@mutsuna/ui/phone-input";
+
+  let phone = $state("");
+  let region = $state<PhoneCountry>("JP");
+  let normalized = $derived(normalizePhoneNumber(phone, region));
+</script>
+
+<PhoneInput name="phone" countryName="region" label="電話番号" bind:value={phone} bind:country={region} required />
+```
+
+<code>bind:value</code> は表示文字列です。国番号が表示されている欄に完全な国際番号を貼り付けると、左は特定した国番号へ切り替わり、右は国内形式になります。たとえば <code>+819012345678</code> は <code>+81</code> と <code>090-1234-5678</code> に分かれて表示されます。このとき <code>name</code> のフォーム送信値は E.164 形式の <code>+819012345678</code> になります。通常の入力は表示文字列のまま送信します。必要なら `countryName` で国・地域コードも送信し、保存側で `normalizePhoneNumber` 相当の検証と E.164 への変換を行います。番号の到達性や所有者は確認しません。内線が必要な場合は別欄にします。
+
+国・地域の初期値には `defaultCountry` を渡せます。未指定なら `locale` に地域（例 `ja-JP`）がある場合にだけ候補として使います。IP検索は行いません。国番号欄が非表示、国・地域が特定できない、固定先の国番号と異なる場合は、貼り付けた国際形式を欄内に保ちます。貼り付け後に国・地域を手動で変更した場合も、番号の意味が変わらないよう、その時点の番号を国際形式で欄に戻します。検索欄と該当なしのメッセージは <code>countrySearchLabel</code> と <code>countryEmptyLabel</code> で変更できます。見出しやエラーメッセージは `label`、`countryLabel`、`invalidMessage`、`requiredMessage` で指定できます。
+
+国番号を選択させないときは <code>fixedCountry="JP"</code> を指定します。切り替えの代わりに <code>🇯🇵 +81</code> を表示し、国内形式と同じ国番号の国際形式を受け付けます。異なる国番号はエラーになり、固定先や入力した番号を勝手に書き換えません。複数の国・地域が共有する国番号は同じ国番号として扱います。保存側でも固定条件を適用するには <code>normalizePhoneNumber(phone, "JP", { fixedCallingCode: true })</code> を使用します。
+
+ラベルは空のときは欄内に表示し、フォーカス中と入力後は枠線へ移動します。通常の欄外ラベルには <code>floatingLabel={false}</code> を指定します。テーマの背景色と異なる面の上では <code>--floating-label-background</code> にその面の色を指定できます。
+
+<code>disabled</code> と <code>readonly</code> の両方で国・地域セレクタは静的な表示になります。固定・無効・読み取り専用の国番号欄は、表示する番号の桁数に合わせた共通の幅を使います。<code>disabled</code> はフォーカスとフォーム送信の対象外です。<code>readonly</code> は鍵のアイコンを表示し、番号の選択・コピーとフォーム送信は通常どおり行えます。表示する読み取り専用の値は、フォーカスを移しても書き換えません。
+
+<code>hideStaticCountryCode</code> を指定すると、国・地域を変更できない固定・無効・読み取り専用の欄で国番号の表示を省略します。固定した国、検証条件、<code>countryName</code> の送信値は変わりません。国・地域を選択できる欄では、このオプションを指定してもセレクタを表示します。
+
+## Address Input
+
+`@mutsuna/ui/address-input` の `AddressInput` は、国・地域ごとの住所項目をひとつの枠にまとめます。枠線上に見出しを置きます。各項目のラベルは空欄では入力欄の中に表示し、フォーカス時と入力後は上へ移動します。入力例はプレースホルダーとして、空欄のフォーカス時に表示します。郵便番号と州・都道府県が隣り合う場合は、コンテナに幅があれば同じ段に並びます。通り・番地など長くなる項目は幅いっぱいで表示します。`floatingLabel={false}` で見出しを枠の上に独立させ、項目ラベルは入力欄の上に固定できます。`locale` は国名の表示言語と既定ラベル（日本語・英語）を切り替えます。表示文言は `label`、`labels`、`placeholders` で上書きできます。
+
+```svelte
+<script lang="ts">
+  import { AddressInput, type AddressValue } from "@mutsuna/ui/address-input";
+
+  let shippingAddress = $state<AddressValue>({});
+</script>
+
+<AddressInput
+  name="shippingAddress"
+  autocompleteSection="checkout"
+  autocompletePurpose="shipping"
+  defaultCountry="JP"
+  bind:value={shippingAddress}
+  required
+/>
+```
+
+- 国・地域は表示言語の国名・英語名・2文字の地域コードで検索できます。選ぶと項目・順序・必須条件が切り替わります。JavaScriptが動作する前は標準のセレクトを利用できます。`required` はその国の必須項目だけに適用します。国・地域の初期値には `defaultCountry` または地域付きの `locale`（例 `ja-JP`）を使います。IPは調べません。`fixedCountry="JP"` で固定し、`hideStaticCountry` で固定・読み取り専用・無効時の国の行を省略できます。表示の省略で国コードや見出しは変わりません。
+- `name` を指定した場合は `shippingAddress[country]`、`shippingAddress[postalCode]` のように、表示対象の項目をネイティブフォームへ送信します。固定・読み取り専用の国コードは非表示でも送信します。`disabled` の項目は送信しません。利用者が国・地域を切り替えても手入力の値は消さず、切り替え前だけにある項目はフォーム送信から外します。`bind:value` を独自に送信する場合は、用途に応じて受け取り側でも必要なフィールドを検証してください。
+- 日本の郵便番号は1欄で、`lookupPostalCode` に渡す値は全角数字・空白・ハイフンを処理した7桁です。入力表示は原文のままです。1件なら都道府県・市区町村・町域を補完し、複数なら候補を表示します。補完前からある手入力は上書きしません。郵便番号欄にまだフォーカスがあり、番地欄が未入力なら、補完後に番地へ移動します。通信に失敗しても手入力できます。
+- 通常は住所検索を表示せず、そのまま各項目を入力できます。`searchAddresses` を渡すと住所検索を追加します。候補に `address` を含めるか、詳細取得関数 `resolveAddressSuggestion` を渡すと、選択時に取得した項目を入力します。検索を追加しても、下の住所欄はそのまま手入力できます。検索開始文字数と待機時間は `searchMinLength` と `searchDelay` で調整できます。照会関数には `AbortSignal` を渡します。
+- 住所データへの通信は、利用側が照会関数を渡した場合だけ発生します。郵便番号データや Places SDK はパッケージに同梱しません。認証設定、サービスの表示条件、配送可否の検証は利用側の責務です。Storybook の郵便番号補完は日本郵便の町域別データを使用します。入力した7桁を外部のサービスに送信せず、Storybook と同じ配信元から取得したデータをブラウザ内で照合します。大口事業所の個別番号は含みません。住所検索の例はデモデータです。
+
+国別レイアウトの基礎データは [CommerceGuys Addressing](https://github.com/commerceguys/addressing/tree/390ebd12f93cb1c12b0f89d2bf0d6d67c29e5e99) 由来です。生成手順は `scripts/generate-address-formats.mjs`、再配布条件は `src/lib/address-input/address-format.LICENSE.txt` に記載しています。
 
 ## Floating Input labels
 

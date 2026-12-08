@@ -175,6 +175,11 @@ export {
 } from "./form-template-editor/index.js";
 export { Input } from "./input/index.js";
 export {
+  AddressInput, type AddressField, type AddressInputProps, type AddressLabel,
+  type AddressSuggestion, type AddressValue, type PostalAddressCandidate,
+} from "./address-input/index.js";
+export { PhoneInput, normalizePhoneNumber, type PhoneCountry, type PhoneInputProps } from "./phone-input/index.js";
+export {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -222,6 +227,7 @@ export {
   type SelectSearchableOption,
   SelectSeparator,
   SelectTrigger,
+  SelectValue,
 } from "./select/index.js";
 export { Separator } from "./separator/index.js";
 export {

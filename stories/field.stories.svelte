@@ -28,8 +28,17 @@ const { Story } = defineMeta({
 		<Field data-invalid="true">
 			<FieldLabel for="field-code">識別コード</FieldLabel>
 			<Input id="field-code" aria-invalid="true" value="" placeholder="例: okazaki" />
-			<FieldError errors={[{ message: "識別コードを入力してください。" }]} />
+			<FieldError errors={[undefined, { message: "識別コードを入力してください。" }]} />
 		</Field>
+		<FieldLabel>
+			<Field orientation="horizontal">
+				<Checkbox />
+				<FieldContent>
+					<span>予約の変更をメールで通知する</span>
+					<FieldDescription>予約日時が変わったときに受け取ります。</FieldDescription>
+				</FieldContent>
+			</Field>
+		</FieldLabel>
 	</FieldGroup>
 </Story>
 

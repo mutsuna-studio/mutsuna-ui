@@ -10,6 +10,7 @@ import SelectGroupHeading from "@mutsuna/ui/select/select-group-heading.svelte";
 import SelectItem from "@mutsuna/ui/select/select-item.svelte";
 import SelectSeparator from "@mutsuna/ui/select/select-separator.svelte";
 import SelectTrigger from "@mutsuna/ui/select/select-trigger.svelte";
+import { SelectValue } from "@mutsuna/ui/select";
 import type { SelectSearchableOption } from "@mutsuna/ui/select/select.svelte";
 
 const { Story } = defineMeta({
@@ -20,11 +21,11 @@ const { Story } = defineMeta({
 </script>
 
 <script lang="ts">
-const resourceLabels: Record<string, string> = {
-  meeting_room: "会議室",
-  booth: "個室ブース",
-  desk: "デスク",
-};
+const resourceItems = [
+  { value: "meeting_room", label: "会議室" },
+  { value: "booth", label: "個室ブース" },
+  { value: "desk", label: "デスク" },
+];
 
 const billingLabels: Record<string, string> = {
   manual: "この画面で管理",
@@ -133,16 +134,16 @@ const selectedSearchableResource = $derived(resourceSuggestions.find((suggestion
 
 <Story name="Default" asChild>
 	<div class="grid max-w-md gap-4">
-		<Select type="single" bind:value={resourceKind}>
-			<SelectTrigger class="w-full">
-				<span>{resourceLabels[resourceKind]}</span>
+		<Select type="single" items={resourceItems} bind:value={resourceKind}>
+			<SelectTrigger class="w-full" aria-label="リソース種別">
+				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
 				<SelectGroup>
 					<SelectGroupHeading>リソース種別</SelectGroupHeading>
-					<SelectItem value="meeting_room">会議室</SelectItem>
-					<SelectItem value="booth">個室ブース</SelectItem>
-					<SelectItem value="desk">デスク</SelectItem>
+					{#each resourceItems as { value, label } (value)}
+						<SelectItem {value} {label} />
+					{/each}
 				</SelectGroup>
 			</SelectContent>
 		</Select>

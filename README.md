@@ -104,7 +104,7 @@ componentと代表状態は[公開Storybook](https://mutsuna-studio.github.io/mu
 
 | ガイド | 内容 |
 | --- | --- |
-| <a id="searchable-select"></a><a id="cycleselect"></a><a id="floating-input-labels"></a><a id="editable-text"></a><a id="連結コントロールの作成"></a><a id="枠線に重ねるラベル"></a>[入力と選択](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/inputs.md) | Select、CycleSelect、Input、EditableText、Slider、連結入力 |
+| <a id="searchable-select"></a><a id="cycleselect"></a><a id="floating-input-labels"></a><a id="editable-text"></a><a id="連結コントロールの作成"></a><a id="枠線に重ねるラベル"></a>[入力と選択](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/inputs.md) | Select、CycleSelect、Input、AddressInput、EditableText、Slider、連結入力 |
 | <a id="date-picker"></a><a id="datepicker"></a><a id="current-date-shortcuts"></a><a id="日付範囲カレンダー"></a><a id="日時入力の共通解析"></a>[日付と時刻](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/date-time.md) | DatePicker、RangeCalendar、今日の操作、日時解析 |
 | <a id="buttonのアイコンとローディング"></a><a id="consumerでの自動検出"></a>[ButtonとLoading](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/button-and-loading.md) | アイコン、loading、consumer用lint CLI |
 | <a id="dialogbody-の下余白"></a><a id="折りたたみサイドバーの一時展開"></a>[ダイアログとレイアウト](https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/dialogs-and-layout.md) | ResponsiveDialog、管理画面、Sidebar |

@@ -5,7 +5,7 @@ import { cn, type WithElementRef } from "../utils.js";
 
 type InputType = Exclude<HTMLInputTypeAttribute, "file">;
 
-type Props = { label?: string } & WithElementRef<Omit<HTMLInputAttributes, "type"> & ({ type: "file"; files?: FileList } | { type?: InputType; files?: undefined })>;
+type Props = { label?: string } & WithElementRef<Omit<HTMLInputAttributes, "type"> & ({ type: "file"; files?: FileList | null } | { type?: InputType; files?: undefined })>;
 
 let {
   label,

@@ -33,6 +33,22 @@ export async function verifyChatLongAnswer(page, url) {
     await history.focus();
     await history.press('Control+Home');
     await page.waitForFunction(() => document.querySelector('[aria-label="Long answer history"]').scrollTop === 0);
+    await page.waitForFunction(() => {
+      const history = document.querySelector('[aria-label="Long answer history"]');
+      const style = getComputedStyle(history);
+      return history.dataset.scrollbarState === 'visible' && style.scrollbarColor.includes('oklab')
+        && style.scrollbarWidth === 'thin' && style.scrollbarGutter === 'stable';
+    });
+    await page.waitForFunction(() => {
+      const style = getComputedStyle(document.querySelector('[aria-label="Long answer history"]'));
+      return style.maskImage.includes('linear-gradient') && style.getPropertyValue('--mutsuna-scroll-fade-edge') !== '0px';
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await history.evaluate(el => getComputedStyle(el).maskImage), 'none');
+    await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
+    assert.equal(await history.evaluate(el => getComputedStyle(el).maskImage), 'none');
+    assert.equal(await history.evaluate(el => getComputedStyle(el).scrollbarColor), 'auto');
+    await page.emulateMedia({ forcedColors: null });
     const latest = page.getByRole('button', { name: '最新のメッセージへ', exact: true });
     await page.waitForFunction(button => button.getAttribute('data-active') === 'true', await latest.elementHandle());
     const before = await history.evaluate(el => el.scrollTop);
@@ -42,6 +58,9 @@ export async function verifyChatLongAnswer(page, url) {
     assert.ok(Math.abs(await history.evaluate(el => el.scrollTop) - before) < 1, 'Appending to a long response preserves the reading position');
     await latest.click();
     await page.waitForFunction(() => { const el = document.querySelector('[aria-label="Long answer history"]'); return el.scrollHeight - el.clientHeight - el.scrollTop < 10; });
+    await page.waitForFunction(() => document.querySelector('[aria-label="Long answer history"]').getAnimations().some(
+      animation => animation.animationName === 'mutsuna-message-scroll-fade' && animation.effect.getComputedTiming().progress === 1
+    ));
     console.log('Astro ChatMessage: long prose, local keyboard scrolling, footer actions and reading position passed');
   } finally {
     if (previous) await page.setViewportSize(previous);

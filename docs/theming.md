@@ -29,11 +29,17 @@ Claude-inspired（key: `claude`）はClaudeチャットアプリの公開CSS（2
 
 `Theme.appearance`は任意の追加CSSトークン（`ThemeAppearance`）。省略した既存テーマも引き続き利用できる。`themeToCssVariables()`は追加トークンも返し、未指定値は`null`となるため、独自の適用処理でも`null`の変数を削除すること。`ThemeProvider`は切り替え時の削除とunmount時の復元を行う。ライト／ダークの配色はCSSの`light-dark()`で切り替わり、従来どおり`.dark`クラスでモードを制御する。
 
+## テキストの選択色
+
+通常のテキストは選択時に `primary` と `primary-foreground` を使用します。`bg-primary` の上では背景色と文字色が入れ替わるため、選択範囲が見分けられます。独自のCSSや条件付きユーティリティで同じ背景色を設定した場合は、対象の面に `selection-on-primary` を追加できます。OSの強制カラーモードではブラウザ標準の選択色を使います。
+
 ## ScrollbarArea
+
+共通の `theme.css` を読み込むと、ページ本体や標準の `overflow: auto` にも細いテーマ色のスクロールバーが適用されます。通常の領域には追加クラスもJavaScriptも不要です。表示タイミングはブラウザやOSの設定に従い、共通テーマから余白を予約することもありません。強制カラーやコントラストを高める設定では、テーマによる色・太さ・自動非表示の指定を外します。
 
 角丸を指定したScrollbarAreaは、ネイティブのスクロールバーも枠の輪郭に沿ってクリップする。キーボードfocusの輪郭は内側に表示する。ref・イベント・スクロール位置は従来どおり同じ要素で扱い、追加のwrapperは不要。外側の影や装飾を付ける場合は、クリップ領域の外にある親要素へ指定する。
 
-theme colorに追従するscrollbarは`ScrollbarArea`を使う。
+スクロール中だけバーを表示する場合や、バーのための余白を指定する場合は `ScrollbarArea` を使います。
 
 ```svelte
 <script lang="ts">

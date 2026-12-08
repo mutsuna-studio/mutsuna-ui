@@ -15,6 +15,33 @@ const { Story } = defineMeta({
 <Story name="States" asChild><Preview /></Story>
 <Story name="Gutter" asChild><Preview mode="gutter" /></Story>
 
+<Story name="Theme Defaults" asChild>
+  <section class="grid max-w-2xl gap-4 sm:grid-cols-2" aria-label="スクロールバーの共通設定">
+    {#snippet items()}
+      <ul class="grid gap-2 p-3">
+        {#each Array.from({ length: 14 }, (_, i) => i + 1) as item (item)}
+          <li class="rounded-md border bg-card p-3 text-sm text-card-foreground">項目 {item}</li>
+        {/each}
+      </ul>
+    {/snippet}
+    <div class="grid gap-2">
+      <h2 class="text-base font-semibold">テーマの既定値</h2>
+      <p class="text-sm text-muted-foreground">通常の overflow-auto に適用され、隠す処理は追加しません。</p>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (the standalone scroll region needs keyboard access) -->
+      <div role="region" aria-label="テーマ既定のスクロール" tabindex="0" class="h-56 overflow-auto rounded-lg border bg-background">
+        {@render items()}
+      </div>
+    </div>
+    <div class="grid gap-2">
+      <h2 class="text-base font-semibold">自動で隠す場合</h2>
+      <p class="text-sm text-muted-foreground">スクロール中だけ、同じ色と太さで表示します。</p>
+      <ScrollbarArea role="region" aria-label="自動で隠れるスクロール" class="h-56 overflow-auto rounded-lg border bg-background">
+        {@render items()}
+      </ScrollbarArea>
+    </div>
+  </section>
+</Story>
+
 <Story name="Visibility Interaction Test" tags={["!dev", "!autodocs"]} asChild play={async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await expect(canvas.getByText("非表示", { exact: true })).toBeVisible();

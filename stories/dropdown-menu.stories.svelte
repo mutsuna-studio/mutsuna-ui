@@ -74,7 +74,7 @@ const { Story } = defineMeta({
 				</Button>
 			{/snippet}
 		</DropdownMenuTrigger>
-		<DropdownMenuContent>
+		<DropdownMenuContent class="max-h-28">
 			<DropdownMenuItem>詳細を開く</DropdownMenuItem>
 			<DropdownMenuSub>
 				<DropdownMenuSubTrigger>ステータス変更</DropdownMenuSubTrigger>
@@ -84,6 +84,8 @@ const { Story } = defineMeta({
 					<DropdownMenuItem>停止</DropdownMenuItem>
 				</DropdownMenuSubContent>
 			</DropdownMenuSub>
+			<DropdownMenuItem>編集</DropdownMenuItem>
+			<DropdownMenuItem>履歴を表示</DropdownMenuItem>
 		</DropdownMenuContent>
 	</DropdownMenu>
 </Story>

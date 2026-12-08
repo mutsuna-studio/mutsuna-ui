@@ -18,15 +18,26 @@ const { Story } = defineMeta({
 </script>
 
 <Story name="Default" asChild>
-	<Breadcrumb>
-		<BreadcrumbList>
-			<BreadcrumbItem><BreadcrumbLink href="/">管理画面</BreadcrumbLink></BreadcrumbItem>
-			<BreadcrumbSeparator />
-			<BreadcrumbItem><BreadcrumbLink href="/organization">組織設定</BreadcrumbLink></BreadcrumbItem>
-			<BreadcrumbSeparator />
-			<BreadcrumbItem><BreadcrumbPage>メンバー</BreadcrumbPage></BreadcrumbItem>
-		</BreadcrumbList>
-	</Breadcrumb>
+	<div class="grid w-fit gap-4">
+		<Breadcrumb>
+			<BreadcrumbList>
+				<BreadcrumbItem><BreadcrumbLink href="/">管理画面</BreadcrumbLink></BreadcrumbItem>
+				<BreadcrumbSeparator />
+				<BreadcrumbItem><BreadcrumbLink href="/organization">組織設定</BreadcrumbLink></BreadcrumbItem>
+				<BreadcrumbSeparator />
+				<BreadcrumbItem><BreadcrumbPage>メンバー</BreadcrumbPage></BreadcrumbItem>
+			</BreadcrumbList>
+		</Breadcrumb>
+		<Breadcrumb dir="rtl" lang="ar" aria-label="مسار التنقل">
+			<BreadcrumbList>
+				<BreadcrumbItem><BreadcrumbLink href="/">الرئيسية</BreadcrumbLink></BreadcrumbItem>
+				<BreadcrumbSeparator />
+				<BreadcrumbItem><BreadcrumbLink href="/organization">الإعدادات</BreadcrumbLink></BreadcrumbItem>
+				<BreadcrumbSeparator />
+				<BreadcrumbItem><BreadcrumbPage>الأعضاء</BreadcrumbPage></BreadcrumbItem>
+			</BreadcrumbList>
+		</Breadcrumb>
+	</div>
 </Story>
 
 <Story name="Collapsed" asChild>

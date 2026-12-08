@@ -293,7 +293,7 @@ function editKeydown(event: KeyboardEvent) {
     <div class="sidebar-account"><CustomerAvatar size="sm" id="あなた" name="あなた" /><div><p>あなた</p><span>{isAssistant ? "Studio ワークスペース" : "オンライン"}</span></div></div>
   </aside>
 
-  <section data-memo-open={memoOpen} class:threads-open={showThreads} class="chat-panel" aria-label={isAssistant ? "AIとのチャット" : "ダイレクトメッセージ"}>
+  <section class:threads-open={showThreads} class="chat-panel" aria-label={isAssistant ? "AIとのチャット" : "ダイレクトメッセージ"}>
     {#if showHeader}<ChatHeader {title} headingLevel={1} description={isAssistant ? "文章づくりを相談するチャンネル" : "オンライン"}>
       {#snippet navigation()}<Button variant="ghost" size="icon-sm" class="mobile-navigation" icon={PanelLeft} aria-label="会話一覧を開く" onclick={openThreads} />{/snippet}
       {#snippet leading()}{#if isAssistant}<Hash size={22} />{:else}<CustomerAvatar id={thread.title} name={thread.title} />{/if}{/snippet}
@@ -454,10 +454,6 @@ function editKeydown(event: KeyboardEvent) {
     .workspace-rail button span { font-size: 9px; }
     .workspace-rail .rail-active { background: #ffffff20; }
     .rail-bottom { margin-top: auto; }
-  }
-  @media (min-width: 1100px) {
-    .chat-panel[data-memo-open="true"] :global(.transcript) { width: calc(100% - 296px); margin-inline-end: 296px; }
-    .chat-panel[data-memo-open="true"] .composer-footer { margin-inline-end: 296px; }
   }
   @media (max-height: 600px) {
     .sidebar-heading { height: 56px; }

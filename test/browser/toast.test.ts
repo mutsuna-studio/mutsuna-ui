@@ -35,10 +35,10 @@ test("Toast copy feedback keeps the toast and remaining-time animation, then res
 });
 
 test("Toast keeps copy and close controls inside a one-line notification and aligns multi-line icons", async () => {
-  render(Toaster, { duration: 10000, closeButton: true });
+  const view = render(Toaster, { duration: 10000, closeButton: true });
   showErrorToast("一行のエラー");
-  const copy = await within(document.body).findByRole("button", { name: "コピー" });
-  const notification = copy.closest<HTMLElement>('[data-sonner-toast]')!;
+  const notification = (await view.findByText("一行のエラー")).closest<HTMLElement>('[data-sonner-toast]')!;
+  const copy = await within(notification).findByRole("button", { name: "コピー" });
   const close = notification.querySelector<HTMLElement>('[data-close-button]')!;
   await expect.poll(() => notification.getBoundingClientRect().height).toBeGreaterThanOrEqual(60);
   const copyRect = copy.getBoundingClientRect(), closeRect = close.getBoundingClientRect(), rect = notification.getBoundingClientRect();
@@ -46,4 +46,29 @@ test("Toast keeps copy and close controls inside a one-line notification and ali
   expect(copyRect.bottom).toBeLessThanOrEqual(rect.bottom);
   expect(closeRect.top).toBeGreaterThanOrEqual(rect.top);
   expect(getComputedStyle(notification.querySelector('[data-icon]')!).alignSelf).toBe("flex-start");
+});
+
+test("A batch of notifications keeps its stack offsets after dismissing the middle toast", async () => {
+  const gap = 12;
+  const view = render(Toaster, { duration: Infinity, visibleToasts: 3, gap });
+  const titles = ["保存完了", "通知の設定を確認", "同期を開始"] as const;
+  toast(titles[0], { id: "batch-first" });
+  toast(titles[1], { id: "batch-middle", description: "設定を変更するには詳細を開いてください。" });
+  toast(titles[2], { id: "batch-last" });
+
+  const [first, middle, last] = await Promise.all(titles.map(async (title) =>
+    (await view.findByText(title)).closest<HTMLElement>("[data-sonner-toast]")!,
+  ));
+  const offset = (el: HTMLElement) => parseFloat(el.style.getPropertyValue("--offset"));
+  await expect.poll(() => offset(last)).toBe(0);
+  await expect.poll(() => offset(middle)).toBeGreaterThan(gap);
+  await expect.poll(() => offset(first)).toBeGreaterThan(offset(middle) + gap);
+  const nextOffset = offset(middle);
+  const fullOffset = offset(first);
+
+  toast.dismiss("batch-middle");
+  await expect.poll(() => middle.isConnected).toBe(false);
+  await expect.poll(() => offset(first)).toBe(nextOffset);
+  expect(offset(first)).toBeLessThan(fullOffset);
+  expect(offset(last)).toBe(0);
 });
