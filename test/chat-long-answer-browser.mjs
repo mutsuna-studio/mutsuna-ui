@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 export async function verifyChatLongAnswer(page, url) {
   const previous = page.viewportSize();
   try {
-    await page.goto(`${url}long-answer/`);
-    await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
     const article = page.getByRole('article', { name: 'Long answer assistant' });
     const history = page.getByLabel('Long answer history', { exact: true });
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 812 });
+      await page.goto(`${url}long-answer/`);
+      await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
       await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), width === 375);
       for (const name of ['Long answer code', 'Long answer comparison']) {
         const block = page.getByRole('region', { name, exact: true });
@@ -22,7 +22,7 @@ export async function verifyChatLongAnswer(page, url) {
         });
         assert.ok(await block.evaluate(el => document.activeElement === el), `${name} is keyboard focused at width ${width}`);
         const top = await history.evaluate(el => el.scrollTop);
-        await block.press('ArrowRight');
+        await page.keyboard.press('ArrowRight');
         try {
           await page.waitForFunction(el => el.scrollLeft > 0, await block.elementHandle(), { timeout: 5000 });
         } catch (error) {
