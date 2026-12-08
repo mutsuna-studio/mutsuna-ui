@@ -1,5 +1,28 @@
 # @mutsuna/ui
 
+## 0.23.0
+
+### Minor Changes
+
+- 07e0bb5: Add PhoneInput with a searchable or fixed country calling code with SVG flags, a floating label, international and national number formatting, and accessible validation after interaction.
+  Disabled and read-only states use distinct visuals and native form behavior. The static country prefix can be hidden without changing form data or validation.
+  Complete international numbers pasted into a visible matching country prefix show in national format and preserve E.164 form submission.
+- 07e0bb5: Add an AddressInput with country-specific grouped fields, optional fixed or hidden country, native address autofill and externally supplied postal and address lookups.
+- 07e0bb5: shadcn-svelte のテーマ依存を 1.8.2 に更新し、MessageScroller の下端のフェードを有効にしました。動きを減らす設定、強制カラー、スクロール駆動アニメーションに非対応の環境ではフェードを表示しません。
+
+  svelte-sonner 1.2.3 の通知スタック修正と Bits UI 2.20.0 の無効なフォーム内のトリガー、支援技術からの Select 操作、オーバーレイのフォーカスに関する修正を取り込みました。通常の Select トリガーをロールで探す場合は `button` ではなく `combobox` を使ってください。
+
+  時間選択、テンプレート挿入、フォーム項目の設定に読み上げ用の名前を設定しました。
+
+- 07e0bb5: shadcn-svelte の改善を取り込み、候補外の年月を扱う Calendar、ファイル入力の nullable 値、Select のラベルの扱いを改善しました。選択ラベルを表示する `SelectValue` を追加し、メニューの見切れ、RTL の表示、カード型フォーム項目のキーボードフォーカス表示も修正しました。
+
+### Patch Changes
+
+- 07e0bb5: Keep selected text distinguishable on primary backgrounds through the shared theme, including badges, bubbles, and custom surfaces.
+- 07e0bb5: 検索付き Select の候補を閉じる操作を改善し、選択直後に同じ入力欄をクリックしても再び候補を開けるようにしました。
+- 07e0bb5: Theme native scrollbars by default throughout an app that imports the shared theme. Keep automatic hiding opt-in and respect system contrast preferences.
+- 07e0bb5: Use the shared theme scrollbar on message histories, with a stable gutter and an accent-colored thumb while scrolling.
+
 ## 0.22.0
 
 ### Minor Changes
