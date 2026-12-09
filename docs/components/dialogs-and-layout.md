@@ -75,7 +75,7 @@ import { AdminPage, AdminPageHeader, AdminPanel } from "@mutsuna/ui/admin-layout
 </AdminShellFrame>
 ```
 
-外周の角丸と外枠はAppShell、内部ペインの境界とスクロールは各ワークスペースが担当する。余白・gutterの明示指定は維持し、必要なら`contentPadding="default"`や`contentGutter="stable"`を使える。Sidebarの`variant`は独立した指定で、見本では`hideHeaderSeam`を合わせて境界線の重複を防いでいる。
+外周の角丸と外枠はAppShell、内部ペインの境界とスクロールは各ワークスペースが担当する。本文の見出しへ移動する場合は通常のフラグメントリンクを使う。リンクやフォーカスで本文がスクロールしても、外側のシェルはスクロールしない。余白・gutterの明示指定は維持し、必要なら`contentPadding="default"`や`contentGutter="stable"`を使える。Sidebarの`variant`は独立した指定で、見本では`hideHeaderSeam`を合わせて境界線の重複を防いでいる。
 
 移行: 直接長い本文を入れていた場合は、子に`height:100%`・`min-height:0`・`overflow:auto`を持つスクロール領域を設ける。`Patterns/App Shell/Default`と`Patterns/Chat Screens/In App Shell`は、同じ標準構成を使う。
 
