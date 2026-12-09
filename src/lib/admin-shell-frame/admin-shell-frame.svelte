@@ -69,7 +69,8 @@ function handleSidebarOpenChange(open: boolean): void {
   class={footer ? "[&_[data-slot=sidebar-footer]]:min-h-[calc(var(--admin-shell-footer-height)+8px)] [&_[data-slot=sidebar-footer]]:py-0 [&_[data-slot=sidebar-footer]]:justify-center" : undefined}
 >
   {@render sidebar()}
-  <Sidebar.Inset class={cn("bg-sidebar h-svh min-h-0 overflow-hidden", insetClass)}>
+  <!-- Only the workspace should scroll, including when the browser follows a fragment or moves focus. -->
+  <Sidebar.Inset class={cn("bg-sidebar h-svh min-h-0 overflow-clip", insetClass)}>
     <header
       data-slot="admin-shell-header"
       class={cn(

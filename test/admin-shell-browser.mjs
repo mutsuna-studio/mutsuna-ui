@@ -36,6 +36,25 @@ export async function verifyAdminShell(page, url) {
       await action.click();
       assert.equal(await page.getByLabel('Shell action count', { exact: true }).textContent(), '1');
       assert.equal(await action.evaluate(el => document.activeElement === el), true);
+
+      await page.goto(`${url}shell-fragments/`);
+      await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+      const shellPositions = () => page.evaluate(() =>
+        ['admin-shell-header', 'admin-shell-content', 'admin-shell-footer'].map(slot =>
+          document.querySelector(`[data-slot="${slot}"]`).getBoundingClientRect().top
+        )
+      );
+      const initial = await shellPositions();
+      const jump = page.getByRole('link', { name: 'Jump to settings' });
+      await jump.press('Enter');
+      await page.waitForURL(u => u.hash === '#shell-anchor-target');
+      await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
+      assert.deepEqual(await shellPositions(), initial);
+      assert.ok(await workspace.evaluate(el => el.scrollTop > 0));
+      assert.equal(await page.locator('[data-slot="sidebar-inset"]').evaluate(el => el.scrollTop), 0);
+      await page.goto(`${url}shell-fragments/#shell-anchor-target`);
+      await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
+      assert.deepEqual(await shellPositions(), initial);
     }
     console.log('Astro AdminShellFrame: default rounded frame, inner scrolling, footer and focus passed');
   } finally {

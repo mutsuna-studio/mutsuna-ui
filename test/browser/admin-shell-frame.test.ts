@@ -41,6 +41,32 @@ test("explicit padding and gutter override defaults without changing the single 
   expect(getComputedStyle(content).borderRadius).toBe("14px");
 });
 
+test("fragment navigation scrolls only the workspace, not the rounded frame or the shell header", async () => {
+  const previous = { width: innerWidth, height: innerHeight };
+  const url = location.href;
+  try {
+    await page.viewport(1280, 812);
+    const view = render(Probe, { fragments: true, initiallyOpen: true });
+    view.target.style.cssText = "width:100%;padding:0";
+    const inset = view.target.querySelector<HTMLElement>('[data-slot="sidebar-inset"]')!;
+    const content = view.target.querySelector<HTMLElement>('[data-slot="admin-shell-content"]')!;
+    const header = view.target.querySelector<HTMLElement>('[data-slot="admin-shell-header"]')!;
+    const footer = view.target.querySelector<HTMLElement>('[data-slot="admin-shell-footer"]')!;
+    const workspace = view.getByRole("region", { name: "Shell workspace" });
+    const top = (el: Element) => el.getBoundingClientRect().top;
+    const before = [top(header), top(content), top(footer)];
+    await userEvent.click(view.getByRole("link", { name: "Jump to settings" }));
+    await expect.poll(() => location.hash).toBe("#shell-anchor-target");
+    await expect.poll(() => workspace.scrollTop).toBeGreaterThan(0);
+    expect([top(header), top(content), top(footer)]).toEqual(before);
+    expect([window.scrollY, inset.scrollTop, content.scrollTop]).toEqual([0, 0, 0]);
+    expect(top(view.getByRole("heading", { name: "Workspace settings" }))).toBeLessThan(workspace.getBoundingClientRect().bottom);
+  } finally {
+    history.replaceState(history.state, "", url);
+    await page.viewport(previous.width, previous.height);
+  }
+});
+
 for (const initiallyOpen of [false, true]) {
   test(`compact sidebar account leaves a small bottom inset in the footer row when ${initiallyOpen ? "expanded" : "collapsed"}`, async () => {
     const previous = { width: innerWidth, height: innerHeight };

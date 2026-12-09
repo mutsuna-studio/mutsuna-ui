@@ -55,7 +55,7 @@ const components = [
 ];
 </script>
 
-{#snippet shell(withFooter = false)}
+{#snippet shell(withFooter = false, withFragment = false)}
   <AdminShellFrame pageTitle="コンポーネント一覧" bind:sidebarOpen footer={withFooter ? footerLinks : undefined}>
     {#snippet sidebar()}
       <Sidebar.Root collapsible="icon" hideHeaderSeam>
@@ -111,6 +111,9 @@ const components = [
     {/snippet}
     <section data-slot="app-shell-workspace" class="grid h-full content-start gap-6 overflow-auto p-4">
       <p class="text-sm text-muted-foreground">@mutsuna/ui の再利用可能なコンポーネントとレイアウトパターンを確認できます。</p>
+      {#if withFragment}
+        <a href="#app-shell-package" class="text-sm text-primary underline">パッケージ情報へ移動</a>
+      {/if}
       <div class="grid gap-3">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-base font-semibold">UIコンポーネント</h2>
@@ -126,6 +129,13 @@ const components = [
           {/each}
         </div>
       </div>
+      {#if withFragment}
+        <section id="app-shell-package" class="min-h-48 scroll-mt-6 space-y-2" aria-labelledby="app-shell-package-heading">
+          <h2 id="app-shell-package-heading" class="text-base font-semibold">パッケージ情報</h2>
+          <p class="text-sm text-muted-foreground">本文だけがスクロールし、ヘッダーとフッターは表示されたままです。</p>
+          <span class="sr-only">ライブラリについての補足情報</span>
+        </section>
+      {/if}
     </section>
   </AdminShellFrame>
 {/snippet}
@@ -148,6 +158,9 @@ const components = [
   {@render shell(true)}
 </Story>
 
+<Story name="With Fragment Navigation" asChild parameters={{ layout: "fullscreen" }}>
+  {@render shell(true, true)}
+</Story>
 
 <Story name="Footer Interaction Test" tags={["!dev", "!autodocs"]} asChild parameters={{ layout: "fullscreen" }} play={async ({ canvasElement }) => {
   const canvas = within(canvasElement);
