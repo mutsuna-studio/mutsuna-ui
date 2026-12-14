@@ -1557,8 +1557,8 @@ packages:
   ast-v8-to-istanbul@1.0.5:
     resolution: {integrity: sha512-UPAgKJFSEGMWSDr3LX4tqnAb4f7KGT8O40Tyx8wbYmmZ/yn58lNCm8h3svs3eXgiGd5AXxz8NDOvXWvicq+rJA==}
 
-  axe-core@4.14.1:
-    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+  axe-core@4.13.0:
+    resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
     engines: {node: '>=4'}
 
   axobject-query@4.1.0:
@@ -4134,7 +4134,7 @@ snapshots:
   '@storybook/addon-a11y@10.6.2(storybook@10.6.2(@types/react@19.2.18)(prettier@2.8.8)(react@19.3.1))':
     dependencies:
       '@storybook/global': 5.0.0
-      axe-core: 4.14.1
+      axe-core: 4.13.0
       storybook: 10.6.2(@types/react@19.2.18)(prettier@2.8.8)(react@19.3.1)
 
   '@storybook/addon-docs@10.6.2(@types/react@19.2.18)(storybook@10.6.2(@types/react@19.2.18)(prettier@2.8.8)(react@19.3.1))':
@@ -4692,7 +4692,7 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.0
 
-  axe-core@4.14.1: {}
+  axe-core@4.13.0: {}
 
   axobject-query@4.1.0: {}
 
