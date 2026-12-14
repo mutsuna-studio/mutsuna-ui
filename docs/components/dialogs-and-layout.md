@@ -79,6 +79,10 @@ import { AdminPage, AdminPageHeader, AdminPanel } from "@mutsuna/ui/admin-layout
 
 移行: 直接長い本文を入れていた場合は、子に`height:100%`・`min-height:0`・`overflow:auto`を持つスクロール領域を設ける。`Patterns/App Shell/Default`と`Patterns/Chat Screens/In App Shell`は、同じ標準構成を使う。
 
+スマホ幅（40rem未満）で本文が画面下端に接するとき、既定の `mobileFrame="adaptive"` はスクロールの残り48pxに合わせて下側の角丸・枠線・余白を戻す。上側の角丸は維持する。固定フッターがある場合、スクロール不要時、動きを減らす設定では固定表示になる。`mobileFrame="fixed"` で常に固定できる。`scrollFade` は独立して設定できる。Storybook の `Patterns / App Shell / Mobile Frame` で比較できる。
+
+本文の縦スクロール領域では、続きがある側だけに最大56pxのフェードが自動で付く。先頭・末尾までの残り48pxで徐々に薄くなり、スクロール不要なときは消える。キーボードフォーカスと重なる側は隠す。固定ヘッダーとフッターは対象外。方向は `scrollFade="both"`（既定）、`"top"`、`"bottom"`、`"none"` から選べる。Storybook の `Patterns / App Shell / Scroll Fade` で保存バーと合わせて確認できる。
+
 `AdminShellFrame`は任意の`footer` snippetを本文のスクロール領域の外側に表示する。フッターのリンク・文言・配置は利用側で定義する。未指定の場合はフッター領域を作らない。
 
 AppShellの`footer`を指定した場合は、デスクトップの`Sidebar.Footer`をフッターの実測高より8px高い領域で中央配置し、アカウント操作を4px上げる。標準の32pxフッターではアバター上端が本文の下端に揃い、操作ボタンの下に4pxの余白が残る。SidebarUserMenuは24pxの角丸四角のCustomerAvatarと名前の1行表示を標準とし、画像未設定時はメールアドレス（空の場合は名前）をseedとするグラデーションを表示する。メールアドレスはメニュー内へ表示する。通常の操作行は32px、モバイル・タッチ操作では44px以上を確保する。メイン側のフッターに最小高は追加しない。

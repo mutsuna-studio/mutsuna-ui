@@ -1,4 +1,10 @@
 <script lang="ts">
+import RadioProbe from "./RadioProbe.svelte";
+  import { SaveBar, UnsavedChangesDialog } from "@mutsuna/ui/save-actions";
+  let showSave = $state(true);
+  let discardOpen = $state(false);
+  let result = $state("dirty" as "dirty" | "saved" | "idle");
+  let saveProbe = $state<HTMLFormElement>();
 import MotionProbe from "./MotionProbe.svelte";
 import SortableListTouchProbe from "./SortableListTouchProbe.svelte";
   import RoundedScrollbarProbe from "./RoundedScrollbarProbe.svelte";
@@ -126,3 +132,17 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
 <ChatMessageProbe />
 
 <RoundedScrollbarProbe />
+
+<form id="save-probe" bind:this={saveProbe} onsubmit={(event) => {
+  event.preventDefault();
+  result = "saved";
+}}>
+  {#if showSave}
+    <SaveBar state={result} ondiscard={() => discardOpen = true} />
+  {/if}
+  <button type="button" id="toggle-save" onclick={() => showSave = !showSave}>Toggle save bar</button>
+</form>
+<UnsavedChangesDialog bind:open={discardOpen} ondiscard={() => result = "idle"}
+  returnFocus={() => saveProbe?.querySelector("button") ?? null} />
+
+<RadioProbe />

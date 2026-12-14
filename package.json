@@ -59,6 +59,11 @@
       "svelte": "./dist/admin-shell-frame/*",
       "default": "./dist/admin-shell-frame/*"
     },
+    "./save-actions": {
+      "types": "./dist/save-actions/index.d.ts",
+      "svelte": "./dist/save-actions/index.js",
+      "default": "./dist/save-actions/index.js"
+    },
     "./admin-layout": {
       "types": "./dist/admin-layout/index.d.ts",
       "svelte": "./dist/admin-layout/index.js",
@@ -159,6 +164,16 @@
       "types": "./dist/card/*.d.ts",
       "svelte": "./dist/card/*",
       "default": "./dist/card/*"
+    },
+    "./radio": {
+      "types": "./dist/radio/index.d.ts",
+      "svelte": "./dist/radio/index.js",
+      "default": "./dist/radio/index.js"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group/index.d.ts",
+      "svelte": "./dist/radio-group/index.js",
+      "default": "./dist/radio-group/index.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox/index.d.ts",

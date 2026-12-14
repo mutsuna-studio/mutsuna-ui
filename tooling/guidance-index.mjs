@@ -60,9 +60,9 @@ export const guides = [
   },
   {
     id: "design-form", file: "docs/design-guidance.md", sections: ["フォーム"],
-    description: "フォームの入力グループ、補助文、主要操作を組み立てる。",
-    aliases: ["フォームの組み立て", "フォームレイアウト", "フォーム設計", "form layout"],
-    modules: ["input", "label", "button"],
+    description: "フォームの入力グループ、補助文、保存操作の配置と状態を設計する。",
+    aliases: ["フォームの組み立て", "フォームレイアウト", "フォーム設計", "保存ボタン", "保存バー", "保存操作", "自動保存", "未保存の変更", "save bar", "autosave", "form layout"],
+    modules: ["input", "label", "button", "save-actions"],
   },
   {
     id: "design-list", file: "docs/design-guidance.md", sections: ["一覧"],
@@ -139,6 +139,12 @@ export const guides = [
     description: "処理の進捗率や件数を表すプログレスバー。",
     aliases: ["進捗", "進行状況", "プログレスバー", "progress bar", "upload progress"],
     modules: ["progress"],
+  },
+  {
+    id: "radio-group", file: "docs/components/inputs.md", sections: ["Radio Group"],
+    description: "複数の候補から一つを選ぶラジオボタンとフォーム送信。",
+    aliases: ["ラジオボタン", "ラジオグループ", "単一選択", "radio", "radio button", "radio group", "RadioGroupItem"],
+    modules: ["radio", "radio-group"],
   },
   {
     id: "checkbox", file: "docs/components/inputs.md", sections: ["Checkbox"],

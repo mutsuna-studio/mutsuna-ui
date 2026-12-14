@@ -182,6 +182,33 @@ import ImportProbe from "../components/ImportProbe.svelte";
           assert.deepEqual(colors.ordinary, colors.expected);
         }
         await page.evaluate(() => document.documentElement.classList.remove("dark"));
+        const radios = page.locator("#radio-probe");
+        const option = name => radios.getByRole("radio", { name, exact: true });
+        const radioData = () => radios.evaluate(form => [...new FormData(form)]);
+        assert.deepEqual(await radioData(), [["frequency", "daily"]]);
+        assert.equal(await radios.evaluate(form => form.checkValidity()), false);
+        assert.ok(await option("Blocked").isDisabled());
+        for (const name of ["Daily", "Weekly", "Short", "Long"]) {
+          assert.equal(await option(name).evaluate(el => el.labels[0].offsetHeight), 32);
+        }
+        await option("Daily").focus();
+        await page.keyboard.press("ArrowDown");
+        assert.ok(await option("Weekly").isChecked());
+        assert.ok(await option("Weekly").evaluate(el => el.matches(":focus-visible")));
+        assert.deepEqual(await option("Weekly").evaluate(el => [
+          getComputedStyle(el).outlineStyle,
+          getComputedStyle(el.labels[0]).outlineStyle,
+        ]), ["none", "solid"], "keyboard focus outlines the label once");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Space");
+        await radios.getByText("weekly/short/1").waitFor();
+        await radios.getByText("Long", { exact: true }).click();
+        await radios.getByText("weekly/long/1").waitFor();
+        assert.deepEqual(await radioData(), [["frequency", "weekly"], ["format", "long"]]);
+        assert.ok(await radios.evaluate(form => form.checkValidity()));
+        await radios.getByText("Reset radios").click();
+        await radios.getByText("daily/-/1").waitFor();
+        assert.deepEqual(await radioData(), [["frequency", "daily"]]);
         const addressProbe = page.getByRole("form", { name: "Address probe", exact: true });
         const addressCountry = addressProbe.getByRole("combobox", { name: "国・地域", exact: true });
         const postalCode = addressProbe.getByRole("textbox", { name: "郵便番号", exact: true });
@@ -803,6 +830,28 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await verifySortableItemInputs(page);
         await verifySortableTouch(page);
         await verifyMotion(page);
+        const probe = page.locator("#save-probe");
+        const discard = probe.getByRole("button", { name: "変更を破棄" });
+        await discard.click();
+        const confirmDiscard = page.getByRole("alertdialog", { name: "変更を破棄しますか？" });
+        await confirmDiscard.waitFor();
+        await page.keyboard.press("Escape");
+        await probe.locator("button:focus").waitFor({ timeout: 3000 });
+        await page.keyboard.press("Enter");
+        await confirmDiscard.getByRole("button", { name: "変更を破棄" }).click();
+        await probe.locator('[data-state="idle"]').waitFor();
+        await probe.getByRole("button", { name: "保存", exact: true }).click();
+        await probe.locator('[data-state="saved"] svg.lucide-save-check').waitFor();
+        assert.equal(await probe.getByRole("status").textContent().then(value => value.trim()), "保存済み");
+        const saveBar = probe.locator('[data-slot="save-bar"]');
+        const toggleSave = probe.locator("#toggle-save");
+        await toggleSave.click();
+        await saveBar.waitFor({ state: "detached" });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await toggleSave.click();
+        await saveBar.waitFor();
+        assert.equal(await saveBar.evaluate(el => el.getAnimations().some(a => a.effect.getTiming().duration > 0)), false);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
         const trigger = page.getByRole("button", { name: "Open dialog", exact: true });
         await trigger.focus();
         await page.keyboard.press("Enter");

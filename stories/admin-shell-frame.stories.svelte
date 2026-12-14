@@ -20,10 +20,16 @@ const { Story } = defineMeta({
 </script>
 
 <script lang="ts">
+import { prefersReducedMotion } from "svelte/motion";
+import { MediaQuery } from "svelte/reactivity";
+import { Switch } from "@mutsuna/ui/switch";
+import ShellScrollPreview from "./shell-scroll-preview.svelte";
 import Button from "@mutsuna/ui/button/button.svelte";
 import * as Sidebar from "@mutsuna/ui/sidebar";
 
 let sidebarOpen = $state(true);
+let adaptive = $state(true);
+const mobile = new MediaQuery("(width < 40rem)");
 
 const libraries = [
   { id: "ui", name: "@mutsuna/ui", description: "UIコンポーネント" },
@@ -55,8 +61,8 @@ const components = [
 ];
 </script>
 
-{#snippet shell(withFooter = false, withFragment = false)}
-  <AdminShellFrame pageTitle="コンポーネント一覧" bind:sidebarOpen footer={withFooter ? footerLinks : undefined}>
+{#snippet shell(withFooter = false, withFragment = false, preview = false, compare = false)}
+  <AdminShellFrame mobileFrame={compare && !adaptive ? "fixed" : undefined} pageTitle={preview ? "設定" : "コンポーネント一覧"} bind:sidebarOpen footer={withFooter ? footerLinks : undefined}>
     {#snippet sidebar()}
       <Sidebar.Root collapsible="icon" hideHeaderSeam>
         <Sidebar.Header>
@@ -74,7 +80,7 @@ const components = [
             <Sidebar.GroupContent>
               <Sidebar.Menu>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton isActive tooltipContent="コンポーネント">
+                  <Sidebar.MenuButton isActive={!preview} tooltipContent="コンポーネント">
                     <BlocksIcon aria-hidden="true" />
                     <span>コンポーネント</span>
                   </Sidebar.MenuButton>
@@ -91,6 +97,14 @@ const components = [
                     <span>テーマ</span>
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
+                {#if preview}
+                  <Sidebar.MenuItem>
+                    <Sidebar.MenuButton isActive tooltipContent="通知設定">
+                      <BellIcon aria-hidden="true" />
+                      <span>通知設定</span>
+                    </Sidebar.MenuButton>
+                  </Sidebar.MenuItem>
+                {/if}
               </Sidebar.Menu>
             </Sidebar.GroupContent>
           </Sidebar.Group>
@@ -106,37 +120,54 @@ const components = [
       </Sidebar.Root>
     {/snippet}
     {#snippet headerActions()}
-      <Button size="icon-sm" variant="ghost" aria-label="通知"><BellIcon aria-hidden="true" /></Button>
-      <Button size="icon-sm" variant="ghost" aria-label="ヘルプ"><CircleHelpIcon aria-hidden="true" /></Button>
+      {#if compare}
+        {#if !mobile.current || prefersReducedMotion.current}
+          <span class="text-xs text-muted-foreground">
+            {!mobile.current ? "スマホ幅で比較できます" : "動きを減らす設定のため固定"}
+          </span>
+        {:else}
+          <label class="flex min-h-11 items-center gap-2 text-sm">
+            下端を自動調整
+            <Switch bind:checked={adaptive} />
+          </label>
+        {/if}
+      {:else}
+        <Button size="icon-sm" variant="ghost" aria-label="通知"><BellIcon aria-hidden="true" /></Button>
+        <Button size="icon-sm" variant="ghost" aria-label="ヘルプ"><CircleHelpIcon aria-hidden="true" /></Button>
+      {/if}
     {/snippet}
-    <section data-slot="app-shell-workspace" class="grid h-full content-start gap-6 overflow-auto p-4">
-      <p class="text-sm text-muted-foreground">@mutsuna/ui の再利用可能なコンポーネントとレイアウトパターンを確認できます。</p>
-      {#if withFragment}
-        <a href="#app-shell-package" class="text-sm text-primary underline">パッケージ情報へ移動</a>
-      {/if}
-      <div class="grid gap-3">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-base font-semibold">UIコンポーネント</h2>
-          <Button size="sm">Storyを追加</Button>
+    {#if preview}
+      <ShellScrollPreview />
+    {:else}
+      <section data-slot="app-shell-workspace" class="grid h-full content-start gap-6 overflow-auto p-4">
+        <p class="text-sm text-muted-foreground">@mutsuna/ui の再利用可能なコンポーネントとレイアウトパターンを確認できます。</p>
+        {#if withFragment}
+          <a href="#app-shell-package" class="text-sm text-primary underline">パッケージ情報へ移動</a>
+        {/if}
+        <div class="grid gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-base font-semibold">UIコンポーネント</h2>
+            <Button size="sm">Storyを追加</Button>
+          </div>
+          <div class="divide-y border-y">
+            {#each components as component (component.name)}
+              <div class="grid grid-cols-[minmax(7rem,1fr)_7rem_auto] items-center gap-3 py-3 text-sm">
+                <span class="min-w-0 truncate font-medium" title={component.name}>{component.name}</span>
+                <span class="whitespace-nowrap">{component.category}</span>
+                <span class="text-muted-foreground">{component.status}</span>
+              </div>
+            {/each}
+          </div>
         </div>
-        <div class="divide-y border-y">
-          {#each components as component}
-            <div class="grid grid-cols-[minmax(7rem,1fr)_7rem_auto] items-center gap-3 py-3 text-sm">
-              <span class="min-w-0 truncate font-medium" title={component.name}>{component.name}</span>
-              <span class="whitespace-nowrap">{component.category}</span>
-              <span class="text-muted-foreground">{component.status}</span>
-            </div>
-          {/each}
-        </div>
-      </div>
-      {#if withFragment}
-        <section id="app-shell-package" class="min-h-48 scroll-mt-6 space-y-2" aria-labelledby="app-shell-package-heading">
-          <h2 id="app-shell-package-heading" class="text-base font-semibold">パッケージ情報</h2>
-          <p class="text-sm text-muted-foreground">本文だけがスクロールし、ヘッダーとフッターは表示されたままです。</p>
-          <span class="sr-only">ライブラリについての補足情報</span>
-        </section>
-      {/if}
-    </section>
+        {#if withFragment}
+          <section id="app-shell-package" class="min-h-48 scroll-mt-6 space-y-2" aria-labelledby="app-shell-package-heading">
+            <h2 id="app-shell-package-heading" class="text-base font-semibold">パッケージ情報</h2>
+            <p class="text-sm text-muted-foreground">本文だけがスクロールし、ヘッダーとフッターは表示されたままです。</p>
+            <span class="sr-only">ライブラリについての補足情報</span>
+          </section>
+        {/if}
+      </section>
+    {/if}
   </AdminShellFrame>
 {/snippet}
 
@@ -152,6 +183,15 @@ const components = [
 
 <Story name="Default" asChild parameters={{ layout: "fullscreen" }}>
   {@render shell()}
+</Story>
+
+<Story name="Scroll Fade" asChild parameters={{ layout: "fullscreen" }}>
+  {@render shell(true, false, true)}
+</Story>
+
+<Story name="Mobile Frame" asChild parameters={{ layout: "fullscreen" }}
+  globals={{ viewport: { value: "mobile2", isRotated: false } }}>
+  {@render shell(false, false, true, true)}
 </Story>
 
 <Story name="With Footer" asChild parameters={{ layout: "fullscreen" }}>
