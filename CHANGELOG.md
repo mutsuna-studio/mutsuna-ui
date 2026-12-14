@@ -1,5 +1,18 @@
 # @mutsuna/ui
 
+## 0.24.0
+
+### Minor Changes
+
+- 24fad9d: AdminShellFrame のスクロール可能な本文に上下のフェードを標準表示し、scrollFade で表示方向と無効化を選べるようにしました。
+  スマホ幅でスクロールに連動して下端を開閉する mobileFrame を追加し、既定を adaptive にしました。
+- 24fad9d: フォームで選択肢を一つ選べる Radio、RadioGroup、RadioGroupItem を追加しました。
+- 24fad9d: 保存操作、追従バー、保存状態、未保存の変更を破棄する確認ダイアログを `@mutsuna/ui/save-actions` に追加しました。
+
+### Patch Changes
+
+- f78e118: SvelteKit のフォーム通知で、利用中の enhance と applyAction から送信・結果の型を取得するようにしました。既存の SvelteKit 2 向け公開範囲は維持しています。
+
 ## 0.23.2
 
 ### Patch Changes
