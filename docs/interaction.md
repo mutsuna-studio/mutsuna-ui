@@ -181,3 +181,7 @@ pnpm review:dnd-kit -- --finalize
 ```
 
 候補の上書き防止、原本hash・固定commit・関連ファイル・判断時の移植先／テストhashの検証は他の操作基盤と共通。同期は移植先を自動変更しない。著作権表示とMIT全文は配布packageの`LICENSE`へ含める。
+
+### interact.js 1.10.28 の参照用 package.json
+
+Dependabot #76 に合わせ、保存した package.json の開発用 Rollup を 4.59.0 に更新した。このディレクトリは npm 配布対象外で、UI のビルドには使わない。原本の比較時は更新後のファイル全体が既知の SHA-256 に一致した場合だけ、メモリ上で 4.7.0 に戻して元の manifest のハッシュを検証する。次の原本へ移行したら、この変換と該当テストを削除する。

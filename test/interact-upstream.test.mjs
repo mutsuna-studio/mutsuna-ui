@@ -138,6 +138,12 @@ test("checked-in interact BASE is verified and each tracked source has its origi
   const base = await readSnapshot(join(root, "upstream/interactjs/base"));
   assert.ok(base, "bootstrap must be reviewed before merging");
   assert.deepEqual(base.manifest.tracking, config);
+  const metadata = base.source.get("package.json");
+  assert.equal(hash(metadata), base.manifest.files.find(f => f.path === "package.json").sha256);
+  if (base.manifest.version === "1.10.28") {
+    const local = await readFile(join(root, "upstream/interactjs/base/source/package.json"), "utf8");
+    assert.equal(local, metadata.toString().replace('"rollup": "4.7.0"', '"rollup": "4.59.0"'));
+  }
   assert.equal(hash(base.source.get("LICENSE")), base.manifest.files.find(f => f.path === "LICENSE").sha256);
   const originalLicense = base.source.get("LICENSE").toString().split("\n").map(line => line.trimEnd()).join("\n").trim();
   assert.ok((await readFile(join(root, "LICENSE"), "utf8")).includes(originalLicense), "the distributed license must include the complete upstream notice");
