@@ -60,6 +60,8 @@ export {
   CardHeader,
   CardTitle,
 } from "./card/index.js";
+export { Radio, type RadioProps } from "./radio/index.js";
+export { RadioGroup, RadioGroupItem, type RadioGroupProps, type RadioGroupItemProps } from "./radio-group/index.js";
 export { Checkbox } from "./checkbox/index.js";
 export { ColorPicker, type ColorFormat, type ColorPickerProps } from "./color-picker/index.js";
 export { default as ClientReady } from "./client-ready/index.js";

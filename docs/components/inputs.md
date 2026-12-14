@@ -4,6 +4,7 @@
 
 - [Searchable Select](#searchable-select)
 - [Checkbox](#checkbox)
+- [Radio Group](#radio-group)
 - [CycleSelect](#cycleselect)
 - [Phone Input](#phone-input)
 - [Address Input](#address-input)
@@ -35,6 +36,31 @@
   利用規約に同意する
 </label>
 ```
+
+## Radio Group
+
+候補を並べて一つだけ選ぶときに使う。設問は `legend`、各選択肢は `label` で示す。複数選択には Checkbox を使う。
+
+```svelte
+<script lang="ts">
+  import { RadioGroup, RadioGroupItem } from "@mutsuna/ui/radio-group";
+  let interval = $state("day");
+</script>
+
+<RadioGroup name="interval" bind:value={interval} required orientation="horizontal">
+  <legend>集計単位</legend>
+  <RadioGroupItem value="day" label="日別" />
+  <RadioGroupItem value="week" label="週別" />
+</RadioGroup>
+```
+
+- `Radio` と `RadioGroupItem` は `label` を渡すと行全体をクリックできる。標準の最小行高は32px、タッチ操作時は44px。説明付きカードなどを作る場合は `label` を省略し、自分で `<label>` で囲む。
+- `value` には各項目で異なる文字列を使う。`onValueChange` は利用者が選択を変更したときに新しい値を受け取る。リセット時は初期値に戻る。
+- 実体は fieldset と標準のラジオボタン。グループの `name` が送信キーになる。省略時はグループ固有の名前を生成する。フォーム内で異なる設問に同じ名前を付けない。
+- 単体では `import { Radio } from "@mutsuna/ui/radio"` を使い、同じ設問の全項目に同じ `name` と `bind:group={interval}` を渡す。グループ内では親の `bind:value` にまとめる。
+- `disabled` はグループ全体にも個別項目にも指定できる。無効な理由やエラーは選択肢の近くに表示し、必要に応じて `aria-describedby` で結び付ける。
+
+Storybook の `Components / Inputs / Radio Group` に横並び・説明付き・無効状態の例がある。
 
 ## CycleSelect
 

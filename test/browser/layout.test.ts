@@ -43,7 +43,10 @@ test("AdminShellFrame supports nested scrolling and edge-to-edge mobile content"
   expect(getComputedStyle(surface).marginLeft).toBe("0px");
   expect(getComputedStyle(surface).marginRight).toBe("0px");
   expect(getComputedStyle(surface).borderBottomWidth).toBe("1px");
-  expect(parseFloat(getComputedStyle(surface).borderBottomLeftRadius)).toBeGreaterThan(0);
+  expect(getComputedStyle(surface).borderTopLeftRadius).toBe("14px");
+  await expect.poll(() => getComputedStyle(surface).borderBottomLeftRadius).toBe("0px");
+  content.scrollTop = content.scrollHeight;
+  await expect.poll(() => getComputedStyle(surface).borderBottomLeftRadius).toBe("14px");
 });
 
 test("ScrollbarArea keeps its keyboard focus and configurable gutter contract", async () => {

@@ -27,6 +27,34 @@ export async function verifyAdminShell(page, url) {
       }
       assert.deepEqual(await content.evaluate(el => { const s = getComputedStyle(el); return [s.borderRadius, s.borderTopWidth, s.padding, s.scrollbarGutter, s.overflowY]; }), ['14px', '1px', '0px', 'auto', 'hidden']);
       const workspace = page.getByRole('region', { name: 'Shell workspace', exact: true });
+      const fade = content.locator('[data-slot="admin-shell-fade"]');
+      const expectFade = (start, end) => page.waitForFunction(([a, b]) => {
+        const layer = document.querySelector('[data-slot="admin-shell-fade"]');
+        return layer && getComputedStyle(layer, "::before").opacity === a &&
+          getComputedStyle(layer, "::after").opacity === b;
+      }, [start, end], { timeout: 3000 });
+      await expectFade("0", "1");
+      assert.equal(await workspace.evaluate(el => getComputedStyle(el).maskImage), "none");
+      assert.equal(await fade.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+      await workspace.evaluate(el => el.scrollTop = 24);
+      await expectFade("0.5", "1");
+      await workspace.evaluate(el => el.scrollTop = el.scrollHeight);
+      await expectFade("1", "0");
+      await workspace.evaluate(el => el.scrollTop = 240);
+      await expectFade("1", "1");
+      const mode = page.getByLabel("Fade direction");
+      await mode.selectOption("bottom");
+      await expectFade("0", "1");
+      await mode.selectOption("top");
+      await expectFade("1", "0");
+      await mode.selectOption("none");
+      await fade.waitFor({ state: "detached" });
+      await mode.selectOption("both");
+      await expectFade("1", "1");
+      await workspace.evaluate(el => el.firstElementChild.style.minHeight = "0px");
+      await fade.waitFor({ state: "detached" });
+      await workspace.evaluate(el => el.firstElementChild.style.minHeight = "1600px");
+      await expectFade("0", "1");
       await workspace.evaluate(el => el.scrollTop = 240);
       assert.ok(await workspace.evaluate(el => el.scrollTop > 0));
       assert.equal(await content.evaluate(el => el.scrollTop), 0);
@@ -36,6 +64,35 @@ export async function verifyAdminShell(page, url) {
       await action.click();
       assert.equal(await page.getByLabel('Shell action count', { exact: true }).textContent(), '1');
       assert.equal(await action.evaluate(el => document.activeElement === el), true);
+
+      await footer.waitFor({ state: "detached" });
+      const geometry = () => content.evaluate(el => {
+        const css = getComputedStyle(el);
+        return [css.borderTopLeftRadius, css.borderBottomLeftRadius, css.marginBottom];
+      });
+      const fixed = ["14px", "14px", "8px"];
+      if (width < 640) {
+        const settled = async () => page.evaluate(() => new Promise(resolve =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+        await settled();
+        assert.deepEqual(await geometry(), ["14px", "0px", "0px"]);
+        const range = await workspace.evaluate(el => el.scrollHeight - el.clientHeight);
+        for (const [remaining, radius, margin] of [[24, "7px", "4px"], [0, "14px", "8px"], [48, "0px", "0px"]]) {
+          await workspace.evaluate((el, y) => el.scrollTop = y, range - remaining);
+          await settled();
+          assert.deepEqual(await geometry(), ["14px", radius, margin]);
+          assert.deepEqual(await workspace.evaluate(el => [el.scrollTop, el.scrollHeight - el.clientHeight]),
+            [range - remaining, range]);
+        }
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await settled();
+        assert.deepEqual(await geometry(), fixed);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await settled();
+        await action.click();
+        await settled();
+      }
+      assert.deepEqual(await geometry(), fixed);
 
       await page.goto(`${url}shell-fragments/`);
       await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
@@ -50,11 +107,13 @@ export async function verifyAdminShell(page, url) {
       await page.waitForURL(u => u.hash === '#shell-anchor-target');
       await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
       assert.deepEqual(await shellPositions(), initial);
+      assert.equal(await page.locator('[data-slot="admin-shell-content"]').evaluate(el => el.scrollTop), 0);
       assert.ok(await workspace.evaluate(el => el.scrollTop > 0));
       assert.equal(await page.locator('[data-slot="sidebar-inset"]').evaluate(el => el.scrollTop), 0);
       await page.goto(`${url}shell-fragments/#shell-anchor-target`);
       await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
       assert.deepEqual(await shellPositions(), initial);
+      assert.equal(await page.locator('[data-slot="admin-shell-content"]').evaluate(el => el.scrollTop), 0);
     }
     console.log('Astro AdminShellFrame: default rounded frame, inner scrolling, footer and focus passed');
   } finally {

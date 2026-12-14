@@ -1,6 +1,7 @@
 <script module lang="ts">
 import type { Snippet } from "svelte";
 import type { ScrollbarGutter } from "../scrollbar/types.js";
+import type { ScrollFade } from "./scroll-fade.js";
 export interface AdminShellFrameProps {
   children?: Snippet;
   sidebar: Snippet;
@@ -11,6 +12,10 @@ export interface AdminShellFrameProps {
   parentPageTitle?: string | null;
   parentPageHref?: string | null;
   contentClass?: string;
+  /** Fade scrollable edges of the child workspace. Defaults to both. */
+  scrollFade?: ScrollFade;
+  /** Adapt the bottom edge on mobile when the workspace reaches the screen edge. */
+  mobileFrame?: "adaptive" | "fixed";
   /** Defaults to auto; scrolling belongs to the child workspace. */
   contentGutter?: ScrollbarGutter;
   /** Defaults to none, preserving a single outer frame. */
@@ -22,6 +27,10 @@ export interface AdminShellFrameProps {
 }
 </script>
 <script lang="ts">
+import { MediaQuery } from "svelte/reactivity";
+import { prefersReducedMotion } from "svelte/motion";
+import { createMobileFrame } from "../internal/admin-shell-frame/mobile-frame.js";
+import { observeScrollEdges, type ScrollEdge } from "./scroll-fade.js";
 import * as Breadcrumb from "../breadcrumb/index.js";
 import ScrollbarArea from "../scrollbar/scrollbar-area.svelte";
 import Separator from "../separator/separator.svelte";
@@ -38,6 +47,8 @@ let {
   parentPageTitle = null,
   parentPageHref = null,
   contentClass,
+  scrollFade = "both",
+  mobileFrame = "adaptive",
   contentGutter = "auto",
   contentPadding = "none",
   insetClass,
@@ -45,6 +56,29 @@ let {
   sidebarOpen = $bindable(true),
   onSidebarOpenChange = () => undefined,
 }: AdminShellFrameProps = $props();
+
+let content = $state<HTMLDivElement | null>(null);
+let edges = $state.raw<ScrollEdge[]>([]);
+const mobile = new MediaQuery("(width < 40rem)");
+const adapt = $derived(mobileFrame === "adaptive" && !footer && mobile.current && !prefersReducedMotion.current);
+$effect(() => {
+  const root = content;
+  const fade = scrollFade !== "none";
+  const adaptive = adapt;
+  if (!root || (!fade && !adaptive)) {
+    edges = [];
+    return;
+  }
+  const frame = adaptive ? createMobileFrame(root) : null;
+  const stop = observeScrollEdges(root, next => {
+    frame?.update(next);
+    edges = fade ? next : [];
+  });
+  return () => {
+    stop();
+    frame?.destroy();
+  };
+});
 
 let footerHeight = $state(0);
 
@@ -109,7 +143,9 @@ function handleSidebarOpenChange(open: boolean): void {
       {/if}
     </header>
     <ScrollbarArea
+      bind:ref={content}
       data-slot="admin-shell-content"
+      data-scroll-fade={scrollFade}
       gutter={contentGutter}
       class={cn(
         "bg-background border-sidebar-border mb-2 min-h-0 min-w-0 flex-1 overflow-hidden rounded-[14px] border-y sm:me-2 sm:border",
@@ -119,6 +155,13 @@ function handleSidebarOpenChange(open: boolean): void {
       )}
     >
       {@render children?.()}
+      {#each edges as edge (edge.target)}
+        <div data-slot="admin-shell-fade" aria-hidden="true"
+          style:left={edge.fadeLeft + "px"} style:top={edge.fadeTop + "px"}
+          style:width={edge.width + "px"} style:height={edge.height + "px"}
+          style:--admin-fade-start={scrollFade === "bottom" ? 0 : edge.start}
+          style:--admin-fade-end={scrollFade === "top" ? 0 : edge.end}></div>
+      {/each}
     </ScrollbarArea>
     {#if footer}
       <footer use:measureFooter data-slot="admin-shell-footer" class="min-w-0 shrink-0 px-2 py-1 sm:px-4">
@@ -127,3 +170,42 @@ function handleSidebarOpenChange(open: boolean): void {
     {/if}
   </Sidebar.Inset>
 </Sidebar.Provider>
+
+<style>
+  :global([data-slot="admin-shell-content"][data-mobile-frame]) {
+    --corner: calc(14px * (1 - var(--admin-shell-open)));
+    margin-bottom: calc(8px * (1 - var(--admin-shell-open)));
+    border-bottom-left-radius: var(--corner);
+    border-bottom-right-radius: var(--corner);
+    border-bottom-color: color-mix(in srgb, var(--sidebar-border), transparent calc(100% * var(--admin-shell-open)));
+  }
+  /* The shell supplies the bottom edge in place of the message viewport's own mask. */
+  :global([data-slot="admin-shell-content"]:is([data-scroll-fade="both"], [data-scroll-fade="bottom"]) .mutsuna-message-scroll-fade) {
+    mask-image: none;
+  }
+  [data-slot="admin-shell-fade"] {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+  }
+  [data-slot="admin-shell-fade"]::before,
+  [data-slot="admin-shell-fade"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: min(56px, 15%);
+  }
+  [data-slot="admin-shell-fade"]::before {
+    top: 0;
+    background: linear-gradient(var(--background), transparent);
+    opacity: var(--admin-fade-start);
+  }
+  [data-slot="admin-shell-fade"]::after {
+    bottom: 0;
+    background: linear-gradient(transparent, var(--background));
+    opacity: var(--admin-fade-end);
+  }
+  @media (forced-colors: active), print {
+    [data-slot="admin-shell-fade"] { display: none; }
+  }
+</style>
