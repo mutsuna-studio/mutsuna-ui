@@ -1,8 +1,14 @@
-import type { ActionResult, SubmitFunction } from "@sveltejs/kit";
+import type {} from "@sveltejs/kit";
+import type { applyAction, enhance } from "$app/forms";
 import { showErrorToast, showSuccessToast } from "../sonner/toast.js";
 import { type FormActionToastStatus, readFormActionToast } from "./form-action-toast-state.js";
 
 type FormActionData = Record<string, unknown> | undefined;
+
+// These functions keep the same signatures across Kit 2 and 3 even though
+// ActionResult and SubmitFunction moved modules.
+type ActionResult<S extends FormActionData, F extends FormActionData> = Parameters<typeof applyAction<S, F>>[0];
+type SubmitFunction<S extends FormActionData, F extends FormActionData> = NonNullable<Parameters<typeof enhance<S, F>>[1]>;
 
 export interface FormActionToastResultContext<Success extends FormActionData, Failure extends FormActionData> {
   readonly formElement: HTMLFormElement;
@@ -47,7 +53,12 @@ export function createFormActionToastEnhancer<
           return;
         }
 
-        await update({ reset: options.reset ?? false, invalidateAll: options.invalidateAll });
+        const updateOptions = {
+          reset: options.reset ?? false,
+          invalidateAll: options.invalidateAll,
+          refreshAll: options.invalidateAll,
+        };
+        await update(updateOptions);
         const toastStatus = result.type === "success" || result.type === "failure" ? showFormActionToast(result.data) : undefined;
         await options.onResult?.({ formElement, result, toastStatus });
       } finally {

@@ -104,7 +104,13 @@ export async function readSnapshot(root) {
     || json(manifest.files.map(f => f.path)) !== json(manifest.tracking.files)) throw new Error("Invalid snapshot manifest");
   const source = new Map();
   for (const file of manifest.files) {
-    const bytes = await readFile(join(root, "source", safePath(file.path)));
+    let bytes = await readFile(join(root, "source", safePath(file.path)));
+    // Dependabot #76 updates only Rollup in the archived interact.js manifest.
+    // Undo that exact patch in memory for byte-for-byte upstream comparisons.
+    if (profile.id === "interactjs" && file.path === "package.json" &&
+      hash(bytes) === "9bba6e6c2f038d13997442c2492afa7fec66dc73b58dd5419dba9a432540e03f") {
+      bytes = Buffer.from(bytes.toString().replace('"rollup": "4.59.0"', '"rollup": "4.7.0"'));
+    }
     if (hash(bytes) !== file.sha256) throw new Error(`Source hash mismatch: ${file.path}`);
     source.set(file.path, bytes);
   }
