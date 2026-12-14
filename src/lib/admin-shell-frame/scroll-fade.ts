@@ -2,7 +2,8 @@ export type ScrollFade = "both" | "top" | "bottom" | "none";
 
 export interface ScrollEdge {
   target: HTMLElement;
-  left: number;
+  fadeLeft: number;
+  fadeTop: number;
   top: number;
   width: number;
   height: number;
@@ -43,6 +44,10 @@ export function observeScrollEdges(root: HTMLElement, render: (edges: ScrollEdge
 
   function measure() {
     const bounds = root.getBoundingClientRect();
+    // Keep the frame static so absolutely positioned workspace children
+    // cannot extend its scroll range during fragment navigation.
+    const host = getComputedStyle(root).position === "static" ? root.offsetParent ?? root : root;
+    const origin = host.getBoundingClientRect();
     const edges: ScrollEdge[] = [];
     for (const target of ports) {
       const range = target.scrollHeight - target.clientHeight;
@@ -56,7 +61,8 @@ export function observeScrollEdges(root: HTMLElement, render: (edges: ScrollEdge
       const fadeHeight = Math.min(56, target.clientHeight * 0.15);
       edges.push({
         target,
-        left: rect.left + target.clientLeft - bounds.left - root.clientLeft,
+        fadeLeft: rect.left + target.clientLeft - origin.left - host.clientLeft,
+        fadeTop: rect.top + target.clientTop - origin.top - host.clientTop,
         top: rect.top + target.clientTop - bounds.top - root.clientTop,
         width: target.clientWidth,
         height: target.clientHeight,

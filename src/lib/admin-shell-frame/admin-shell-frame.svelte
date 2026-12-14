@@ -148,7 +148,7 @@ function handleSidebarOpenChange(open: boolean): void {
       data-scroll-fade={scrollFade}
       gutter={contentGutter}
       class={cn(
-        "relative bg-background border-sidebar-border mb-2 min-h-0 min-w-0 flex-1 overflow-hidden rounded-[14px] border-y sm:me-2 sm:border",
+        "bg-background border-sidebar-border mb-2 min-h-0 min-w-0 flex-1 overflow-hidden rounded-[14px] border-y sm:me-2 sm:border",
         footer && "mb-0",
         contentPadding === "default" && "px-2 sm:p-4 sm:pt-0",
         contentClass,
@@ -157,7 +157,7 @@ function handleSidebarOpenChange(open: boolean): void {
       {@render children?.()}
       {#each edges as edge (edge.target)}
         <div data-slot="admin-shell-fade" aria-hidden="true"
-          style:left={edge.left + "px"} style:top={edge.top + "px"}
+          style:left={edge.fadeLeft + "px"} style:top={edge.fadeTop + "px"}
           style:width={edge.width + "px"} style:height={edge.height + "px"}
           style:--admin-fade-start={scrollFade === "bottom" ? 0 : edge.start}
           style:--admin-fade-end={scrollFade === "top" ? 0 : edge.end}></div>

@@ -107,11 +107,13 @@ export async function verifyAdminShell(page, url) {
       await page.waitForURL(u => u.hash === '#shell-anchor-target');
       await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
       assert.deepEqual(await shellPositions(), initial);
+      assert.equal(await page.locator('[data-slot="admin-shell-content"]').evaluate(el => el.scrollTop), 0);
       assert.ok(await workspace.evaluate(el => el.scrollTop > 0));
       assert.equal(await page.locator('[data-slot="sidebar-inset"]').evaluate(el => el.scrollTop), 0);
       await page.goto(`${url}shell-fragments/#shell-anchor-target`);
       await page.waitForFunction(() => document.querySelector('[aria-label="Shell workspace"]').scrollTop > 0);
       assert.deepEqual(await shellPositions(), initial);
+      assert.equal(await page.locator('[data-slot="admin-shell-content"]').evaluate(el => el.scrollTop), 0);
     }
     console.log('Astro AdminShellFrame: default rounded frame, inner scrolling, footer and focus passed');
   } finally {
