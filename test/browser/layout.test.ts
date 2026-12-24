@@ -21,6 +21,7 @@ for (const breadcrumb of [false, true]) {
     expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
     expect(surface.scrollHeight).toBe(surface.clientHeight);
     const trigger = view.getByRole("button", { name: "Toggle Sidebar" });
+    expect(view.getByRole("button", { name: "Toggle sidebar from edge" }).tabIndex).toBe(-1);
     for (const control of [trigger, view.getByRole("button", { name: "ヘルプ" })]) {
       expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
       expect(control.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);

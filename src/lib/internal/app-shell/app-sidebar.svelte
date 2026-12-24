@@ -58,5 +58,5 @@ function closeMobile() {
   {#if account}
     <Sidebar.Footer><SidebarUserMenu {...account} /></Sidebar.Footer>
   {/if}
-  <Sidebar.Rail hideHeaderSeam />
+  <Sidebar.Rail hideHeaderSeam aria-label="Toggle sidebar from edge" />
 </Sidebar.Root>
