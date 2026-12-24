@@ -1,5 +1,12 @@
 # @mutsuna/ui
 
+## 0.25.0
+
+### Minor Changes
+
+- 6fc5ab4: Switch と Checkbox に loading を追加し、処理中はスピナーを表示して再操作を防ぎます。リンク形式の Button も loading 中のクリック処理を抑止します。
+- 6fc5ab4: 破壊的変更。AdminShellFrame と @mutsuna/ui/admin-shell-frame を廃止し、@mutsuna/ui/app-shell の AppShell に統合しました。sidebar スニペットを workspace、groups、account に置き換えてください。ワークスペース切り替え、ナビゲーション、アカウントメニュー、折りたたみを共通で描画します。
+
 ## 0.24.0
 
 ### Minor Changes
