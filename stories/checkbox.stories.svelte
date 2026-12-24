@@ -40,6 +40,10 @@ function toggleAllWeekdays(checked: boolean): void {
 			<p class="text-muted-foreground text-xs">未選択・選択済み・一部選択と、それぞれの無効状態を比較する。</p>
 			<p class="text-muted-foreground text-xs">クリックまたはSpaceキーでオンにすると、チェックが左から右上へ描かれます。動きを減らす設定では即座に表示します。</p>
 		</div>
+		<label class="flex items-center gap-3 text-sm">
+			<Checkbox checked loading />
+			<span>保存中</span>
+		</label>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<div class="grid gap-3 rounded-lg border p-4">
 				<h3 class="text-muted-foreground text-xs font-medium">通常</h3>

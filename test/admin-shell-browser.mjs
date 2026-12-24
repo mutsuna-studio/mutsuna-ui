@@ -115,7 +115,22 @@ export async function verifyAdminShell(page, url) {
       assert.deepEqual(await shellPositions(), initial);
       assert.equal(await page.locator('[data-slot="admin-shell-content"]').evaluate(el => el.scrollTop), 0);
     }
-    console.log('Astro AdminShellFrame: default rounded frame, inner scrolling, footer and focus passed');
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(`${url}shell/`);
+      await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+      await page.locator('[data-slot="sidebar-trigger"]').click();
+      const nav = page.getByRole('navigation', {name:'メインメニュー'});
+      assert.equal(await nav.getByRole('link', {name:'Navigation'}).getAttribute('aria-current'), 'page');
+      assert.ok(await nav.getByRole('button', {name:'Unavailable'}).isDisabled());
+      await page.getByRole('button', {name:/Workspace/}).filter({hasNotText:'action'}).first().click();
+      await page.getByRole('menuitem', {name:/Second space/}).click();
+      await page.getByRole('button', {name:/Second space/}).waitFor();
+      await nav.getByRole('button', {name:'Run action'}).press('Enter');
+      await page.locator('output[aria-label="Runs"]').filter({hasText:'1'}).waitFor();
+      if (width < 768) await nav.waitFor({state:'hidden'});
+    }
+    console.log('Astro AppShell: default rounded frame, inner scrolling, footer and focus passed');
   } finally {
     if (previous) await page.setViewportSize(previous);
     await page.goto(url);

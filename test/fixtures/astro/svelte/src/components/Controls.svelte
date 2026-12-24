@@ -1,4 +1,12 @@
 <script lang="ts">
+  import { Switch } from "@mutsuna/ui/switch";
+  import { Checkbox } from "@mutsuna/ui/checkbox";
+  let saving = $state(false);
+  let attempts = $state(0);
+  function startSaving() {
+    attempts++;
+    saving = true;
+  }
 import RadioProbe from "./RadioProbe.svelte";
   import { SaveBar, UnsavedChangesDialog } from "@mutsuna/ui/save-actions";
   let showSave = $state(true);
@@ -146,3 +154,11 @@ import FloatingToolsProbe from "./FloatingToolsProbe.svelte";
   returnFocus={() => saveProbe?.querySelector("button") ?? null} />
 
 <RadioProbe />
+
+<div id="saving-controls" data-attempts={attempts}>
+  <Switch aria-label="Save switch" loading={saving} onCheckedChange={startSaving} />
+  <Checkbox aria-label="Save checkbox" loading={saving} onCheckedChange={startSaving} />
+  <Button loading={saving} onclick={startSaving}>Save button</Button>
+  <Button loading={saving} href="#saving-controls" onclick={startSaving}>Save link</Button>
+  <button type="button" onclick={() => saving = false}>Finish saving</button>
+</div>

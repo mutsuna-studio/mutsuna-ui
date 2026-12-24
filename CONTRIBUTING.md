@@ -159,7 +159,7 @@ pnpm exec playwright install chromium
 pnpm test:components
 ```
 
-コンポーネントテストはCIでも必須。UIの文字列チェックから移した対象は、入力・Textarea・Switch・Slider・ColorPicker・RollingText・Avatar・Loading・ScrollbarArea・AdminShellFrame・SidebarWorkspaceSwitcher・Drawer・ResponsiveDialog・form/editorの名前・calendarのkeyboard操作・toastのコピーと表示。Storybookのカテゴリ別件数は固定せず、新しい部品を既存カテゴリへ追加できるようにする。
+コンポーネントテストはCIでも必須。UIの文字列チェックから移した対象は、入力・Textarea・Switch・Slider・ColorPicker・RollingText・Avatar・Loading・ScrollbarArea・AppShell・SidebarWorkspaceSwitcher・Drawer・ResponsiveDialog・form/editorの名前・calendarのkeyboard操作・toastのコピーと表示。Storybookのカテゴリ別件数は固定せず、新しい部品を既存カテゴリへ追加できるようにする。
 
 ## EventCalendarの内部構造
 

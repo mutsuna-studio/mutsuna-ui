@@ -36,6 +36,6 @@ const groups = [
         {/each}
       </div></section>
     {/each}
-    <section class="grid gap-3 rounded-lg border p-4"><h2 class="text-lg font-semibold">アプリから使うとき</h2><p class="text-sm">公開入口からimportします。stories内のPreviewは表示例とテストのためのコードで、公開コンポーネントではありません。</p><pre class="overflow-x-auto rounded-md bg-muted p-3 text-sm"><code>{'import { ChatMessage, ChatComposer, StickyNote } from "@mutsuna/ui/chat";\nimport { AdminShellFrame } from "@mutsuna/ui/admin-shell-frame";'}</code></pre><p class="text-sm">通信・権限・保存・PDF生成などの実処理はアプリで管理します。画面例のControlsには長文・失敗などの検証設定を含みます。</p><a class="text-sm underline underline-offset-4" href="https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/chat.md">チャットの導入ガイドと実装例</a></section>
+    <section class="grid gap-3 rounded-lg border p-4"><h2 class="text-lg font-semibold">アプリから使うとき</h2><p class="text-sm">公開入口からimportします。stories内のPreviewは表示例とテストのためのコードで、公開コンポーネントではありません。</p><pre class="overflow-x-auto rounded-md bg-muted p-3 text-sm"><code>{'import { ChatMessage, ChatComposer, StickyNote } from "@mutsuna/ui/chat";\nimport { AppShell } from "@mutsuna/ui/app-shell";'}</code></pre><p class="text-sm">通信・権限・保存・PDF生成などの実処理はアプリで管理します。画面例のControlsには長文・失敗などの検証設定を含みます。</p><a class="text-sm underline underline-offset-4" href="https://github.com/mutsuna-studio/mutsuna-ui/blob/main/docs/components/chat.md">チャットの導入ガイドと実装例</a></section>
   </article>
 </Story>

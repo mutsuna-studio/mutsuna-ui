@@ -1,4 +1,4 @@
-import type { ScrollEdge } from "../../admin-shell-frame/scroll-fade.js";
+import type { ScrollEdge } from "../../app-shell/scroll-fade.js";
 
 // A paused additive effect preserves the workspace's own responsive padding.
 // Compensate for the extra viewport height so reaching the end never moves it.

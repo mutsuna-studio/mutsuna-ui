@@ -12,6 +12,7 @@ interface Props {
   activeDescription?: string | null;
   activeWorkspaceId: string | null;
   emptyLabel?: string;
+  placeholder?: string;
   isLoading?: boolean;
   managementAction?: SidebarWorkspaceManagementAction | null;
   menuLabel?: string;
@@ -25,6 +26,7 @@ let {
   activeDescription = null,
   activeWorkspaceId,
   emptyLabel = "切り替え可能なワークスペースがありません",
+  placeholder = "ワークスペースなし",
   isLoading = false,
   managementAction = null,
   menuLabel = "ワークスペースを切り替え",
@@ -37,7 +39,7 @@ const sidebar = Sidebar.useSidebar();
 const activeWorkspace = $derived(workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? null);
 const isSwitching = $derived(switchingWorkspaceId !== null);
 const triggerDescription = $derived(activeDescription ?? (isLoading ? "読み込み中" : ""));
-const triggerName = $derived(activeWorkspace?.name ?? (isLoading ? "読み込み中" : "ワークスペースなし"));
+const triggerName = $derived(activeWorkspace?.name ?? (isLoading ? "読み込み中" : placeholder));
 
 function selectWorkspace(workspaceId: string): void {
   if (workspaceId === activeWorkspaceId || isSwitching) return;

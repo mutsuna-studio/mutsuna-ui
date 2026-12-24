@@ -556,6 +556,19 @@ import ImportProbe from "../components/ImportProbe.svelte";
         await page.getByRole("button", { name: "Count: 0", exact: true }).click();
         assert.equal((await page.locator("#counter").textContent()).trim(), "Count: 1");
         assert.equal(await progress.evaluate((element) => element.position), 0.25);
+        const controls = page.locator("#saving-controls");
+        for (const [index, role] of ["switch", "checkbox"].entries()) {
+          const control = controls.getByRole(role);
+          await control.press("Space");
+          await controls.locator('[aria-busy="true"]').first().waitFor();
+          assert.equal(await controls.locator('[aria-busy="true"] svg').count(), 4);
+          assert.equal(await controls.locator("button:disabled").count(), 3);
+          await controls.locator('[aria-busy="true"]').evaluateAll(nodes => nodes.forEach(node => node.click()));
+          assert.equal(await controls.getAttribute("data-attempts"), String(index + 1));
+          await controls.getByText("Finish saving").click();
+          assert.equal(await control.isEnabled(), true);
+          assert.equal(await control.getAttribute("aria-checked"), "true");
+        }
         await page.getByRole("textbox", { name: "Name", exact: true }).fill("Astro");
         assert.equal((await page.locator("#name-preview").textContent()).trim(), "Hello Astro");
         assert.equal(await page.getByRole("button", { name: "Disabled", exact: true }).isDisabled(), true);

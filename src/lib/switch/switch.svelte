@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Switch as SwitchPrimitive } from "bits-ui";
+import LoaderCircleIcon from "@lucide/svelte/icons/loader-circle";
 import { cn, type WithoutChildrenOrChild } from "../utils.js";
 
 let {
@@ -7,8 +8,10 @@ let {
   class: className,
   checked = $bindable(false),
   size = "default",
+  loading = false,
   ...restProps
 }: WithoutChildrenOrChild<SwitchPrimitive.RootProps> & {
+  loading?: boolean;
   size?: "sm" | "default";
 } = $props();
 </script>
@@ -23,9 +26,15 @@ let {
 		className
 	)}
 	{...restProps}
+	disabled={loading || restProps.disabled}
+	aria-busy={loading || restProps["aria-busy"]}
 >
 	<SwitchPrimitive.Thumb
 		data-slot="switch-thumb"
-		class="bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground pointer-events-none block rounded-full ring-0 transition-transform duration-(--motion-duration-control) ease-out group-hover/switch:scale-[var(--switch-thumb-active-scale)] group-focus-visible/switch:scale-[var(--switch-thumb-active-scale)] group-active/switch:scale-[var(--switch-thumb-active-scale)] group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-checked/switch:translate-x-full group-data-unchecked/switch:translate-x-0 rtl:data-[state=checked]:-translate-x-full motion-reduce:transition-none"
-	/>
+		class="bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground pointer-events-none grid place-items-center rounded-full ring-0 transition-transform duration-(--motion-duration-control) ease-out group-hover/switch:scale-[var(--switch-thumb-active-scale)] group-focus-visible/switch:scale-[var(--switch-thumb-active-scale)] group-active/switch:scale-[var(--switch-thumb-active-scale)] group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-checked/switch:translate-x-full group-data-unchecked/switch:translate-x-0 rtl:data-[state=checked]:-translate-x-full motion-reduce:transition-none"
+	>
+		{#if loading}
+			<LoaderCircleIcon class="size-5/6 animate-spin text-foreground motion-reduce:animate-none dark:text-background" aria-hidden="true" />
+		{/if}
+	</SwitchPrimitive.Thumb>
 </SwitchPrimitive.Root>

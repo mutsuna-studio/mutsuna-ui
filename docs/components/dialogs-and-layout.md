@@ -58,22 +58,27 @@ import { BusinessHoursFields } from "@mutsuna/ui/business-hours-fields";
 import { FormTemplateEditor } from "@mutsuna/ui/form-template-editor";
 import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
 import { TemplateInsertMenu } from "@mutsuna/ui/template-insert-menu";
-import { AdminShellFrame } from "@mutsuna/ui/admin-shell-frame";
-import * as Sidebar from "@mutsuna/ui/sidebar";
+import { AppShell } from "@mutsuna/ui/app-shell";
+import Inbox from "@lucide/svelte/icons/inbox";
 import { AdminPage, AdminPageHeader, AdminPanel } from "@mutsuna/ui/admin-layout";
 </script>
 ```
 
 `FormTemplateEditor`の表示条件と`TemplateInsertMenu`のpayload/categoryは利用側が型と選択肢を定義する。永続化、業務validation、API変換は利用側の責務。
 
-`AdminShellFrame`は、外周の角丸14pxと枠線を1つだけ持つ作業領域を標準とする。本文の既定はpaddingなし・gutter="auto"で、AppShell自体は本文をスクロールしない。チャット・エディター・通常のページとも、内部のスクロール領域が残りの高さを使う。表示モードの指定やCSSの強制上書きは不要。`AdminShellFrameProps`は`@mutsuna/ui/admin-shell-frame`からimportできる。
+`AppShell`は、外周の角丸14pxと枠線を1つだけ持つ作業領域を標準とする。本文の既定はpaddingなし・gutter="auto"で、AppShell自体は本文をスクロールしない。チャット・エディター・通常のページとも、内部のスクロール領域が残りの高さを使う。表示モードの指定やCSSの強制上書きは不要。`AppShellProps`は`@mutsuna/ui/app-shell`からimportできる。
 
 ```svelte
-<AdminShellFrame pageTitle="メッセージ">
-  {#snippet sidebar()}<Sidebar.Root collapsible="icon" hideHeaderSeam><!-- ナビゲーション --></Sidebar.Root>{/snippet}
+<AppShell pageTitle="メッセージ"
+  workspace={{ activeWorkspaceId: "team", workspaces: [{ id: "team", name: "チーム" }] }}
+  groups={[{ id: "main", items: [{ id: "inbox", label: "受信箱", icon: Inbox, href: "/inbox", active: true }] }]}
+  account={{ user: { name: "利用者", email: "user@example.com" } }}
+>
   <div class="h-full min-h-0 overflow-auto"><!-- 内部でスクロールするワークスペース --></div>
-</AdminShellFrame>
+</AppShell>
 ```
+
+未選択時の表示名は workspace.placeholder で指定できる。旧版から移行するときは sidebar スニペットを削除し、SidebarWorkspaceSwitcher の props を workspace に、SidebarUserMenu の props を account に渡す。アカウントが存在しない画面では account を省略できる。groups には表示を許可する項目だけを渡す。各項目には一意の id、label、icon と、リンク用の href または処理用の onSelect の片方を指定する。処理用の項目は disabled で無効化できる。選択状態は active で指定する。権限の検証と更新処理はアプリで行う。ヘッダー、パンくず、本文、フッターのスニペットは従来どおり利用できる。
 
 外周の角丸と外枠はAppShell、内部ペインの境界とスクロールは各ワークスペースが担当する。本文の見出しへ移動する場合は通常のフラグメントリンクを使う。リンクやフォーカスで本文がスクロールしても、外側のシェルはスクロールしない。余白・gutterの明示指定は維持し、必要なら`contentPadding="default"`や`contentGutter="stable"`を使える。Sidebarの`variant`は独立した指定で、見本では`hideHeaderSeam`を合わせて境界線の重複を防いでいる。
 
@@ -83,7 +88,7 @@ import { AdminPage, AdminPageHeader, AdminPanel } from "@mutsuna/ui/admin-layout
 
 本文の縦スクロール領域では、続きがある側だけに最大56pxのフェードが自動で付く。先頭・末尾までの残り48pxで徐々に薄くなり、スクロール不要なときは消える。キーボードフォーカスと重なる側は隠す。固定ヘッダーとフッターは対象外。方向は `scrollFade="both"`（既定）、`"top"`、`"bottom"`、`"none"` から選べる。Storybook の `Patterns / App Shell / Scroll Fade` で保存バーと合わせて確認できる。
 
-`AdminShellFrame`は任意の`footer` snippetを本文のスクロール領域の外側に表示する。フッターのリンク・文言・配置は利用側で定義する。未指定の場合はフッター領域を作らない。
+`AppShell`は任意の`footer` snippetを本文のスクロール領域の外側に表示する。フッターのリンク・文言・配置は利用側で定義する。未指定の場合はフッター領域を作らない。
 
 AppShellの`footer`を指定した場合は、デスクトップの`Sidebar.Footer`をフッターの実測高より8px高い領域で中央配置し、アカウント操作を4px上げる。標準の32pxフッターではアバター上端が本文の下端に揃い、操作ボタンの下に4pxの余白が残る。SidebarUserMenuは24pxの角丸四角のCustomerAvatarと名前の1行表示を標準とし、画像未設定時はメールアドレス（空の場合は名前）をseedとするグラデーションを表示する。メールアドレスはメニュー内へ表示する。通常の操作行は32px、モバイル・タッチ操作では44px以上を確保する。メイン側のフッターに最小高は追加しない。
 

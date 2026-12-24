@@ -7,7 +7,7 @@ import Fixture from "./layout-fixture.svelte";
 import { render, scrollbarColor } from "./render.js";
 
 for (const breadcrumb of [false, true]) {
-  test(`AdminShellFrame exposes page heading with breadcrumb=${breadcrumb} and fills the content width`, async () => {
+  test(`AppShell exposes page heading with breadcrumb=${breadcrumb} and fills the content width`, async () => {
     await page.viewport(1100, 800);
     const view = render(Fixture, { breadcrumb });
     view.target.style.width = "1000px";
@@ -21,6 +21,7 @@ for (const breadcrumb of [false, true]) {
     expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
     expect(surface.scrollHeight).toBe(surface.clientHeight);
     const trigger = view.getByRole("button", { name: "Toggle Sidebar" });
+    expect(view.getByRole("button", { name: "Toggle sidebar from edge" }).tabIndex).toBe(-1);
     for (const control of [trigger, view.getByRole("button", { name: "ヘルプ" })]) {
       expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
       expect(control.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
@@ -31,7 +32,7 @@ for (const breadcrumb of [false, true]) {
   });
 }
 
-test("AdminShellFrame supports nested scrolling and edge-to-edge mobile content", async () => {
+test("AppShell supports nested scrolling and edge-to-edge mobile content", async () => {
   await page.viewport(500, 800);
   const view = render(Fixture, { padding: "none", gutter: "auto" });
   view.target.style.cssText = "width: 100%; padding: 0";

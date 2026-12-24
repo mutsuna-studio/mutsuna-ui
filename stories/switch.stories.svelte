@@ -19,6 +19,13 @@ const { Story } = defineMeta({
 			<span>メール通知を有効にする</span>
 			<Switch />
 		</label>
+		<div class="flex items-center justify-between gap-4 text-sm">
+			<span>保存中</span>
+			<span class="flex items-center gap-2">
+				<Switch loading checked aria-label="オンを保存中" />
+				<Switch loading size="sm" aria-label="オフを保存中" />
+			</span>
+		</div>
 		<label class="text-muted-foreground flex items-center justify-between gap-4 text-sm">
 			<span>変更を許可しない</span>
 			<Switch disabled />
