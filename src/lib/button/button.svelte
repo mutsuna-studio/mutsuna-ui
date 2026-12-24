@@ -82,9 +82,10 @@ export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
 		role={disabledOrLoading ? "link" : undefined}
 		tabindex={disabledOrLoading ? -1 : undefined}
 		{...restProps}
+		onclick={loading ? undefined : restProps.onclick}
 	>
 		{#if loading}
-			<LoaderCircleIcon data-slot="button-loading-icon" data-icon="inline-start" class="animate-spin" aria-hidden="true" />
+			<LoaderCircleIcon data-slot="button-loading-icon" data-icon="inline-start" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
 		{:else if Icon && iconPosition === "start"}
 			<Icon data-icon={iconData} aria-hidden="true" />
 		{/if}
@@ -104,7 +105,7 @@ export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
 		{...restProps}
 	>
 		{#if loading}
-			<LoaderCircleIcon data-slot="button-loading-icon" data-icon="inline-start" class="animate-spin" aria-hidden="true" />
+			<LoaderCircleIcon data-slot="button-loading-icon" data-icon="inline-start" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
 		{:else if Icon && iconPosition === "start"}
 			<Icon data-icon={iconData} aria-hidden="true" />
 		{/if}

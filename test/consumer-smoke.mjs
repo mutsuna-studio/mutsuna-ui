@@ -95,8 +95,8 @@ import { RollingText, wheelNavigation } from "@mutsuna/ui/rolling-text";
 import { ColorPicker } from "@mutsuna/ui/color-picker";
 import { Button } from "@mutsuna/ui/button";
 import { AdminPage, AdminPageHeader, AdminPanel } from "@mutsuna/ui/admin-layout";
-import { AdminShellFrame, type AdminShellFrameProps } from "@mutsuna/ui/admin-shell-frame";
-const shellProps = { pageTitle: "External consumer" } satisfies Pick<AdminShellFrameProps, "pageTitle">;
+import { AppShell, type AppShellProps } from "@mutsuna/ui/app-shell";
+const shellProps = { pageTitle: "External consumer" } satisfies Pick<AppShellProps, "pageTitle">;
 import { CustomerAvatar } from "@mutsuna/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@mutsuna/ui/card";
 import { BusinessHoursFields, type BusinessHourDraft, weekdayLabels, weekdays } from "@mutsuna/ui/business-hours-fields";
@@ -108,8 +108,6 @@ import { MarkdownTextEditor } from "@mutsuna/ui/markdown";
 import { Loading, LoadingMorphingInfinity } from "@mutsuna/ui/loading";
 import { Progress, type ProgressProps } from "@mutsuna/ui/progress";
 import { ScrollbarArea } from "@mutsuna/ui/scrollbar";
-import { Sidebar, SidebarContent } from "@mutsuna/ui/sidebar";
-import { SidebarUserMenu, SidebarWorkspaceSwitcher } from "@mutsuna/ui/sidebar-identity";
 import { Slider } from "@mutsuna/ui/slider";
 import { showSuccessToast } from "@mutsuna/ui/sonner";
 import { readFormActionToast } from "@mutsuna/ui/sveltekit-form";
@@ -149,18 +147,9 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
 <ColorPicker value="#191A22" name="themeColor" />
 <span hidden data-legacy-numeric={normalizeNumericInput("２０２９", 4)} data-legacy-accent={Boolean(getCalendarDayColorClass(parseDate("2026-10-04")))}></span>
 <ThemeProvider theme={findThemeTemplate("github" satisfies ThemeTemplateKey)}>
-  <AdminShellFrame {...shellProps}>
-    {#snippet sidebar()}
-      <Sidebar>
-        <SidebarWorkspaceSwitcher
-          workspaces={[{ id: "external", name: "External workspace", description: "Pro" }]}
-          activeWorkspaceId="external"
-          activeDescription="Pro"
-        />
-        <SidebarContent class="p-4">External navigation</SidebarContent>
-        <SidebarUserMenu user={{ name: "External user", email: "user@example.com" }} />
-      </Sidebar>
-    {/snippet}
+  <AppShell {...shellProps}
+    workspace={{activeWorkspaceId:"external",workspaces:[{id:"external",name:"External workspace",description:"Pro"}],activeDescription:"Pro"}}
+    groups={[]} account={{user:{name:"External user",email:"user@example.com"}}}>
     {#snippet footer()}<span>External footer</span>{/snippet}
     <div class="h-full min-h-0 overflow-auto">
     <AdminPage class="max-w-3xl">
@@ -227,7 +216,7 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
       </AdminPanel>
     </AdminPage>
     </div>
-  </AdminShellFrame>
+  </AppShell>
 </ThemeProvider>
 `,
   );

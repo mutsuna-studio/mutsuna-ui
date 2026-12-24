@@ -9,12 +9,11 @@ import CircleHelpIcon from "@lucide/svelte/icons/circle-help";
 import LogOutIcon from "@lucide/svelte/icons/log-out";
 import PaletteIcon from "@lucide/svelte/icons/palette";
 import PanelsTopLeftIcon from "@lucide/svelte/icons/panels-top-left";
-import { AdminShellFrame } from "@mutsuna/ui/admin-shell-frame";
-import { SidebarUserMenu, SidebarWorkspaceSwitcher } from "@mutsuna/ui/sidebar-identity";
+import { AppShell } from "@mutsuna/ui/app-shell";
 
 const { Story } = defineMeta({
   title: "Patterns/App Shell",
-  component: AdminShellFrame,
+  component: AppShell,
   tags: ["autodocs"],
 });
 </script>
@@ -25,7 +24,6 @@ import { MediaQuery } from "svelte/reactivity";
 import { Switch } from "@mutsuna/ui/switch";
 import ShellScrollPreview from "./shell-scroll-preview.svelte";
 import Button from "@mutsuna/ui/button/button.svelte";
-import * as Sidebar from "@mutsuna/ui/sidebar";
 
 let sidebarOpen = $state(true);
 let adaptive = $state(true);
@@ -57,68 +55,20 @@ const components = [
   { name: "Table", category: "データ表示", status: "公開中" },
   { name: "DataTable", category: "データ表示", status: "公開中" },
   { name: "Sidebar", category: "レイアウト", status: "公開中" },
-  { name: "AdminShellFrame", category: "レイアウト", status: "公開中" },
+  { name: "AppShell", category: "レイアウト", status: "公開中" },
 ];
 </script>
 
 {#snippet shell(withFooter = false, withFragment = false, preview = false, compare = false)}
-  <AdminShellFrame mobileFrame={compare && !adaptive ? "fixed" : undefined} pageTitle={preview ? "設定" : "コンポーネント一覧"} bind:sidebarOpen footer={withFooter ? footerLinks : undefined}>
-    {#snippet sidebar()}
-      <Sidebar.Root collapsible="icon" hideHeaderSeam>
-        <Sidebar.Header>
-          <SidebarWorkspaceSwitcher
-            workspaces={libraries}
-            activeWorkspaceId="ui"
-            activeDescription="UIパッケージ"
-            menuLabel="ライブラリ"
-            managementAction={{ href: "#package", label: "パッケージ情報" }}
-          />
-        </Sidebar.Header>
-        <Sidebar.Content>
-          <Sidebar.Group>
-            <Sidebar.GroupLabel>UIライブラリ</Sidebar.GroupLabel>
-            <Sidebar.GroupContent>
-              <Sidebar.Menu>
-                <Sidebar.MenuItem>
-                  <Sidebar.MenuButton isActive={!preview} tooltipContent="コンポーネント">
-                    <BlocksIcon aria-hidden="true" />
-                    <span>コンポーネント</span>
-                  </Sidebar.MenuButton>
-                </Sidebar.MenuItem>
-                <Sidebar.MenuItem>
-                  <Sidebar.MenuButton tooltipContent="パターン">
-                    <PanelsTopLeftIcon aria-hidden="true" />
-                    <span>パターン</span>
-                  </Sidebar.MenuButton>
-                </Sidebar.MenuItem>
-                <Sidebar.MenuItem>
-                  <Sidebar.MenuButton tooltipContent="テーマ">
-                    <PaletteIcon aria-hidden="true" />
-                    <span>テーマ</span>
-                  </Sidebar.MenuButton>
-                </Sidebar.MenuItem>
-                {#if preview}
-                  <Sidebar.MenuItem>
-                    <Sidebar.MenuButton isActive tooltipContent="通知設定">
-                      <BellIcon aria-hidden="true" />
-                      <span>通知設定</span>
-                    </Sidebar.MenuButton>
-                  </Sidebar.MenuItem>
-                {/if}
-              </Sidebar.Menu>
-            </Sidebar.GroupContent>
-          </Sidebar.Group>
-        </Sidebar.Content>
-        <Sidebar.Footer>
-          <SidebarUserMenu
-            user={{ name: "UI Maintainer", email: "ui@example.com" }}
-            primaryItems={userPrimaryItems}
-            secondaryItems={userSecondaryItems}
-          />
-        </Sidebar.Footer>
-        <Sidebar.Rail hideHeaderSeam />
-      </Sidebar.Root>
-    {/snippet}
+  <AppShell mobileFrame={compare && !adaptive ? "fixed" : undefined} pageTitle={preview ? "設定" : "コンポーネント一覧"} bind:sidebarOpen footer={withFooter ? footerLinks : undefined}
+    workspace={{workspaces:libraries, activeWorkspaceId:"ui", activeDescription:"UIパッケージ", menuLabel:"ライブラリ", managementAction:{href:"#package",label:"パッケージ情報"}}}
+    account={{user:{name:"UI Maintainer",email:"ui@example.com"},primaryItems:userPrimaryItems,secondaryItems:userSecondaryItems}}
+    groups={[{ id:"library", label:"UIライブラリ", items:[
+      { id:"components", label:"コンポーネント", icon:BlocksIcon, active:!preview, href:"#components" },
+      { id:"patterns", label:"パターン", icon:PanelsTopLeftIcon, href:"#patterns" },
+      { id:"theme", label:"テーマ", icon:PaletteIcon, href:"#theme" },
+      ...(preview ? [{id:"settings", label:"通知設定", icon:BellIcon, active:true, href:"#settings"}] : [])
+    ]}]}>
     {#snippet headerActions()}
       {#if compare}
         {#if !mobile.current || prefersReducedMotion.current}
@@ -168,7 +118,7 @@ const components = [
         {/if}
       </section>
     {/if}
-  </AdminShellFrame>
+  </AppShell>
 {/snippet}
 
 {#snippet footerLinks()}

@@ -19,7 +19,7 @@
 </script>
 
 <div class="flex h-full min-h-0 min-w-0 flex-col">
-  <!-- Omit ChatHeader when AdminShellFrame supplies the page header. -->
+  <!-- Omit ChatHeader when AppShell supplies the page header. -->
   <ChatHeader title="メッセージ" />
   <MessageScrollerProvider autoScroll>
     <MessageScroller class="min-h-0 flex-1">

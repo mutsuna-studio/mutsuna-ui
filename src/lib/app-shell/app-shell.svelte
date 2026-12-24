@@ -1,10 +1,28 @@
 <script module lang="ts">
-import type { Snippet } from "svelte";
+import type { Component, ComponentProps, Snippet } from "svelte";
 import type { ScrollbarGutter } from "../scrollbar/types.js";
 import type { ScrollFade } from "./scroll-fade.js";
-export interface AdminShellFrameProps {
+import type { SidebarUserMenu, SidebarWorkspaceSwitcher } from "../sidebar-identity/index.js";
+
+export type AppShellItem = {
+  id: string;
+  label: string;
+  icon: Component;
+  active?: boolean;
+} & ({ href: string; onSelect?: never; disabled?: never } |
+  { href?: never; onSelect: () => void; disabled?: boolean });
+
+export interface AppShellGroup {
+  id: string;
+  label?: string;
+  items: readonly AppShellItem[];
+}
+
+export interface AppShellProps {
   children?: Snippet;
-  sidebar: Snippet;
+  workspace: ComponentProps<typeof SidebarWorkspaceSwitcher>;
+  groups: readonly AppShellGroup[];
+  account?: ComponentProps<typeof SidebarUserMenu>;
   headerActions?: Snippet;
   footer?: Snippet;
   breadcrumb?: Snippet;
@@ -27,9 +45,10 @@ export interface AdminShellFrameProps {
 }
 </script>
 <script lang="ts">
+import AppSidebar from "../internal/app-shell/app-sidebar.svelte";
 import { MediaQuery } from "svelte/reactivity";
 import { prefersReducedMotion } from "svelte/motion";
-import { createMobileFrame } from "../internal/admin-shell-frame/mobile-frame.js";
+import { createMobileFrame } from "../internal/app-shell/mobile-frame.js";
 import { observeScrollEdges, type ScrollEdge } from "./scroll-fade.js";
 import * as Breadcrumb from "../breadcrumb/index.js";
 import ScrollbarArea from "../scrollbar/scrollbar-area.svelte";
@@ -39,7 +58,9 @@ import { cn } from "../utils.js";
 
 let {
   children,
-  sidebar,
+  workspace,
+  groups,
+  account,
   headerActions,
   footer,
   breadcrumb,
@@ -55,7 +76,7 @@ let {
   headerClass,
   sidebarOpen = $bindable(true),
   onSidebarOpenChange = () => undefined,
-}: AdminShellFrameProps = $props();
+}: AppShellProps = $props();
 
 let content = $state<HTMLDivElement | null>(null);
 let edges = $state.raw<ScrollEdge[]>([]);
@@ -102,7 +123,7 @@ function handleSidebarOpenChange(open: boolean): void {
   style={`--admin-shell-footer-height: ${footerHeight}px;`}
   class={footer ? "[&_[data-slot=sidebar-footer]]:min-h-[calc(var(--admin-shell-footer-height)+8px)] [&_[data-slot=sidebar-footer]]:py-0 [&_[data-slot=sidebar-footer]]:justify-center" : undefined}
 >
-  {@render sidebar()}
+  <AppSidebar {workspace} {groups} {account} />
   <!-- Only the workspace should scroll, including when the browser follows a fragment or moves focus. -->
   <Sidebar.Inset class={cn("bg-sidebar h-svh min-h-0 overflow-clip", insetClass)}>
     <header

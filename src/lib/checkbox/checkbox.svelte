@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Checkbox as CheckboxPrimitive } from "bits-ui";
+import LoaderCircleIcon from "@lucide/svelte/icons/loader-circle";
 import { cn, type WithoutChildrenOrChild } from "../utils.js";
 import MinusIcon from "@lucide/svelte/icons/minus";
 
@@ -8,8 +9,9 @@ let {
   checked = $bindable(false),
   indeterminate = $bindable(false),
   class: className,
+  loading = false,
   ...restProps
-}: WithoutChildrenOrChild<CheckboxPrimitive.RootProps> = $props();
+}: WithoutChildrenOrChild<CheckboxPrimitive.RootProps> & { loading?: boolean } = $props();
 </script>
 
 <CheckboxPrimitive.Root
@@ -22,13 +24,17 @@ let {
 	bind:checked
 	bind:indeterminate
 	{...restProps}
+	disabled={loading || restProps.disabled}
+	aria-busy={loading || restProps["aria-busy"]}
 >
 	{#snippet children({ checked, indeterminate })}
 		<div
 			data-slot="checkbox-indicator"
 			class="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
 		>
-			{#if checked}
+			{#if loading}
+				<LoaderCircleIcon class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+			{:else if checked}
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path class="check-stroke" d="m4 12 5 5L20 6" pathLength="1" />
 				</svg>

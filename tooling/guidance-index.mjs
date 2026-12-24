@@ -210,8 +210,8 @@ export const guides = [
     id: "admin-layout", file: "docs/components/dialogs-and-layout.md",
     sections: ["管理画面向けの複合component", "折りたたみサイドバーの一時展開"],
     description: "管理画面シェル、パネルと折りたたみサイドバー。",
-    aliases: ["管理画面", "サイドバー", "管理画面レイアウト", "admin shell", "sidebar"],
-    modules: ["admin-layout", "admin-shell-frame", "sidebar", "sidebar-identity"],
+    aliases: ["管理画面", "サイドバー", "管理画面レイアウト", "AppShell", "app shell", "admin shell", "sidebar"],
+    modules: ["admin-layout", "app-shell", "sidebar", "sidebar-identity"],
   },
   {
     id: "image-preview", file: "docs/components/dialogs-and-layout.md", sections: ["ImagePreview"],

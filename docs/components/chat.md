@@ -47,9 +47,9 @@ ChatMessageEditorは本文中で編集フォームを開く場合の選択肢。
 
 `onSend`は通知であり、Promiseの完了や送信成功を部品が推測することはない。アプリで非同期処理の例外を処理し、処理中は`sending`を渡す。保存済みメモは`savedValue`へ成功した値を渡す。
 
-### AdminShellFrameへ入れる
+### AppShellへ入れる
 
-`AdminShellFrame`は`@mutsuna/ui/admin-shell-frame`からimportする。角丸・枠線・本文の既定余白はシェルが管理するので、アプリで内部DOMを対象にCSSを上書きしない。子の画面は`h-full min-h-0 min-w-0`で高さを受け取り、履歴のスクロールをMessageScrollerViewportへ任せる。シェル内の画面全体をさらに`overflow-auto`で囲まない。
+`AppShell`は`@mutsuna/ui/app-shell`からimportする。角丸・枠線・本文の既定余白はシェルが管理するので、アプリで内部DOMを対象にCSSを上書きしない。子の画面は`h-full min-h-0 min-w-0`で高さを受け取り、履歴のスクロールをMessageScrollerViewportへ任せる。シェル内の画面全体をさらに`overflow-auto`で囲まない。
 
 - シェルの`pageTitle`・`headerActions`にタイトルとページ操作を渡し、ChatHeaderを重ねない。
 - 日付・選択中の質問・会話操作はMessageScrollerTopBarにまとめる。
@@ -468,7 +468,7 @@ Patterns/Chat ScreensではFloatingActionMenuへ利用側の操作を渡す。76
 
 チャット画面例の入力欄は履歴上に重ね、入力欄の直上から画面下端まで、チャット領域の横幅全体に透明なすりガラスのぼかしを置く。白い背景・外周の枠線・影は足さず、入力欄の約50px上から、2px・6px・12pxのぼかしをそれぞれ異なる範囲のマスクで重ね、56px幅で徐々に強める。最新へ戻るボタンはすりガラスより手前に、入力欄寄りの位置へ表示する。スマホでは注意書きと重ならないよう右寄りに配置する。履歴末尾の余白と最新へ戻るボタンは入力欄の実際の高さに追従し、複数行・添付・返信中も最後のメッセージをぼかしの開始位置より上までスクロールできる。末尾余白は入力欄の高さに加えてぼかしの張り出し44pxと間隔16pxを含め、末尾でも本文にぼかしがかからない。注意書きのための常時余白は確保しない。
 
-ChatHeaderはタイトルの下にdescriptionとmetadataを横並びでまとめる。長い補足情報は折り返し、狭い画面でもmetadataを維持する。単独表示ではChatHeaderを使い、会話操作はMessageScroller.TopBarのactionsへ置き、FloatingActionMenuをplacement="inline"で使う。フローティングの見た目を保ち、単独のfixed座標を持たせない。AdminAppShellなど外側にヘッダーがある場合はチャット側のChatHeaderを描画せず、画面タイトルとナビゲーションを外側へ任せる。Patterns/Chat Screens/In App Shellでは、このrepositoryのAdminShellFrameを特別なモード指定なしで使い、AppShellの外周の角丸だけを保ってヘッダーや内部装飾が重複しない構成を確認できる。
+ChatHeaderはタイトルの下にdescriptionとmetadataを横並びでまとめる。長い補足情報は折り返し、狭い画面でもmetadataを維持する。単独表示ではChatHeaderを使い、会話操作はMessageScroller.TopBarのactionsへ置き、FloatingActionMenuをplacement="inline"で使う。フローティングの見た目を保ち、単独のfixed座標を持たせない。AdminAppShellなど外側にヘッダーがある場合はチャット側のChatHeaderを描画せず、画面タイトルとナビゲーションを外側へ任せる。Patterns/Chat Screens/In App Shellでは、このrepositoryのAppShellを特別なモード指定なしで使い、AppShellの外周の角丸だけを保ってヘッダーや内部装飾が重複しない構成を確認できる。
 
 
 `MessageScroller.TopBar`（ルート入口では`MessageScrollerTopBar`）は、アプリのページヘッダーとは別に、履歴上端の配置をまとめる汎用部品です。SvelteKitや会話ステータスの定義には依存しません。
