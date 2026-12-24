@@ -1,11 +1,22 @@
 <script module lang="ts">
+import { expect, waitFor } from "storybook/test";
 import { defineMeta } from "@storybook/addon-svelte-csf";
 import { FormActions, SaveBar, SaveStatus } from "@mutsuna/ui/save-actions";
 import SaveDemo from "./save-demo.svelte";
 
+// The a11y audit runs after component-level afterEach. Measure contrast after the entry transition.
+async function waitForSaveBar({ canvasElement }: { canvasElement: HTMLElement }) {
+  await waitFor(() => {
+    const bar = canvasElement.querySelector('[data-slot="save-bar"]');
+    expect(bar).toBeVisible();
+    expect(getComputedStyle(bar!).opacity).toBe("1");
+  });
+}
+
 const { Story } = defineMeta({
   title: "Components/Forms/Save Actions",
   component: SaveBar,
+  afterEach: waitForSaveBar,
   tags: ["autodocs"],
 });
 </script>
