@@ -1,7 +1,17 @@
 <script module lang="ts">
+import { expect, waitFor } from "storybook/test";
 import { defineMeta } from "@storybook/addon-svelte-csf";
 import { FormActions, SaveBar, SaveStatus } from "@mutsuna/ui/save-actions";
 import SaveDemo from "./save-demo.svelte";
+
+// The a11y audit runs after play. Measure contrast after the entry transition.
+async function waitForSaveBar({ canvasElement }: { canvasElement: HTMLElement }) {
+  await waitFor(() => {
+    const bar = canvasElement.querySelector('[data-slot="save-bar"]');
+    expect(bar).toBeVisible();
+    expect(getComputedStyle(bar!).opacity).toBe("1");
+  });
+}
 
 const { Story } = defineMeta({
   title: "Components/Forms/Save Actions",
@@ -10,11 +20,11 @@ const { Story } = defineMeta({
 });
 </script>
 
-<Story name="Edit and discard" asChild>
+<Story name="Edit and discard" asChild play={waitForSaveBar}>
   <SaveDemo />
 </Story>
 
-<Story name="States" asChild>
+<Story name="States" asChild play={waitForSaveBar}>
   <div class="mx-auto grid max-w-xl gap-6">
     <section class="divide-y rounded-lg border text-sm">
       <div class="flex items-center justify-between gap-3 px-4 py-3">
