@@ -66,3 +66,11 @@ pnpm exec mutsuna-ui-guide retrieve design-review
 ## ガイドを保守する
 
 説明と利用例は `docs/` の既存Markdownを正本とし、`tooling/guidance-index.mjs` には検索用の別名、対応する公開入口、参照する章だけを置きます。使い方を変更するときは、公開型・利用例・テストとあわせてガイドを更新します。見た目や操作を確かめる例は引き続きStorybookが正本です。
+
+## 状態色の検査
+
+`pnpm exec mutsuna-ui-lint src` は `mutsuna/theme-color` の違反にファイル名・行・列を出して終了コード1を返す。完了や成功に緑を直接使わず、テーマの通常文字色とチェック、状態名を使う。テーマ定義・ブランド素材は利用側の画面とは別に管理する。
+
+- Svelte の class、class ディレクティブ、条件式・配列・スクリプト中の文字列にある Tailwind パレット（`dark:text-emerald-300`、`bg-amber-500/20` など）と色の任意値を検査する。
+- インラインスタイル、SVG の fill・stroke、style ブロックと CSS ファイルの色指定・@apply も検査する。テーマ変数、currentColor、transparent は使える。
+- 文字列の動的な結合、外部モジュールから渡される値、独自変数の参照先は評価しない。意味に合うトークンを選んだかはレビューで確認する。

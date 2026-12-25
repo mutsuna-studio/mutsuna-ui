@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parse } from 'svelte/compiler';
+import { checkThemeColors } from './theme-colors.mjs';
 import { checkButtonIcons } from './button-icons.mjs';
 
 const paths = process.argv.slice(2);
 if (!paths.length || paths.includes('--help')) {
-  console.log('Usage: mutsuna-ui-lint <file-or-directory> [...]\nChecks shared Button child icons and native-button spinner overlap.');
+  console.log('Usage: mutsuna-ui-lint <file-or-directory> [...]\nChecks shared Button child icons and native-button spinner overlap (.svelte), and direct palette colors (.svelte, .css).');
   process.exit(paths.includes('--help') ? 0 : 2);
 }
 const ignored = new Set(['node_modules', '.git', '.svelte-kit', 'dist', 'build', 'storybook-static']);
@@ -17,11 +19,17 @@ async function check(path) {
   if (stat.isSymbolicLink()) return;
   if (stat.isDirectory()) {
     for (const name of (await readdir(path)).sort()) if (!ignored.has(name)) await check(join(path, name));
-  } else if (path.endsWith('.svelte')) {
-    for (const diagnostic of checkButtonIcons(await readFile(path, 'utf8'), path)) {
-      console.error(`${path}:${diagnostic.line}:${diagnostic.column} mutsuna/button-icon ${diagnostic.message}`);
-      process.exitCode = 1;
+  } else if (path.endsWith('.svelte') || path.endsWith('.css')) {
+    const source = await readFile(path, 'utf8');
+    const ast = path.endsWith('.svelte') ? parse(source, { filename:path }) : null;
+    function report(rule, diagnostics) {
+      for (const {line,column,message} of diagnostics) {
+        console.error(`${path}:${line}:${column} mutsuna/${rule} ${message}`);
+        process.exitCode = 1;
+      }
     }
+    if (ast) report('button-icon', checkButtonIcons(source, path, ast));
+    report('theme-color', checkThemeColors(source, ast));
   }
 }
 for (const path of paths) {

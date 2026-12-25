@@ -29,6 +29,12 @@
 
 単一画面でしか使わないという理由だけで共有対象から除外しない。product固有の業務知識なしで成立し、他productでも同じ意味を持つかで判断する。
 
+## 状態と配色
+
+- 状態の色はテーマの意味付きトークンから選ぶ。完了・成功・利用中に独自の緑、保留に黄色などを割り当てない。完了は通常の文字色とチェック、状態は文言や既存の Badge の variant で示す。
+- 画面固有のパレット、色コード、ライト・ダーク別の固定色を禁止する。追加が必要な色はテーマの正本で設計する。利用側では mutsuna-ui-lint を実行する。
+- 一覧の空表示は共通の Empty を使い、初期状態と絞り込み結果を区別する。
+
 ## Public contract
 
 - `package.json`の`exports`、subpath、公開型、component props、events、snippets、CSS変数、theme contractを公開APIとして扱う。

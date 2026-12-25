@@ -17,6 +17,7 @@ const mutsunaUiGuidance = [
   '- `@mutsuna/ui` を使うUIの実装・変更前に、対象のアプリから `pnpm exec mutsuna-ui-guide search "<作りたいUIや部品名>"` を実行し、`pnpm exec mutsuna-ui-guide retrieve "<guide-id>"` で関連ガイドを読む。npmでは `npm exec --no -- mutsuna-ui-guide` に続けて同じ引数を指定する。',
   '- 複数のアプリがある場合は、対象のアプリがインストールしている版のCLIと公開型を確認する。最新版のサイトや、別の版のprops・サンプルを前提にしない。',
   '- 公開コンポーネントとテーマを優先し、公開subpathからimportする。ガイドに専用例がない場合も公開型を確認し、内部実装や未宣言のdeep importに依存しない。',
+  '- 状態の色はテーマの意味付きトークンから選ぶ。完了・成功・利用中に独自の緑、保留に黄色などを割り当てない。完了は通常の文字色とチェック、状態は文言や既存の Badge の variant で示す。 変更した画面に mutsuna-ui-lint を実行する。',
   '- Mutsuna UI Guidanceで部品の選び方・組み方を確認し、Modern Web GuidanceでWeb標準・ブラウザ互換性を確認する。製品固有の業務ルールと保存処理はアプリ側に置く。',
 ];
 

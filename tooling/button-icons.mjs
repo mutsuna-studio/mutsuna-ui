@@ -3,8 +3,7 @@ import { parse } from 'svelte/compiler';
 const templateKeys = ['children', 'else', 'pending', 'then', 'catch'];
 
 /** Detect shared Button child icons and overlapping native-button loading visuals. */
-export function checkButtonIcons(source, filename = 'Component.svelte') {
-  const ast = parse(source, { filename });
+export function checkButtonIcons(source, filename = 'Component.svelte', ast = parse(source, { filename })) {
   const buttons = new Set();
   const icons = new Set();
   const namespaces = new Set();

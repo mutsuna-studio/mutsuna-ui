@@ -277,10 +277,10 @@ const actionToast = readFormActionToast({ status: "success", message: "Shared fo
     }
   `], consumerDirectory);
   run("npm", ["exec", "--", "mutsuna-ui-lint", "src"], consumerDirectory);
-  await writeFile(join(consumerDirectory, "Bad.svelte"), `<script>import { Button } from '@mutsuna/ui/button';</script><Button loading><svg /></Button>`);
+  await writeFile(join(consumerDirectory, "Bad.svelte"), `<script>import { Button } from '@mutsuna/ui/button';</script><Button loading class="text-emerald-800"><svg /></Button>`);
   const lintFailure = spawnSync("npm", ["exec", "--", "mutsuna-ui-lint", "Bad.svelte"], { cwd: consumerDirectory, encoding: "utf8" });
-  if (lintFailure.status !== 1 || !lintFailure.stderr.includes("mutsuna/button-icon")) {
-    throw new Error(`Packed lint command failed to reject child SVG: ${lintFailure.stderr}`);
+  if (lintFailure.status !== 1 || !lintFailure.stderr.includes("mutsuna/button-icon") || !lintFailure.stderr.includes("mutsuna/theme-color")) {
+    throw new Error(`Packed lint command failed to reject child SVG and direct color: ${lintFailure.stderr}`);
   }
 
   run("npm", ["run", "build"], consumerDirectory);
