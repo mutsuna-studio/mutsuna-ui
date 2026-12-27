@@ -2,10 +2,34 @@
 
 [ガイド一覧](../README.md)
 
+- [Drawer](#drawer)
 - [ResponsiveDialog](#responsivedialog)
 - [Dialog.Body の下余白](#dialogbody-の下余白)
 - [管理画面向けの複合component](#管理画面向けの複合component)
 - [折りたたみサイドバーの一時展開](#折りたたみサイドバーの一時展開)
+
+## Drawer
+
+つまみの表示時は開く側の端に専用の余白ができます。本文には通常の余白だけを付けます。つまみを省く場合は `Drawer.Content` に `showHandle={false}` を渡します。
+
+`Drawer.Root` はマウントしたまま `bind:open` で開閉します。初期表示には `defaultOpen` も使えます。選択解除・画面遷移など本文が消える処理は `onOpenChangeComplete` が false を返したときに行います。親画面でコンポーネントごと外す場合も同様です。
+
+```svelte
+<script lang="ts">
+  import * as Drawer from '@mutsuna/ui/drawer';
+  let open = $state(false);
+  let selected = $state('');
+</script>
+<button onclick={() => { selected = '概要'; open = true }}>詳細</button>
+<Drawer.Root direction="right" bind:open onOpenChangeComplete={shown => { if (!shown && !open) selected = '' }}>
+  <Drawer.Content>
+    <Drawer.Title>{selected}</Drawer.Title>
+    <Drawer.Close>閉じる</Drawer.Close>
+  </Drawer.Content>
+</Drawer.Root>
+```
+
+`mutsuna-ui-lint` は open の true 固定と、open と同じ変数の if ブロックで囲む記述を検出します。別コンポーネントからの取り外しは、閉じるボタン・Escape・背景クリックでアニメーションとフォーカスの復帰を確認します。
 
 ## ResponsiveDialog
 

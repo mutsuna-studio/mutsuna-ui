@@ -25,7 +25,7 @@ export const guides = [
   {
     id: "design-polish", file: "docs/design-guidance.md", sections: ["仕上げの判断基準"],
     description: "文字・数値・配色・面・アイコンを既存の体系で揃える仕上げ。",
-    aliases: ["状態バッジの位置", "文字階層", "数値と単位", "仕上げ", "design polish"],
+    aliases: ["状態色", "緑", "完了", "成功", "semantic color", "theme-color", "状態バッジの位置", "文字階層", "数値と単位", "仕上げ", "design polish"],
   },
   {
     id: "design-copy", file: "docs/design-copy.md",
@@ -67,7 +67,7 @@ export const guides = [
   {
     id: "design-list", file: "docs/design-guidance.md", sections: ["一覧"],
     description: "比較しやすい一覧、見出し、状態、補助情報の並べ方。",
-    aliases: ["一覧の組み立て", "一覧レイアウト", "一覧画面", "list layout"],
+    aliases: ["空表示", "検索結果なし", "empty state", "一覧の組み立て", "一覧レイアウト", "一覧画面", "list layout"],
     modules: ["table", "badge"],
   },
   {
@@ -201,7 +201,7 @@ export const guides = [
     modules: ["date-picker", "time-picker", "date-time-input", "date-time-range-fields", "calendar", "range-calendar"],
   },
   {
-    id: "dialog", file: "docs/components/dialogs-and-layout.md", sections: ["ResponsiveDialog", "Dialog.Body の下余白"],
+    id: "dialog", file: "docs/components/dialogs-and-layout.md", sections: ["Drawer", "ResponsiveDialog", "Dialog.Body の下余白"],
     description: "ダイアログの選択、モバイルとデスクトップの表示、本文余白。",
     aliases: ["ダイアログ", "モーダル", "ドロワー", "modal", "responsive dialog"],
     modules: ["dialog", "responsive-dialog", "drawer"],
