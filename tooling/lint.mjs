@@ -5,9 +5,11 @@ import { parse } from 'svelte/compiler';
 import { checkThemeColors } from './theme-colors.mjs';
 import { checkButtonIcons } from './button-icons.mjs';
 
+import { checkDrawerLifecycle } from './drawer-lifecycle.mjs';
+
 const paths = process.argv.slice(2);
 if (!paths.length || paths.includes('--help')) {
-  console.log('Usage: mutsuna-ui-lint <file-or-directory> [...]\nChecks shared Button child icons and native-button spinner overlap (.svelte), and direct palette colors (.svelte, .css).');
+  console.log('Usage: mutsuna-ui-lint <file-or-directory> [...]\nChecks Drawer exit lifecycle, shared Button child icons and native-button spinner overlap (.svelte), and direct palette colors (.svelte, .css).');
   process.exit(paths.includes('--help') ? 0 : 2);
 }
 const ignored = new Set(['node_modules', '.git', '.svelte-kit', 'dist', 'build', 'storybook-static']);
@@ -28,6 +30,7 @@ async function check(path) {
         process.exitCode = 1;
       }
     }
+    if (ast) report('drawer-lifecycle', checkDrawerLifecycle(source, ast));
     if (ast) report('button-icon', checkButtonIcons(source, path, ast));
     report('theme-color', checkThemeColors(source, ast));
   }

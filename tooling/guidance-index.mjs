@@ -201,7 +201,7 @@ export const guides = [
     modules: ["date-picker", "time-picker", "date-time-input", "date-time-range-fields", "calendar", "range-calendar"],
   },
   {
-    id: "dialog", file: "docs/components/dialogs-and-layout.md", sections: ["ResponsiveDialog", "Dialog.Body の下余白"],
+    id: "dialog", file: "docs/components/dialogs-and-layout.md", sections: ["Drawer", "ResponsiveDialog", "Dialog.Body の下余白"],
     description: "ダイアログの選択、モバイルとデスクトップの表示、本文余白。",
     aliases: ["ダイアログ", "モーダル", "ドロワー", "modal", "responsive dialog"],
     modules: ["dialog", "responsive-dialog", "drawer"],

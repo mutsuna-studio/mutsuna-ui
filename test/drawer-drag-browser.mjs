@@ -25,6 +25,14 @@ export async function verifyDrawerDrag(page, url) {
       };
       const edgePosition = { name: direction, edge: anchoredEdge, value: initialEdge };
       await page.waitForFunction(settled, edgePosition);
+      const body = await dialog.locator('[data-slot="drawer-body"]').boundingBox();
+      for (const selector of ['[data-slot="drawer-handle"]', '[data-vaul-handle-hitarea]']) {
+        const grip = await dialog.locator(selector).boundingBox();
+        assert.ok(grip.width >= 4 && grip.height >= 4);
+        assert.ok(grip.x + grip.width <= body.x + 0.5 || body.x + body.width <= grip.x + 0.5 ||
+          grip.y + grip.height <= body.y + 0.5 || body.y + body.height <= grip.y + 0.5,
+          direction + ': ' + selector + ' must not cover drawer content');
+      }
       // Vaul gives vertical drawers a 500 ms scroll-first window on open.
       if (dy) await page.waitForTimeout(510);
 

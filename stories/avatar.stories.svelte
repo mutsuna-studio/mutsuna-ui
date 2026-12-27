@@ -20,7 +20,13 @@ const { Story } = defineMeta({
 
 <Story name="Seeded Avatar" asChild>
 	<div class="grid gap-4">
-		{#each shapes as shape}
+		<p class="text-sm text-muted-foreground">同じ ID では同じ配色になります。色相差は類似色から補色まで 30〜180° です。</p>
+		<div class="flex flex-wrap gap-3">
+			{#each Array.from({ length: 12 }) as _, index (index)}
+				<CustomerAvatar id={`customer-${index}`} name={`顧客 ${index + 1}`} class="size-16" />
+			{/each}
+		</div>
+		{#each shapes as shape (shape)}
 			<div class="flex items-center gap-4">
 				<span class="w-20 text-sm text-muted-foreground">{shape === "circle" ? "丸型" : "角丸四角"}</span>
 				<CustomerAvatar id="user-a" name="画像なしのユーザー" {shape} size="sm" />

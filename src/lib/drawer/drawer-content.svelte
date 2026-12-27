@@ -17,6 +17,7 @@ let {
   ...restProps
 }: DrawerPrimitive.ContentProps & {
   portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DrawerPortal>>;
+  /** Reserve a strip along the free edge for the grip and its pointer target. */
   showHandle?: boolean;
   handleProps?: WithoutChildrenOrChild<ComponentProps<typeof DrawerHandle>>;
 } = $props();
@@ -47,16 +48,28 @@ $effect(() => {
         {...handleProps}
         class={cn(
           "!absolute !z-10 !m-0 !bg-muted !opacity-100",
-          "group-data-[vaul-drawer-direction=bottom]/drawer-content:!top-3 group-data-[vaul-drawer-direction=bottom]/drawer-content:!left-1/2 group-data-[vaul-drawer-direction=bottom]/drawer-content:!h-1 group-data-[vaul-drawer-direction=bottom]/drawer-content:!w-24 group-data-[vaul-drawer-direction=bottom]/drawer-content:!-translate-x-1/2",
-          "group-data-[vaul-drawer-direction=top]/drawer-content:!bottom-3 group-data-[vaul-drawer-direction=top]/drawer-content:!left-1/2 group-data-[vaul-drawer-direction=top]/drawer-content:!h-1 group-data-[vaul-drawer-direction=top]/drawer-content:!w-24 group-data-[vaul-drawer-direction=top]/drawer-content:!-translate-x-1/2",
-          "group-data-[vaul-drawer-direction=left]/drawer-content:!top-1/2 group-data-[vaul-drawer-direction=left]/drawer-content:!right-3 group-data-[vaul-drawer-direction=left]/drawer-content:!h-24 group-data-[vaul-drawer-direction=left]/drawer-content:!w-1 group-data-[vaul-drawer-direction=left]/drawer-content:!-translate-y-1/2",
-          "group-data-[vaul-drawer-direction=right]/drawer-content:!top-1/2 group-data-[vaul-drawer-direction=right]/drawer-content:!left-3 group-data-[vaul-drawer-direction=right]/drawer-content:!h-24 group-data-[vaul-drawer-direction=right]/drawer-content:!w-1 group-data-[vaul-drawer-direction=right]/drawer-content:!-translate-y-1/2",
+          "group-data-[vaul-drawer-direction=bottom]/drawer-content:!top-2.5 group-data-[vaul-drawer-direction=bottom]/drawer-content:!left-1/2 group-data-[vaul-drawer-direction=bottom]/drawer-content:!h-1 group-data-[vaul-drawer-direction=bottom]/drawer-content:!w-24 group-data-[vaul-drawer-direction=bottom]/drawer-content:!-translate-x-1/2",
+          "group-data-[vaul-drawer-direction=top]/drawer-content:!bottom-2.5 group-data-[vaul-drawer-direction=top]/drawer-content:!left-1/2 group-data-[vaul-drawer-direction=top]/drawer-content:!h-1 group-data-[vaul-drawer-direction=top]/drawer-content:!w-24 group-data-[vaul-drawer-direction=top]/drawer-content:!-translate-x-1/2",
+          "group-data-[vaul-drawer-direction=left]/drawer-content:!top-1/2 group-data-[vaul-drawer-direction=left]/drawer-content:!right-2.5 group-data-[vaul-drawer-direction=left]/drawer-content:!h-24 group-data-[vaul-drawer-direction=left]/drawer-content:!w-1 group-data-[vaul-drawer-direction=left]/drawer-content:!-translate-y-1/2",
+          "group-data-[vaul-drawer-direction=right]/drawer-content:!top-1/2 group-data-[vaul-drawer-direction=right]/drawer-content:!left-2.5 group-data-[vaul-drawer-direction=right]/drawer-content:!h-24 group-data-[vaul-drawer-direction=right]/drawer-content:!w-1 group-data-[vaul-drawer-direction=right]/drawer-content:!-translate-y-1/2",
           handleProps?.class,
         )}
       />
     {/if}
-    <div class="flex min-h-0 min-w-0 flex-auto overflow-hidden [align-items:inherit] [border-radius:inherit] [flex-flow:inherit] [gap:inherit] [justify-content:inherit]">
+    <div data-slot="drawer-body" class="flex min-h-0 min-w-0 flex-auto overflow-hidden [align-items:inherit] [border-radius:inherit] [flex-flow:inherit] [gap:inherit] [justify-content:inherit]">
       {@render children?.()}
     </div>
   </DrawerPrimitive.Content>
 </DrawerPortal>
+
+<style>
+  /* Keep the hit area out of the scrollable content, including on touch screens. */
+  :global([data-vaul-drawer-direction="right"] > [data-slot="drawer-handle"]) + [data-slot="drawer-body"] { margin-left: 1.5rem; }
+  :global([data-vaul-drawer-direction="left"] > [data-slot="drawer-handle"]) + [data-slot="drawer-body"] { margin-right: 1.5rem; }
+  :global([data-vaul-drawer-direction="bottom"] > [data-slot="drawer-handle"]) + [data-slot="drawer-body"] { margin-top: 1.5rem; }
+  :global([data-vaul-drawer-direction="top"] > [data-slot="drawer-handle"]) + [data-slot="drawer-body"] { margin-bottom: 1.5rem; }
+  :global([data-slot="drawer-content"] > [data-slot="drawer-handle"] > [data-vaul-handle-hitarea]) {
+    width: max(100%, 1.5rem);
+    height: max(100%, 1.5rem);
+  }
+</style>
